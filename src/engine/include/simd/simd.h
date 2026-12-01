@@ -13,6 +13,15 @@ typedef vec3 simd_float3;
 typedef vec4 simd_float4;
 typedef mat4 simd_float4x4;
 
+/* Apple's simd also provides these; the engine uses them as plain value types. */
+typedef struct {
+  float x, y;
+} simd_float2;
+
+typedef struct {
+  unsigned int x, y, z;
+} simd_uint3;
+
 static inline simd_float3 simd_make_float3(float x, float y, float z) {
   return vec3_create(x, y, z);
 }
