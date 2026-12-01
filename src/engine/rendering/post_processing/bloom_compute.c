@@ -62,11 +62,11 @@ typedef struct BloomComputeContext {
 // ============================================================================
 
 BloomComputeContext* bloom_compute_create(u32 width, u32 height) {
-    LOG_INFO(LOG_CAT_RENDERER, "Creating bloom compute context (%ux%u)", width, height);
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Creating bloom compute context (%ux%u)", width, height);
     
     BloomComputeContext* ctx = MALLOC_PERSISTENT(sizeof(BloomComputeContext));
     if (!ctx) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate bloom compute context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate bloom compute context");
         return NULL;
     }
     
@@ -100,7 +100,7 @@ BloomComputeContext* bloom_compute_create(u32 width, u32 height) {
     
     if (!ctx->threshold_buffer || !ctx->blur_buffers[0] || 
         !ctx->blur_buffers[1] || !ctx->output_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create bloom textures");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create bloom textures");
         bloom_compute_destroy(ctx);
         return NULL;
     }
@@ -111,7 +111,7 @@ BloomComputeContext* bloom_compute_create(u32 width, u32 height) {
     ctx->composite_shader = shader_load_compute("shaders/post_processing/bloom_composite.comp");
     
     if (!ctx->threshold_shader || !ctx->blur_shader || !ctx->composite_shader) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to load bloom compute shaders");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load bloom compute shaders");
         bloom_compute_destroy(ctx);
         return NULL;
     }
@@ -132,14 +132,14 @@ BloomComputeContext* bloom_compute_create(u32 width, u32 height) {
     
     ctx->initialized = true;
     
-    LOG_INFO(LOG_CAT_RENDERER, "Bloom compute context created successfully");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Bloom compute context created successfully");
     return ctx;
 }
 
 void bloom_compute_destroy(BloomComputeContext* ctx) {
     if (!ctx) return;
     
-    LOG_INFO(LOG_CAT_RENDERER, "Destroying bloom compute context");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroying bloom compute context");
     
     if (ctx->threshold_buffer) {
         texture_destroy(ctx->threshold_buffer);
@@ -178,7 +178,7 @@ void bloom_compute_destroy(BloomComputeContext* ctx) {
 
 void bloom_compute_process(BloomComputeContext* ctx, TextureID hdr_input) {
     if (!ctx || !ctx->initialized) {
-        LOG_WARN(LOG_CAT_RENDERER, "Bloom compute context not initialized");
+        LOG_WARN_CAT(LOG_CAT_RENDERER, "Bloom compute context not initialized");
         return;
     }
     
@@ -296,7 +296,7 @@ TextureID bloom_compute_get_blurred(BloomComputeContext* ctx) {
 void bloom_compute_resize(BloomComputeContext* ctx, u32 new_width, u32 new_height) {
     if (!ctx || !ctx->initialized) return;
     
-    LOG_INFO(LOG_CAT_RENDERER, "Resizing bloom compute context to %ux%u", new_width, new_height);
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Resizing bloom compute context to %ux%u", new_width, new_height);
     
     ctx->width = new_width;
     ctx->height = new_height;
@@ -327,5 +327,5 @@ void bloom_compute_resize(BloomComputeContext* ctx, u32 new_width, u32 new_heigh
     ctx->blur_uniforms.texel_size = (vec2){1.0f / new_width, 1.0f / new_height};
     ctx->composite_uniforms.texel_size = (vec2){1.0f / new_width, 1.0f / new_height};
     
-    LOG_INFO(LOG_CAT_RENDERER, "Bloom compute context resized successfully");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Bloom compute context resized successfully");
 }

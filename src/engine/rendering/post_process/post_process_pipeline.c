@@ -239,7 +239,7 @@ static void apply_fxaa(PostEffect *effect, void *input_texture,
 
   render_screen_quad(g_post_process.screen_quad_vbo, NULL, NULL, input_texture);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "Applied FXAA (edge_thresh=%.3f, edge_min=%.3f, subpixel=%.3f)",
             edge_threshold, edge_threshold_min, subpixel_quality);
 }
@@ -264,7 +264,7 @@ static void apply_vignette(PostEffect *effect, void *input_texture,
 
   render_screen_quad(g_post_process.screen_quad_vbo, NULL, NULL, input_texture);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "Applied vignette (strength=%.2f, radius=%.2f, smoothness=%.2f)",
             strength, radius, smoothness);
 }

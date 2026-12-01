@@ -22,7 +22,7 @@ typedef struct SSRContext {
 SSRContext *ssr_create(u32 width, u32 height) {
   SSRContext *ctx = malloc(sizeof(SSRContext));
   if (!ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate SSR context");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate SSR context");
     return NULL;
   }
 
@@ -38,12 +38,12 @@ SSRContext *ssr_create(u32 width, u32 height) {
   // Create compute implementation
   ctx->compute_ctx = ssr_compute_create(width, height);
   if (!ctx->compute_ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSR compute implementation");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSR compute implementation");
     free(ctx);
     return NULL;
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "SSR context created: %ux%u", width, height);
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSR context created: %ux%u", width, height);
   return ctx;
 }
 
@@ -57,7 +57,7 @@ void ssr_destroy(SSRContext *ctx) {
   }
 
   free(ctx);
-  LOG_INFO(LOG_CAT_RENDERER, "SSR context destroyed");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSR context destroyed");
 }
 
 // SSR pass execution callback
@@ -92,7 +92,7 @@ static void ssr_execute_pass(RGPassContext *ctx, void *user_data) {
   ssr_compute_process(data->ctx->compute_ctx, scene_tex, normal_roughness_tex,
                       depth_tex);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "SSR compute shader executed via ssr_compute_process");
 }
 
@@ -131,7 +131,7 @@ RGResourceHandle ssr_add_to_graph(RenderGraph *rg, SSRContext *ctx,
     rg_pass_read(rg, pass, depth_buffer);
     rg_pass_write(rg, pass, ssr_output);
 
-    LOG_DEBUG(LOG_CAT_RENDERER, "SSR pass integrated into render graph");
+    LOG_DEBUG_CAT(LOG_CAT_RENDERER, "SSR pass integrated into render graph");
   }
 
   return ssr_output;

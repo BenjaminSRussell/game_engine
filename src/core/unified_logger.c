@@ -392,8 +392,8 @@ bool logger_init(const LogConfig* config) {
     g_logging_state.initialized = true;
     
     // Log initialization message
-    LOG_INFO(LOG_CAT_GENERAL, "Unified logging system initialized");
-    LOG_INFO(LOG_CAT_GENERAL, "Session ID: %s", g_logging_state.session_id);
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Unified logging system initialized");
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Session ID: %s", g_logging_state.session_id);
     
     return true;
 }
@@ -403,8 +403,8 @@ void logger_shutdown(void) {
         return;
     }
     
-    LOG_INFO(LOG_CAT_GENERAL, "Shutting down unified logging system");
-    LOG_INFO(LOG_CAT_GENERAL, "Total messages logged: %llu", g_logger->total_messages_logged);
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Shutting down unified logging system");
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Total messages logged: %llu", g_logger->total_messages_logged);
     
     // Flush any remaining buffered messages
     if (g_logger->log_buffer) {
@@ -532,19 +532,19 @@ void logger_log_hex(LogLevel level, LogCategory category, const void* data, size
 void logger_set_level(LogLevel level) {
     if (!g_logger) return;
     g_logger->config.global_level = level;
-    LOG_INFO(LOG_CAT_GENERAL, "Log level set to: %s", get_level_string(level));
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Log level set to: %s", get_level_string(level));
 }
 
 void logger_set_channels(LogChannel channels) {
     if (!g_logger) return;
     g_logger->config.active_channels = channels;
-    LOG_INFO(LOG_CAT_GENERAL, "Log channels updated");
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Log channels updated");
 }
 
 void logger_set_format(LogFormat format) {
     if (!g_logger) return;
     g_logger->config.format = format;
-    LOG_INFO(LOG_CAT_GENERAL, "Log format set to: %d", format);
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Log format set to: %d", format);
 }
 
 void logger_set_category_filter(LogCategory category, LogLevel min_level, bool enabled) {
@@ -554,7 +554,7 @@ void logger_set_category_filter(LogCategory category, LogLevel min_level, bool e
     filter->min_level = min_level;
     filter->enabled = enabled;
     
-    LOG_INFO(LOG_CAT_GENERAL, "Category filter updated: %s = %s (level: %s)",
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Category filter updated: %s = %s (level: %s)",
              get_category_string(category), enabled ? "enabled" : "disabled", get_level_string(min_level));
 }
 
@@ -577,7 +577,7 @@ void logger_apply_config(const LogConfig* config) {
         g_logger->log_file = fopen(config->log_filename, "a");
     }
     
-    LOG_INFO(LOG_CAT_GENERAL, "Log configuration applied");
+    LOG_INFO_CAT(LOG_CAT_GENERAL, "Log configuration applied");
 }
 
 // ============================================================================
@@ -650,9 +650,9 @@ void logger_set_file(const char* filename) {
     if (g_logger->log_file) {
         fseek(g_logger->log_file, 0, SEEK_END);
         g_logger->current_file_size = ftell(g_logger->log_file);
-        LOG_INFO(LOG_CAT_GENERAL, "Log file opened: %s", filename);
+        LOG_INFO_CAT(LOG_CAT_GENERAL, "Log file opened: %s", filename);
     } else {
-        LOG_ERROR(LOG_CAT_GENERAL, "Failed to open log file: %s", filename);
+        LOG_ERROR_CAT(LOG_CAT_GENERAL, "Failed to open log file: %s", filename);
     }
 }
 
@@ -678,10 +678,10 @@ void logger_rotate_file(void) {
     g_logger->log_file = fopen(g_logger->config.log_filename, "w");
     if (g_logger->log_file) {
         g_logger->current_file_size = 0;
-        LOG_INFO(LOG_CAT_GENERAL, "Log file rotated: %s -> %s", 
+        LOG_INFO_CAT(LOG_CAT_GENERAL, "Log file rotated: %s -> %s", 
                  g_logger->config.log_filename, backup_filename);
     } else {
-        LOG_ERROR(LOG_CAT_GENERAL, "Failed to open new log file after rotation");
+        LOG_ERROR_CAT(LOG_CAT_GENERAL, "Failed to open new log file after rotation");
     }
 }
 

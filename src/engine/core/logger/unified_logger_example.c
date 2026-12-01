@@ -40,11 +40,11 @@ int main() {
     printf("=== Unified Logger Demo - All Backends Consolidated ===\n");
 
     // Demonstrate different log levels and categories
-    LOG_TRACE(LOG_CAT_GENERAL, "This is a trace message from consolidated logger");
-    LOG_DEBUG(LOG_CAT_PHYSICS, "Physics system initialized - consolidated backend");
-    LOG_INFO(LOG_CAT_RENDERER, "Renderer started - unified logging active");
-    LOG_WARN(LOG_CAT_AUDIO, "Audio device not found - using fallback");
-    LOG_ERROR(LOG_CAT_NETWORK, "Failed to connect to server");
+    LOG_TRACE_CAT(LOG_CAT_GENERAL, "This is a trace message from consolidated logger");
+    LOG_DEBUG_CAT(LOG_CAT_PHYSICS, "Physics system initialized - consolidated backend");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Renderer started - unified logging active");
+    LOG_WARN_CAT(LOG_CAT_AUDIO, "Audio device not found - using fallback");
+    LOG_ERROR_CAT(LOG_CAT_NETWORK, "Failed to connect to server");
 
     // Demonstrate structured logging (from structured_logger.h backend)
     LOG_INFO_STRUCT(LOG_CAT_GAME, "Player joined game", 
@@ -55,10 +55,10 @@ int main() {
     LOGE("Legacy error message - routed through consolidated system");
 
     // Demonstrate different categories
-    LOG_DEBUG(LOG_CAT_AI, "AI state machine updated");
-    LOG_DEBUG(LOG_CAT_MEMORY, "Memory allocation: 1024 bytes");
-    LOG_DEBUG(LOG_CAT_IO, "File loaded: assets/texture.png");
-    LOG_DEBUG(LOG_CAT_SCRIPT, "Script executed: player_controller.lua");
+    LOG_DEBUG_CAT(LOG_CAT_AI, "AI state machine updated");
+    LOG_DEBUG_CAT(LOG_CAT_MEMORY, "Memory allocation: 1024 bytes");
+    LOG_DEBUG_CAT(LOG_CAT_IO, "File loaded: assets/texture.png");
+    LOG_DEBUG_CAT(LOG_CAT_SCRIPT, "Script executed: player_controller.lua");
 
     // Show logger statistics
     unified_logger_benchmark();

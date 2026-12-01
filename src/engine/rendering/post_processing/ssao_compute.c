@@ -94,11 +94,11 @@ static TextureID generate_noise_texture(u32 size) {
 // ============================================================================
 
 SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
-    LOG_INFO(LOG_CAT_RENDERER, "Creating SSAO compute context (%ux%u)", width, height);
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Creating SSAO compute context (%ux%u)", width, height);
     
     SSAOComputeContext* ctx = MALLOC_PERSISTENT(sizeof(SSAOComputeContext));
     if (!ctx) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate SSAO compute context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate SSAO compute context");
         return NULL;
     }
     
@@ -125,7 +125,7 @@ SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
     
     ctx->output_buffer = texture_create(&desc);
     if (!ctx->output_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSAO output buffer");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSAO output buffer");
         ssao_compute_destroy(ctx);
         return NULL;
     }
@@ -133,7 +133,7 @@ SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
     // Create noise texture
     ctx->noise_texture = generate_noise_texture(4);
     if (!ctx->noise_texture) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSAO noise texture");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSAO noise texture");
         ssao_compute_destroy(ctx);
         return NULL;
     }
@@ -145,7 +145,7 @@ SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
     
     ctx->depth_hierarchy = texture_create(&desc);
     if (!ctx->depth_hierarchy) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSAO depth hierarchy");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSAO depth hierarchy");
         ssao_compute_destroy(ctx);
         return NULL;
     }
@@ -153,7 +153,7 @@ SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
     // Load compute shader
     ctx->compute_shader = shader_load_compute("shaders/post_processing/ssao_compute.comp");
     if (!ctx->compute_shader) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to load SSAO compute shader");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load SSAO compute shader");
         ssao_compute_destroy(ctx);
         return NULL;
     }
@@ -168,14 +168,14 @@ SSAOComputeContext* ssao_compute_create(u32 width, u32 height) {
     
     ctx->initialized = true;
     
-    LOG_INFO(LOG_CAT_RENDERER, "SSAO compute context created successfully");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "SSAO compute context created successfully");
     return ctx;
 }
 
 void ssao_compute_destroy(SSAOComputeContext* ctx) {
     if (!ctx) return;
     
-    LOG_INFO(LOG_CAT_RENDERER, "Destroying SSAO compute context");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroying SSAO compute context");
     
     if (ctx->output_buffer) {
         texture_destroy(ctx->output_buffer);
@@ -204,7 +204,7 @@ void ssao_compute_process(SSAOComputeContext* ctx,
                          TextureID depth_buffer,
                          TextureID normal_buffer) {
     if (!ctx || !ctx->initialized) {
-        LOG_WARN(LOG_CAT_RENDERER, "SSAO compute context not initialized");
+        LOG_WARN_CAT(LOG_CAT_RENDERER, "SSAO compute context not initialized");
         return;
     }
     
@@ -276,7 +276,7 @@ void ssao_compute_set_projection_params(SSAOComputeContext* ctx, f32 near_plane,
 void ssao_compute_resize(SSAOComputeContext* ctx, u32 new_width, u32 new_height) {
     if (!ctx || !ctx->initialized) return;
     
-    LOG_INFO(LOG_CAT_RENDERER, "Resizing SSAO compute context to %ux%u", new_width, new_height);
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Resizing SSAO compute context to %ux%u", new_width, new_height);
     
     ctx->width = new_width;
     ctx->height = new_height;
@@ -305,5 +305,5 @@ void ssao_compute_resize(SSAOComputeContext* ctx, u32 new_width, u32 new_height)
     // Update texel size
     ctx->uniforms.texel_size = (vec2){1.0f / new_width, 1.0f / new_height};
     
-    LOG_INFO(LOG_CAT_RENDERER, "SSAO compute context resized successfully");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "SSAO compute context resized successfully");
 }

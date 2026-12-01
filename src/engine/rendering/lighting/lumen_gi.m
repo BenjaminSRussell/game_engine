@@ -25,7 +25,7 @@ LumenGISystem *lumen_create(void) {
     // In real web/metal implementation, create 3D textures here
   }
 
-  LOG_INFO(LOG_CAT_GRAPHICS, "Lumen GI System initialized with %d clipmap levels",
+  LOG_INFO_CAT(LOG_CAT_GRAPHICS, "Lumen GI System initialized with %d clipmap levels",
            LUMEN_CLIPMAP_LEVELS);
   return sys;
 }

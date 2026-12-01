@@ -51,12 +51,12 @@ typedef struct SSRComputeContext {
 // ============================================================================
 
 SSRComputeContext *ssr_compute_create(u32 width, u32 height) {
-  LOG_INFO(LOG_CAT_RENDERER, "Creating SSR compute context (%ux%u)", width,
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Creating SSR compute context (%ux%u)", width,
            height);
 
   SSRComputeContext *ctx = MALLOC_PERSISTENT(sizeof(SSRComputeContext));
   if (!ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate SSR compute context");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate SSR compute context");
     return NULL;
   }
 
@@ -82,7 +82,7 @@ SSRComputeContext *ssr_compute_create(u32 width, u32 height) {
 
   ctx->output_buffer = texture_create(&desc);
   if (!ctx->output_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSR output buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSR output buffer");
     ssr_compute_destroy(ctx);
     return NULL;
   }
@@ -95,7 +95,7 @@ SSRComputeContext *ssr_compute_create(u32 width, u32 height) {
 
   ctx->depth_hierarchy = texture_create(&desc);
   if (!ctx->depth_hierarchy) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSR depth hierarchy");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSR depth hierarchy");
     ssr_compute_destroy(ctx);
     return NULL;
   }
@@ -104,7 +104,7 @@ SSRComputeContext *ssr_compute_create(u32 width, u32 height) {
   ctx->compute_shader =
       shader_load_compute("shaders/post_processing/ssr_compute.comp");
   if (!ctx->compute_shader) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to load SSR compute shader");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load SSR compute shader");
     ssr_compute_destroy(ctx);
     return NULL;
   }
@@ -120,7 +120,7 @@ SSRComputeContext *ssr_compute_create(u32 width, u32 height) {
 
   ctx->initialized = true;
 
-  LOG_INFO(LOG_CAT_RENDERER, "SSR compute context created successfully");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSR compute context created successfully");
   return ctx;
 }
 
@@ -128,7 +128,7 @@ void ssr_compute_destroy(SSRComputeContext *ctx) {
   if (!ctx)
     return;
 
-  LOG_INFO(LOG_CAT_RENDERER, "Destroying SSR compute context");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroying SSR compute context");
 
   if (ctx->output_buffer) {
     texture_destroy(ctx->output_buffer);
@@ -152,7 +152,7 @@ void ssr_compute_destroy(SSRComputeContext *ctx) {
 void ssr_compute_process(SSRComputeContext *ctx, TextureID scene_color,
                          TextureID normal_roughness, TextureID depth_buffer) {
   if (!ctx || !ctx->initialized) {
-    LOG_WARN(LOG_CAT_RENDERER, "SSR compute context not initialized");
+    LOG_WARN_CAT(LOG_CAT_RENDERER, "SSR compute context not initialized");
     return;
   }
 
@@ -232,7 +232,7 @@ void ssr_compute_resize(SSRComputeContext *ctx, u32 new_width, u32 new_height) {
   if (!ctx || !ctx->initialized)
     return;
 
-  LOG_INFO(LOG_CAT_RENDERER, "Resizing SSR compute context to %ux%u", new_width,
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Resizing SSR compute context to %ux%u", new_width,
            new_height);
 
   ctx->width = new_width;
@@ -261,5 +261,5 @@ void ssr_compute_resize(SSRComputeContext *ctx, u32 new_width, u32 new_height) {
   // Update texel size
   ctx->uniforms.texel_size = (vec2){1.0f / new_width, 1.0f / new_height};
 
-  LOG_INFO(LOG_CAT_RENDERER, "SSR compute context resized successfully");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSR compute context resized successfully");
 }
