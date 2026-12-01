@@ -39,7 +39,7 @@ static void bloom_execute_pass(RGPassContext *ctx, void *user_data) {
   // Process Bloom
   bloom_compute_process(data->ctx, input_tex);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "Bloom compute shader executed via bloom_compute_process");
 }
 
@@ -48,7 +48,7 @@ RGResourceHandle bloom_add_to_graph(RenderGraph *rg,
                                     RGResourceHandle scene_color, f32 intensity,
                                     u32 iterations) {
   if (!rg) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Invalid render graph for bloom");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Invalid render graph for bloom");
     return RG_INVALID_RESOURCE;
   }
 
@@ -97,7 +97,7 @@ RGResourceHandle bloom_add_to_graph(RenderGraph *rg,
   rg_pass_read(rg, pass, scene_color);
   rg_pass_write(rg, pass, bloom_output);
 
-  LOG_DEBUG(LOG_CAT_RENDERER, "Bloom pass integrated into render graph");
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER, "Bloom pass integrated into render graph");
 
   return bloom_output;
 }

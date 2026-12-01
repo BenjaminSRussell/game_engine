@@ -34,7 +34,19 @@ float atm_distance_to_atmosphere_boundary(simd_float3 pos, simd_float3 dir,
     *intersect_ground = false;
 
   if (det_ground >= 0.0f) {
-    float t_ground = (-b - sqrtf(det_ground)) * 0.5f;
+    float sqrt_det = sqrtf(det_ground);
+    float t_near = (-b - sqrt_det) * 0.5f;
+    float t_far = (-b + sqrt_det) * 0.5f;
+    /* A camera on the ground sphere always has a root at t=0 (the ray
+     * origin). That is not a forward hit. Looking into the planet, the
+     * other root is still ground and must occlude the path to space. */
+    const float t_eps = 1.0e-4f;
+    float t_ground = -1.0f;
+    if (t_near > t_eps)
+      t_ground = t_near;
+    else if (t_far > t_eps)
+      t_ground = t_far;
+
     if (t_ground > 0.0f && (dist_to_top < 0.0f || t_ground < dist_to_top)) {
       if (intersect_ground)
         *intersect_ground = true;
@@ -196,11 +208,17 @@ simd_float2 atm_skyview_lut_encode(simd_float3 view_dir, float view_height,
 
   // u coord (Azimuth relative to sun direction)
   // Project view direction onto horizontal plane perpendicular to up vector
-  simd_float3 view_horizontal = view_dir - simd_dot(view_dir, up) * up;
+  /* Component form so this builds with Apple simd vectors and plain structs. */
+  float up_scale = simd_dot(view_dir, up);
+  simd_float3 view_horizontal = {view_dir.x - up_scale * up.x,
+                                 view_dir.y - up_scale * up.y,
+                                 view_dir.z - up_scale * up.z};
   float view_horizontal_length = simd_length(view_horizontal);
 
   if (view_horizontal_length > 0.0001f) {
-    view_horizontal = view_horizontal / view_horizontal_length;
+    view_horizontal.x /= view_horizontal_length;
+    view_horizontal.y /= view_horizontal_length;
+    view_horizontal.z /= view_horizontal_length;
     // Calculate azimuth angle in range [0, 2π]
     float azimuth = atan2f(view_horizontal.z, view_horizontal.x);
     u = (azimuth + ATM_PI) / (2.0f * ATM_PI);

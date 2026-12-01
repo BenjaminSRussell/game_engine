@@ -28,7 +28,7 @@ static void color_grade_execute_pass(RGPassContext *ctx, void *user_data) {
   // 3. Bind output_tex as image2D
   // 4. Dispatch compute shader
 
-  LOG_DEBUG(LOG_CAT_RENDERER, "Executed color grading pass with LUT %u",
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER, "Executed color grading pass with LUT %u",
             data->lut_texture);
 }
 
@@ -67,7 +67,7 @@ RGResourceHandle color_grade_add_to_graph(RenderGraph *rg,
   rg_pass_read(rg, pass, input);
   rg_pass_write(rg, pass, output);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "Color grading pass integrated into render graph");
 
   return output;

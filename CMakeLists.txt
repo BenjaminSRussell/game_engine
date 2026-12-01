@@ -3,7 +3,12 @@
 # TODO: Medium - Add support for other platforms (Linux, Windows) by abstracting platform-specific code.
 
 cmake_minimum_required(VERSION 3.20)
-project(BlockGame C CXX OBJC)
+project(BlockGame C CXX)
+# Objective-C is only available on Apple toolchains. Declaring it unconditionally
+# makes configure fail on Linux CI (no cc1obj).
+if(APPLE)
+    enable_language(OBJC)
+endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

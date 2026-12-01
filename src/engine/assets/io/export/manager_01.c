@@ -509,20 +509,20 @@ static io_export_scene_t* io_export_parse_gltf_scene(const char* file_path) {
     cgltf_result result = cgltf_parse_file(&options, file_path, &data);
 
     if (result != cgltf_result_success) {
-        LOG_ERROR(LOG_CAT_IO, "Failed to parse glTF file: %s (Error code: %d)", file_path, result);
+        LOG_ERROR_CAT(LOG_CAT_IO, "Failed to parse glTF file: %s (Error code: %d)", file_path, result);
         return NULL;
     }
 
     result = cgltf_load_buffers(&options, data, file_path);
     if (result != cgltf_result_success) {
-        LOG_ERROR(LOG_CAT_IO, "Failed to load buffers for glTF file: %s (Error code: %d)", file_path, result);
+        LOG_ERROR_CAT(LOG_CAT_IO, "Failed to load buffers for glTF file: %s (Error code: %d)", file_path, result);
         cgltf_free(data);
         return NULL;
     }
 
     io_export_scene_t* scene = calloc(1, sizeof(io_export_scene_t));
     if (!scene) {
-        LOG_ERROR(LOG_CAT_IO, "Failed to allocate memory for scene");
+        LOG_ERROR_CAT(LOG_CAT_IO, "Failed to allocate memory for scene");
         cgltf_free(data);
         return NULL;
     }
@@ -636,7 +636,7 @@ static io_export_scene_t* io_export_parse_gltf_scene(const char* file_path) {
 }
 
 static io_export_scene_t* io_export_parse_fbx_scene(const char* file_path) {
-    LOG_WARN(LOG_CAT_IO, "FBX scene parsing is not fully implemented yet: %s", file_path);
+    LOG_WARN_CAT(LOG_CAT_IO, "FBX scene parsing is not fully implemented yet: %s", file_path);
     return NULL;
 }
 

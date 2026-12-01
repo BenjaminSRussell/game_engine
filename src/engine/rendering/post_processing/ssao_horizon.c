@@ -24,7 +24,7 @@ typedef struct SSAOContext {
 SSAOContext *ssao_create(u32 width, u32 height) {
   SSAOContext *ctx = malloc(sizeof(SSAOContext));
   if (!ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate SSAO context");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate SSAO context");
     return NULL;
   }
 
@@ -42,12 +42,12 @@ SSAOContext *ssao_create(u32 width, u32 height) {
   // Create compute implementation
   ctx->compute_ctx = ssao_compute_create(width, height);
   if (!ctx->compute_ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSAO compute implementation");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSAO compute implementation");
     free(ctx);
     return NULL;
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "SSAO context created: %ux%u", width, height);
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSAO context created: %ux%u", width, height);
   return ctx;
 }
 
@@ -61,7 +61,7 @@ void ssao_destroy(SSAOContext *ctx) {
   }
 
   free(ctx);
-  LOG_INFO(LOG_CAT_RENDERER, "SSAO context destroyed");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "SSAO context destroyed");
 }
 
 // SSAO pass execution callback
@@ -92,7 +92,7 @@ static void ssao_execute_pass(RGPassContext *ctx, void *user_data) {
   // Process SSAO using compute implementation
   ssao_compute_process(data->ctx->compute_ctx, depth_tex, normal_tex);
 
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "SSAO compute shader executed via ssao_compute_process");
 }
 
@@ -110,7 +110,7 @@ static void ssao_blur_execute(RGPassContext *ctx, void *user_data) {
 
   // Bilateral blur is integrated into the compute implementation or handled
   // via its own internal passes if enabled.
-  LOG_DEBUG(LOG_CAT_RENDERER,
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER,
             "SSAO bilateral blur integrated in compute implementation");
 }
 

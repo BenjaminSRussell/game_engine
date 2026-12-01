@@ -156,7 +156,7 @@ static bool compare_textures(TextureID tex1, TextureID tex2, f32 tolerance) {
 // ============================================================================
 
 static bool test_taa_compute(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Testing TAA compute shader");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Testing TAA compute shader");
     
     const u32 width = 1024;
     const u32 height = 768;
@@ -164,7 +164,7 @@ static bool test_taa_compute(void) {
     // Create TAA context
     TAAComputeContext* taa = taa_compute_create(width, height);
     if (!taa) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create TAA context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create TAA context");
         return false;
     }
     
@@ -174,7 +174,7 @@ static bool test_taa_compute(void) {
     TextureID depth_buffer = create_test_depth_texture(width, height);
     
     if (!current_frame || !velocity_buffer || !depth_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create test textures for TAA");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create test textures for TAA");
         taa_compute_destroy(taa);
         return false;
     }
@@ -185,7 +185,7 @@ static bool test_taa_compute(void) {
     // Get output
     TextureID output = taa_compute_get_output(taa);
     if (!output) {
-        LOG_ERROR(LOG_CAT_RENDERER, "TAA failed to produce output");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "TAA failed to produce output");
         taa_compute_destroy(taa);
         texture_destroy(current_frame);
         texture_destroy(velocity_buffer);
@@ -217,7 +217,7 @@ static bool test_taa_compute(void) {
     texture_destroy(velocity_buffer);
     texture_destroy(depth_buffer);
     
-    LOG_INFO(LOG_CAT_RENDERER, "TAA compute test passed");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "TAA compute test passed");
     return true;
 }
 
@@ -226,7 +226,7 @@ static bool test_taa_compute(void) {
 // ============================================================================
 
 static bool test_bloom_compute(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Testing bloom compute shader");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Testing bloom compute shader");
     
     const u32 width = 1024;
     const u32 height = 768;
@@ -234,14 +234,14 @@ static bool test_bloom_compute(void) {
     // Create bloom context
     BloomComputeContext* bloom = bloom_compute_create(width, height);
     if (!bloom) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create bloom context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create bloom context");
         return false;
     }
     
     // Create test HDR texture
     TextureID hdr_input = create_test_texture(width, height, (vec4){2.0f, 1.5f, 1.0f, 1.0f});
     if (!hdr_input) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create HDR test texture");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create HDR test texture");
         bloom_compute_destroy(bloom);
         return false;
     }
@@ -252,7 +252,7 @@ static bool test_bloom_compute(void) {
     // Get output
     TextureID output = bloom_compute_get_output(bloom);
     if (!output) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Bloom failed to produce output");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Bloom failed to produce output");
         bloom_compute_destroy(bloom);
         texture_destroy(hdr_input);
         return false;
@@ -276,7 +276,7 @@ static bool test_bloom_compute(void) {
     bloom_compute_destroy(bloom);
     texture_destroy(hdr_input);
     
-    LOG_INFO(LOG_CAT_RENDERER, "Bloom compute test passed");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Bloom compute test passed");
     return true;
 }
 
@@ -285,7 +285,7 @@ static bool test_bloom_compute(void) {
 // ============================================================================
 
 static bool test_ssao_compute(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Testing SSAO compute shader");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Testing SSAO compute shader");
     
     const u32 width = 1024;
     const u32 height = 768;
@@ -293,7 +293,7 @@ static bool test_ssao_compute(void) {
     // Create SSAO context
     SSAOComputeContext* ssao = ssao_compute_create(width, height);
     if (!ssao) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSAO context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSAO context");
         return false;
     }
     
@@ -302,7 +302,7 @@ static bool test_ssao_compute(void) {
     TextureID normal_buffer = create_test_normal_texture(width, height);
     
     if (!depth_buffer || !normal_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create test textures for SSAO");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create test textures for SSAO");
         ssao_compute_destroy(ssao);
         return false;
     }
@@ -313,7 +313,7 @@ static bool test_ssao_compute(void) {
     // Get output
     TextureID output = ssao_compute_get_output(ssao);
     if (!output) {
-        LOG_ERROR(LOG_CAT_RENDERER, "SSAO failed to produce output");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "SSAO failed to produce output");
         ssao_compute_destroy(ssao);
         texture_destroy(depth_buffer);
         texture_destroy(normal_buffer);
@@ -340,7 +340,7 @@ static bool test_ssao_compute(void) {
     texture_destroy(depth_buffer);
     texture_destroy(normal_buffer);
     
-    LOG_INFO(LOG_CAT_RENDERER, "SSAO compute test passed");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "SSAO compute test passed");
     return true;
 }
 
@@ -349,7 +349,7 @@ static bool test_ssao_compute(void) {
 // ============================================================================
 
 static bool test_ssr_compute(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Testing SSR compute shader");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Testing SSR compute shader");
     
     const u32 width = 1024;
     const u32 height = 768;
@@ -357,7 +357,7 @@ static bool test_ssr_compute(void) {
     // Create SSR context
     SSRComputeContext* ssr = ssr_compute_create(width, height);
     if (!ssr) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create SSR context");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create SSR context");
         return false;
     }
     
@@ -367,7 +367,7 @@ static bool test_ssr_compute(void) {
     TextureID depth_buffer = create_test_depth_texture(width, height);
     
     if (!scene_color || !normal_roughness || !depth_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create test textures for SSR");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create test textures for SSR");
         ssr_compute_destroy(ssr);
         return false;
     }
@@ -378,7 +378,7 @@ static bool test_ssr_compute(void) {
     // Get output
     TextureID output = ssr_compute_get_output(ssr);
     if (!output) {
-        LOG_ERROR(LOG_CAT_RENDERER, "SSR failed to produce output");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "SSR failed to produce output");
         ssr_compute_destroy(ssr);
         texture_destroy(scene_color);
         texture_destroy(normal_roughness);
@@ -408,7 +408,7 @@ static bool test_ssr_compute(void) {
     texture_destroy(normal_roughness);
     texture_destroy(depth_buffer);
     
-    LOG_INFO(LOG_CAT_RENDERER, "SSR compute test passed");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "SSR compute test passed");
     return true;
 }
 
@@ -417,7 +417,7 @@ static bool test_ssr_compute(void) {
 // ============================================================================
 
 static bool test_post_processing_integration(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Testing post-processing integration");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Testing post-processing integration");
     
     const u32 width = 1024;
     const u32 height = 768;
@@ -429,7 +429,7 @@ static bool test_post_processing_integration(void) {
     SSRComputeContext* ssr = ssr_compute_create(width, height);
     
     if (!taa || !bloom || !ssao || !ssr) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create post-processing contexts");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create post-processing contexts");
         if (taa) taa_compute_destroy(taa);
         if (bloom) bloom_compute_destroy(bloom);
         if (ssao) ssao_compute_destroy(ssao);
@@ -444,7 +444,7 @@ static bool test_post_processing_integration(void) {
     TextureID velocity_buffer = create_test_texture(width, height, (vec4){0.05f, 0.02f, 0.0f, 0.0f});
     
     if (!scene_color || !depth_buffer || !normal_buffer || !velocity_buffer) {
-        LOG_ERROR(LOG_CAT_RENDERER, "Failed to create shared test textures");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create shared test textures");
         taa_compute_destroy(taa);
         bloom_compute_destroy(bloom);
         ssao_compute_destroy(ssao);
@@ -488,9 +488,9 @@ static bool test_post_processing_integration(void) {
     texture_destroy(velocity_buffer);
     
     if (success) {
-        LOG_INFO(LOG_CAT_RENDERER, "Post-processing integration test passed");
+        LOG_INFO_CAT(LOG_CAT_RENDERER, "Post-processing integration test passed");
     } else {
-        LOG_ERROR(LOG_CAT_RENDERER, "Post-processing integration test failed");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Post-processing integration test failed");
     }
     
     return success;
@@ -501,7 +501,7 @@ static bool test_post_processing_integration(void) {
 // ============================================================================
 
 bool run_post_processing_tests(void) {
-    LOG_INFO(LOG_CAT_RENDERER, "Starting post-processing tests");
+    LOG_INFO_CAT(LOG_CAT_RENDERER, "Starting post-processing tests");
     
     bool all_passed = true;
     
@@ -515,9 +515,9 @@ bool run_post_processing_tests(void) {
     all_passed &= test_post_processing_integration();
     
     if (all_passed) {
-        LOG_INFO(LOG_CAT_RENDERER, "All post-processing tests passed!");
+        LOG_INFO_CAT(LOG_CAT_RENDERER, "All post-processing tests passed!");
     } else {
-        LOG_ERROR(LOG_CAT_RENDERER, "Some post-processing tests failed");
+        LOG_ERROR_CAT(LOG_CAT_RENDERER, "Some post-processing tests failed");
     }
     
     return all_passed;

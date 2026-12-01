@@ -25,7 +25,7 @@ bool ccd_world_init(CCDWorld *world, uint32_t max_entities) {
     world->entries = (CCDBroadphaseEntry*)calloc(world->entry_capacity, sizeof(CCDBroadphaseEntry));
 
     if (!world->entries) {
-        LOG_ERROR(LOG_CAT_PHYSICS, "Failed to allocate CCD world entries");
+        LOG_ERROR_CAT(LOG_CAT_PHYSICS, "Failed to allocate CCD world entries");
         return false;
     }
 
@@ -38,7 +38,7 @@ bool ccd_world_init(CCDWorld *world, uint32_t max_entities) {
     // Spatial hash init (stub for now, using brute force)
     world->spatial_hash.table_size = 1024; // Example
 
-    LOG_INFO(LOG_CAT_PHYSICS, "CCD World initialized with capacity %d", world->entry_capacity);
+    LOG_INFO_CAT(LOG_CAT_PHYSICS, "CCD World initialized with capacity %d", world->entry_capacity);
     return true;
 }
 
@@ -59,7 +59,7 @@ void ccd_world_cleanup(CCDWorld *world) {
     if (world->spatial_hash.entry_lists) free(world->spatial_hash.entry_lists);
 
     memset(world, 0, sizeof(CCDWorld));
-    LOG_INFO(LOG_CAT_PHYSICS, "CCD World cleanup complete");
+    LOG_INFO_CAT(LOG_CAT_PHYSICS, "CCD World cleanup complete");
 }
 
 static CCDBroadphaseEntry* get_free_entry(CCDWorld *world) {
@@ -457,7 +457,7 @@ void ccd_resolve_collision(CCDWorld *world,
 
     // For now, we can log it.
     // In a real integration, we might apply a position correction or impulse.
-    // LOG_DEBUG(LOG_CAT_PHYSICS, "CCD Collision resolved between %d and %d", collision->entity_a, collision->entity_b);
+    // LOG_DEBUG_CAT(LOG_CAT_PHYSICS, "CCD Collision resolved between %d and %d", collision->entity_a, collision->entity_b);
 
     // Apply position correction (snap to impact point)
     // This requires updating the CCDShape and potentially the external RigidBody.

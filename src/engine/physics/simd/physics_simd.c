@@ -53,7 +53,7 @@ void physics_simd_initialize(void) {
         "None", "SSE2", "SSE4.1", "AVX", "AVX2", "AVX512"
     };
     
-    LOG_INFO(LOG_CAT_PHYSICS, "Physics SIMD initialized: %s", level_names[g_simd_level]);
+    LOG_INFO_CAT(LOG_CAT_PHYSICS, "Physics SIMD initialized: %s", level_names[g_simd_level]);
 }
 
 SIMDLevel physics_simd_get_level(void) {

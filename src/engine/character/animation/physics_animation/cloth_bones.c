@@ -158,12 +158,12 @@ animation_cloth_bones_cleanup_internal(animation_cloth_bones_internal_t *item) {
 
 int animation_cloth_bones_init(void) {
   if (atomic_load(&g_cloth_bones_ctx.initialized)) {
-    LOG_WARN(LOG_CAT_ANIMATION, "Cloth bones system already initialized");
+    LOG_WARN_CAT(LOG_CAT_ANIMATION, "Cloth bones system already initialized");
     return 0; // Already initialized
   }
 
   if (pthread_mutex_init(&g_cloth_bones_ctx.global_mutex, NULL) != 0) {
-    LOG_FATAL(LOG_CAT_ANIMATION,
+    LOG_FATAL_CAT(LOG_CAT_ANIMATION,
               "Failed to create mutex for cloth bones system");
     return -2;
   }
@@ -176,7 +176,7 @@ int animation_cloth_bones_init(void) {
 
   atomic_store(&g_cloth_bones_ctx.initialized, true);
 
-  LOG_INFO(LOG_CAT_ANIMATION, "Cloth bones system initialized");
+  LOG_INFO_CAT(LOG_CAT_ANIMATION, "Cloth bones system initialized");
   return 0;
 }
 
@@ -201,7 +201,7 @@ void animation_cloth_bones_shutdown(void) {
   pthread_mutex_unlock(&g_cloth_bones_ctx.global_mutex);
   pthread_mutex_destroy(&g_cloth_bones_ctx.global_mutex);
 
-  LOG_INFO(LOG_CAT_ANIMATION, "Cloth bones system shutdown");
+  LOG_INFO_CAT(LOG_CAT_ANIMATION, "Cloth bones system shutdown");
 }
 
 int animation_cloth_bones_create(animation_cloth_bones_handle_t *out_handle,
@@ -231,7 +231,7 @@ int animation_cloth_bones_create(animation_cloth_bones_handle_t *out_handle,
 
   if (index == -1) {
     pthread_mutex_unlock(&g_cloth_bones_ctx.global_mutex);
-    LOG_ERROR(LOG_CAT_ANIMATION, "Cloth bones capacity reached");
+    LOG_ERROR_CAT(LOG_CAT_ANIMATION, "Cloth bones capacity reached");
     return -3; // Capacity limit reached
   }
 
@@ -587,8 +587,8 @@ int animation_cloth_bones_get_stats(animation_cloth_bones_stats_t *out_stats) {
 }
 
 void animation_cloth_bones_debug_print(void) {
-  LOG_INFO(LOG_CAT_ANIMATION, "Cloth Bones Debug Info:");
-  LOG_INFO(LOG_CAT_ANIMATION, "  Active Sims: %u",
+  LOG_INFO_CAT(LOG_CAT_ANIMATION, "Cloth Bones Debug Info:");
+  LOG_INFO_CAT(LOG_CAT_ANIMATION, "  Active Sims: %u",
            atomic_load(&g_cloth_bones_ctx.stat_active_sims));
 }
 

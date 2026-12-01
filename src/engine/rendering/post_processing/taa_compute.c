@@ -65,12 +65,12 @@ static void generate_halton_sequence(f32 sequence[8][2]) {
 // ============================================================================
 
 TAAComputeContext *taa_compute_create(u32 width, u32 height) {
-  LOG_INFO(LOG_CAT_RENDERER, "Creating TAA compute context (%ux%u)", width,
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Creating TAA compute context (%ux%u)", width,
            height);
 
   TAAComputeContext *ctx = MALLOC_PERSISTENT(sizeof(TAAComputeContext));
   if (!ctx) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate TAA compute context");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate TAA compute context");
     return NULL;
   }
 
@@ -99,7 +99,7 @@ TAAComputeContext *taa_compute_create(u32 width, u32 height) {
   ctx->output_buffer = texture_create(&desc);
 
   if (!ctx->history_buffer || !ctx->output_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create TAA textures");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create TAA textures");
     taa_compute_destroy(ctx);
     return NULL;
   }
@@ -108,7 +108,7 @@ TAAComputeContext *taa_compute_create(u32 width, u32 height) {
   ctx->compute_shader =
       shader_load_compute("shaders/post_processing/taa_compute.comp");
   if (!ctx->compute_shader) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to load TAA compute shader");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load TAA compute shader");
     taa_compute_destroy(ctx);
     return NULL;
   }
@@ -121,7 +121,7 @@ TAAComputeContext *taa_compute_create(u32 width, u32 height) {
 
   ctx->initialized = true;
 
-  LOG_INFO(LOG_CAT_RENDERER, "TAA compute context created successfully");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "TAA compute context created successfully");
   return ctx;
 }
 
@@ -129,7 +129,7 @@ void taa_compute_destroy(TAAComputeContext *ctx) {
   if (!ctx)
     return;
 
-  LOG_INFO(LOG_CAT_RENDERER, "Destroying TAA compute context");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroying TAA compute context");
 
   if (ctx->history_buffer) {
     texture_destroy(ctx->history_buffer);
@@ -153,7 +153,7 @@ void taa_compute_destroy(TAAComputeContext *ctx) {
 void taa_compute_process(TAAComputeContext *ctx, TextureID current_frame,
                          TextureID velocity_buffer, TextureID depth_buffer) {
   if (!ctx || !ctx->initialized) {
-    LOG_WARN(LOG_CAT_RENDERER, "TAA compute context not initialized");
+    LOG_WARN_CAT(LOG_CAT_RENDERER, "TAA compute context not initialized");
     return;
   }
 
@@ -259,5 +259,5 @@ void taa_compute_reset(TAAComputeContext *ctx) {
     texture_clear(ctx->history_buffer, (vec4){0.0f, 0.0f, 0.0f, 0.0f});
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "TAA compute context reset");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "TAA compute context reset");
 }

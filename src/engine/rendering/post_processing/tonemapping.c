@@ -28,7 +28,7 @@ static void tonemap_execute_pass(RGPassContext *ctx, void *user_data) {
   // setting uniforms for operator/exposure, and dispatching.
   // The actual hardware-specific calls depend on the backend.
 
-  LOG_DEBUG(LOG_CAT_RENDERER, "Executed tonemapping pass (OP=%u, EXP=%.2f)",
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER, "Executed tonemapping pass (OP=%u, EXP=%.2f)",
             data->operator, data->exposure);
 }
 
@@ -88,7 +88,7 @@ RGResourceHandle tonemap_add_to_graph(RenderGraph *rg,
   }
 
   if (operator>= TONEMAP_COUNT) {
-    LOG_WARN(LOG_CAT_RENDERER,
+    LOG_WARN_CAT(LOG_CAT_RENDERER,
              "Invalid tone mapping operator %u, using ACES", operator);
     operator= TONEMAP_ACES;
   }
@@ -131,7 +131,7 @@ RGResourceHandle tonemap_add_to_graph(RenderGraph *rg,
   rg_pass_read(rg, pass, hdr_color);
   rg_pass_write(rg, pass, output);
 
-  LOG_DEBUG(LOG_CAT_RENDERER, "Tonemapping pass integrated into render graph");
+  LOG_DEBUG_CAT(LOG_CAT_RENDERER, "Tonemapping pass integrated into render graph");
 
   return output;
 }

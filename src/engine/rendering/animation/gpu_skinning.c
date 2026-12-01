@@ -56,15 +56,15 @@ static void normalize_bone_weights(f32 *weights, u8 *indices, u32 count) {
 
 bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
   if (g_gpu_skinning_context) {
-    LOG_WARN(LOG_CAT_RENDERER, "GPU skinning already initialized");
+    LOG_WARN_CAT(LOG_CAT_RENDERER, "GPU skinning already initialized");
     return true;
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "Initializing GPU skinning system");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Initializing GPU skinning system");
 
   g_gpu_skinning_context = MALLOC_PERSISTENT(sizeof(GPUSkinningContext));
   if (!g_gpu_skinning_context) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate GPU skinning context");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate GPU skinning context");
     return false;
   }
 
@@ -74,7 +74,7 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
   g_gpu_skinning_context->skinning_compute_shader =
       shader_load_compute("shaders/animation/gpu_skinning.comp");
   if (!g_gpu_skinning_context->skinning_compute_shader) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to load GPU skinning compute shader");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load GPU skinning compute shader");
     FREE(g_gpu_skinning_context);
     g_gpu_skinning_context = NULL;
     return false;
@@ -88,7 +88,7 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
 
   g_gpu_skinning_context->global_bone_buffer = buffer_create(&bone_buffer_desc);
   if (!g_gpu_skinning_context->global_bone_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create global bone buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create global bone buffer");
     shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
     FREE(g_gpu_skinning_context);
     g_gpu_skinning_context = NULL;
@@ -105,7 +105,7 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
   g_gpu_skinning_context->global_bone_texture =
       texture_create(&bone_texture_desc);
   if (!g_gpu_skinning_context->global_bone_texture) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create global bone texture");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create global bone texture");
     buffer_destroy(g_gpu_skinning_context->global_bone_buffer);
     shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
     FREE(g_gpu_skinning_context);
@@ -115,7 +115,7 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
 
   g_gpu_skinning_context->initialized = true;
 
-  LOG_INFO(LOG_CAT_RENDERER, "GPU skinning system initialized successfully");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "GPU skinning system initialized successfully");
   return true;
 }
 
@@ -123,7 +123,7 @@ void gpu_skinning_shutdown(void) {
   if (!g_gpu_skinning_context)
     return;
 
-  LOG_INFO(LOG_CAT_RENDERER, "Shutting down GPU skinning system");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Shutting down GPU skinning system");
 
   // Destroy all instances
   for (u32 i = 0; i < g_gpu_skinning_context->instance_count; i++) {
@@ -178,7 +178,7 @@ void gpu_skinning_shutdown(void) {
   FREE(g_gpu_skinning_context);
   g_gpu_skinning_context = NULL;
 
-  LOG_INFO(LOG_CAT_RENDERER, "GPU skinning system shutdown complete");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "GPU skinning system shutdown complete");
 }
 
 GPUSkinningContext *gpu_skinning_get_context(void) {
@@ -191,17 +191,17 @@ GPUSkinningContext *gpu_skinning_get_context(void) {
 
 GPUSkeleton *gpu_skinning_create_skeleton(const char *name, u32 bone_count) {
   if (!g_gpu_skinning_context || !g_gpu_skinning_context->initialized) {
-    LOG_ERROR(LOG_CAT_RENDERER, "GPU skinning not initialized");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "GPU skinning not initialized");
     return NULL;
   }
 
   if (g_gpu_skinning_context->skeleton_count >= GPU_SKINNING_MAX_MESHES) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Maximum skeleton count reached");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Maximum skeleton count reached");
     return NULL;
   }
 
   if (bone_count > GPU_SKINNING_MAX_BONES) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Bone count exceeds maximum: %u > %u",
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Bone count exceeds maximum: %u > %u",
               bone_count, GPU_SKINNING_MAX_BONES);
     return NULL;
   }
@@ -231,7 +231,7 @@ GPUSkeleton *gpu_skinning_create_skeleton(const char *name, u32 bone_count) {
 
   skeleton->bone_buffer = buffer_create(&bone_buffer_desc);
   if (!skeleton->bone_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create skeleton bone buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create skeleton bone buffer");
     g_gpu_skinning_context->skeleton_count--;
     return NULL;
   }
@@ -245,13 +245,13 @@ GPUSkeleton *gpu_skinning_create_skeleton(const char *name, u32 bone_count) {
 
   skeleton->bone_texture = texture_create(&bone_texture_desc);
   if (!skeleton->bone_texture) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create skeleton bone texture");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create skeleton bone texture");
     buffer_destroy(skeleton->bone_buffer);
     g_gpu_skinning_context->skeleton_count--;
     return NULL;
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "Created skeleton '%s' with %u bones", name,
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Created skeleton '%s' with %u bones", name,
            bone_count);
   return skeleton;
 }
@@ -276,7 +276,7 @@ void gpu_skinning_destroy_skeleton(GPUSkeleton *skeleton) {
       }
       g_gpu_skinning_context->skeleton_count--;
 
-      LOG_INFO(LOG_CAT_RENDERER, "Destroyed skeleton");
+      LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroyed skeleton");
       return;
     }
   }
@@ -317,12 +317,12 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
                                           u32 vertex_count, const u32 *indices,
                                           u32 index_count, u32 bone_count) {
   if (!g_gpu_skinning_context || !g_gpu_skinning_context->initialized) {
-    LOG_ERROR(LOG_CAT_RENDERER, "GPU skinning not initialized");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "GPU skinning not initialized");
     return NULL;
   }
 
   if (g_gpu_skinning_context->mesh_count >= GPU_SKINNING_MAX_MESHES) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Maximum mesh count reached");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Maximum mesh count reached");
     return NULL;
   }
 
@@ -338,7 +338,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   // Copy vertex data
   mesh->vertices = MALLOC_PERSISTENT(vertex_count * sizeof(GPUSkinningVertex));
   if (!mesh->vertices) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate mesh vertices");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate mesh vertices");
     g_gpu_skinning_context->mesh_count--;
     return NULL;
   }
@@ -355,7 +355,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   // Copy index data
   mesh->indices = MALLOC_PERSISTENT(index_count * sizeof(u32));
   if (!mesh->indices) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to allocate mesh indices");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate mesh indices");
     FREE(mesh->vertices);
     g_gpu_skinning_context->mesh_count--;
     return NULL;
@@ -371,7 +371,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
 
   mesh->vertex_buffer = buffer_create(&vertex_buffer_desc);
   if (!mesh->vertex_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create mesh vertex buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh vertex buffer");
     FREE(mesh->vertices);
     FREE(mesh->indices);
     g_gpu_skinning_context->mesh_count--;
@@ -385,7 +385,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
 
   mesh->index_buffer = buffer_create(&index_buffer_desc);
   if (!mesh->index_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create mesh index buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh index buffer");
     buffer_destroy(mesh->vertex_buffer);
     FREE(mesh->vertices);
     FREE(mesh->indices);
@@ -401,7 +401,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
 
   mesh->output_vertex_buffer = buffer_create(&output_vertex_desc);
   if (!mesh->output_vertex_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create mesh output vertex buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh output vertex buffer");
     buffer_destroy(mesh->vertex_buffer);
     buffer_destroy(mesh->index_buffer);
     FREE(mesh->vertices);
@@ -416,7 +416,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   buffer_upload_data(mesh->index_buffer, mesh->indices,
                      index_count * sizeof(u32));
 
-  LOG_INFO(LOG_CAT_RENDERER,
+  LOG_INFO_CAT(LOG_CAT_RENDERER,
            "Created skinned mesh with %u vertices, %u indices, %u bones",
            vertex_count, index_count, bone_count);
   return mesh;
@@ -450,7 +450,7 @@ void gpu_skinning_destroy_mesh(GPUSkinningMesh *mesh) {
       }
       g_gpu_skinning_context->mesh_count--;
 
-      LOG_INFO(LOG_CAT_RENDERER, "Destroyed skinned mesh");
+      LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroyed skinned mesh");
       return;
     }
   }
@@ -485,12 +485,12 @@ void gpu_skinning_update_mesh_vertices(GPUSkinningMesh *mesh,
 GPUAnimationInstance *gpu_skinning_create_instance(GPUSkeleton *skeleton,
                                                    GPUSkinningMesh *mesh) {
   if (!g_gpu_skinning_context || !skeleton || !mesh) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Invalid parameters for animation instance");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Invalid parameters for animation instance");
     return NULL;
   }
 
   if (g_gpu_skinning_context->instance_count >= GPU_SKINNING_MAX_MESHES) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Maximum instance count reached");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Maximum instance count reached");
     return NULL;
   }
 
@@ -517,12 +517,12 @@ GPUAnimationInstance *gpu_skinning_create_instance(GPUSkeleton *skeleton,
 
   instance->instance_buffer = buffer_create(&instance_buffer_desc);
   if (!instance->instance_buffer) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Failed to create instance buffer");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create instance buffer");
     g_gpu_skinning_context->instance_count--;
     return NULL;
   }
 
-  LOG_INFO(LOG_CAT_RENDERER, "Created animation instance %u",
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Created animation instance %u",
            instance->instance_id);
   return instance;
 }
@@ -547,7 +547,7 @@ void gpu_skinning_destroy_instance(GPUAnimationInstance *instance) {
       }
       g_gpu_skinning_context->instance_count--;
 
-      LOG_INFO(LOG_CAT_RENDERER, "Destroyed animation instance");
+      LOG_INFO_CAT(LOG_CAT_RENDERER, "Destroyed animation instance");
       return;
     }
   }
@@ -698,21 +698,21 @@ void gpu_skinning_get_statistics(GPUSkinningStats *out_stats) {
 
 void gpu_skinning_print_statistics(void) {
   if (!g_gpu_skinning_context) {
-    LOG_WARN(LOG_CAT_RENDERER, "GPU skinning not initialized");
+    LOG_WARN_CAT(LOG_CAT_RENDERER, "GPU skinning not initialized");
     return;
   }
 
   GPUSkinningStats stats;
   gpu_skinning_get_statistics(&stats);
 
-  LOG_INFO(LOG_CAT_RENDERER, "=== GPU Skinning Statistics ===");
-  LOG_INFO(LOG_CAT_RENDERER, "Instances: %u total, %u active",
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "=== GPU Skinning Statistics ===");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Instances: %u total, %u active",
            stats.total_instances, stats.active_instances);
-  LOG_INFO(LOG_CAT_RENDERER, "Vertices: %u total", stats.total_vertices);
-  LOG_INFO(LOG_CAT_RENDERER, "Bones: %u total", stats.total_bones);
-  LOG_INFO(LOG_CAT_RENDERER, "Average skinning time: %.2f ms",
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Vertices: %u total", stats.total_vertices);
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Bones: %u total", stats.total_bones);
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "Average skinning time: %.2f ms",
            stats.average_skinning_time_ms);
-  LOG_INFO(LOG_CAT_RENDERER, "=== End Statistics ===");
+  LOG_INFO_CAT(LOG_CAT_RENDERER, "=== End Statistics ===");
 }
 
 bool gpu_skinning_validate_instance(GPUAnimationInstance *instance) {
@@ -720,17 +720,17 @@ bool gpu_skinning_validate_instance(GPUAnimationInstance *instance) {
     return false;
 
   if (!instance->skeleton || !instance->mesh) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Instance has null skeleton or mesh");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Instance has null skeleton or mesh");
     return false;
   }
 
   if (instance->skeleton->bone_count > GPU_SKINNING_MAX_BONES) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Skeleton bone count exceeds maximum");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Skeleton bone count exceeds maximum");
     return false;
   }
 
   if (instance->mesh->vertex_count == 0) {
-    LOG_ERROR(LOG_CAT_RENDERER, "Mesh has no vertices");
+    LOG_ERROR_CAT(LOG_CAT_RENDERER, "Mesh has no vertices");
     return false;
   }
 
