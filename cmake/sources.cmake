@@ -424,6 +424,12 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/main\\.c$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*\\.disabled$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/old/.*")
 
+# Objective-C (.m) sources only build with the Apple toolchain (cc1obj). The
+# explicit .m entries above are kept for macOS and dropped everywhere else.
+if(NOT APPLE)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*\\.m$")
+endif()
+
 # Temporarily exclude problematic subsystem files that have incomplete header scaffolding
 # Animation subsystem is completely excluded in GLOB_RECURSE above (via commenting out)
 
