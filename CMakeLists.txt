@@ -109,8 +109,13 @@ include(cmake/sources.cmake)
 
 
 # --- Vulkan ---
-find_package(Vulkan)
-if(Vulkan_FOUND)
+# The Vulkan backend does not compile yet (stale renderer struct, conflicting
+# Vk* typedefs); keep it opt-in until repaired. macOS never found Vulkan anyway.
+option(ENABLE_VULKAN "Build the experimental Vulkan backend" OFF)
+if(ENABLE_VULKAN)
+    find_package(Vulkan)
+endif()
+if(ENABLE_VULKAN AND Vulkan_FOUND)
     file(GLOB_RECURSE VULKAN_SOURCES "src/engine/backend/vulkan/*.c")
     list(APPEND ENGINE_SOURCES ${VULKAN_SOURCES})
     add_definitions(-DVULKAN_BUILD)
