@@ -8,6 +8,7 @@
 
 #ifdef VULKAN_BUILD
 
+#include <vulkan/vulkan.h>
 #include <include/rendering/vulkan.h>
 
 // Vulkan dispatch table structure

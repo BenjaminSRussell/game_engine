@@ -3,16 +3,13 @@
 # is already outside the atmosphere, with km paths times m^-1 coefficients.
 # Not add_engine_test: that macro links Engine, which does not build on
 # origin/main (missing GLFW, then gpu_profiler.c:80).
-# portable_simd is first so <simd/simd.h> resolves without Apple's SDK; these
-# sources are not on the Engine target.
+# <simd/simd.h> comes from src/engine/include/simd (Apple's SDK on macOS, the
+# vec3-based shim elsewhere); these sources are not on the Engine target.
 add_executable(test_atmosphere_lut
     tests/atmosphere_lut_test.c
     src/engine/environment/atmosphere/sky/atmosphere_lut.c
     src/engine/environment/atmosphere/sky/atmosphere_lut_parameterization.c
     src/engine/environment/atmosphere/sky/atmosphere_scattering.c
-)
-target_include_directories(test_atmosphere_lut BEFORE PRIVATE
-    ${CMAKE_SOURCE_DIR}/tests/portable_simd
 )
 target_include_directories(test_atmosphere_lut PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include

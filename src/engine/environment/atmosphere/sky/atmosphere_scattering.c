@@ -219,7 +219,11 @@ simd_float3 atm_optical_depth(simd_float3 origin, simd_float3 direction,
   float dt_m = dt_km * 1000.0f;
 
   for (int i = 0; i < num_samples; ++i) {
+#if defined(__APPLE__)
     simd_float3 p = origin + direction * (t + 0.5f * dt_km);
+#else
+    simd_float3 p = simd_add(origin, simd_mul(direction, t + 0.5f * dt_km));
+#endif
     float r = simd_length(p);
     float alt = r - planet_radius;
 
@@ -285,7 +289,11 @@ simd_float3 atm_combined_scattering(simd_float3 view_origin,
   float phase_m = atm_mie_phase_hg(cos_theta, 0.8f); // Default g=0.8
 
   for (int i = 0; i < num_samples; ++i) {
+#if defined(__APPLE__)
     simd_float3 p = view_origin + view_dir * (t + 0.5f * dt_km);
+#else
+    simd_float3 p = simd_add(view_origin, simd_mul(view_dir, t + 0.5f * dt_km));
+#endif
     float r = simd_length(p);
     float alt = r - planet_radius;
 

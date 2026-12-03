@@ -2,7 +2,7 @@
 // Integrated volumetric fog, atmospheric scattering, and weather systems
 
 #include "atmospheric_effects.h"
-#include "engine/include/math/math_all.h"
+#include "math/math_all.h"
 #include "include/core/logger.h"
 #include <math.h>
 #include <stdlib.h>
