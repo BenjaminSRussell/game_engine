@@ -13,6 +13,9 @@
 // INTERNAL STRUCTURES
 // ============================================================================
 
+// Query index of a marker whose end has not been recorded yet.
+#define GPU_PROFILE_QUERY_NONE 0xFFFFFFFFu
+
 typedef struct GPUProfileEntry {
     char name[64];
     u64 timestamp_start;
@@ -20,6 +23,9 @@ typedef struct GPUProfileEntry {
     u32 frame_index;
     GPUProfileCategory category;
     f32 duration_ms;
+    u32 begin_query;  // query index the begin was issued with
+    u32 end_query;    // query index the end was issued with (GPU_PROFILE_QUERY_NONE until ended)
+    bool resolved;    // timestamps were read back and counted in the statistics
 } GPUProfileEntry;
 
 typedef struct GPUProfilerContext {
@@ -197,41 +203,43 @@ void gpu_profiler_end_capture(void) {
         LOG_WARN_CAT(LOG_CAT_GRAPHICS, "GPU profiler not initialized");
         return;
     }
-    
+
     g_gpu_profiler->capturing = false;
-    
+
     // Read back timestamp results
-    if (g_gpu_profiler->current_query_index > 0) {
+    u32 query_count = g_gpu_profiler->current_query_index;
+    if (query_count > 0) {
         gpu_get_timestamp_query_results(g_gpu_profiler->timestamp_query_pool,
-                                       0, g_gpu_profiler->current_query_index,
+                                       0, query_count,
                                        g_gpu_profiler->timestamp_buffer);
-        
-        // Process timestamp pairs
-        for (u32 i = 0; i < g_gpu_profiler->current_query_index / 2; i++) {
-            u64 start = g_gpu_profiler->timestamp_buffer[i * 2];
-            u64 end = g_gpu_profiler->timestamp_buffer[i * 2 + 1];
-            
+
+        // Each marker resolves through the query indices its own begin and end were issued
+        // with. Only this frame's markers can match: the readback holds this frame's queries.
+        for (u32 i = 0; i < g_gpu_profiler->entry_count; i++) {
+            GPUProfileEntry* entry = &g_gpu_profiler->entries[i];
+            if (entry->resolved || entry->frame_index != g_gpu_profiler->current_frame ||
+                entry->end_query == GPU_PROFILE_QUERY_NONE ||
+                entry->begin_query >= query_count || entry->end_query >= query_count) {
+                continue;
+            }
+
+            u64 start = g_gpu_profiler->timestamp_buffer[entry->begin_query];
+            u64 end = g_gpu_profiler->timestamp_buffer[entry->end_query];
+
             if (start < end) {
-                // Find corresponding entry
-                for (u32 j = 0; j < g_gpu_profiler->entry_count; j++) {
-                    GPUProfileEntry* entry = &g_gpu_profiler->entries[j];
-                    if (entry->frame_index == g_gpu_profiler->current_frame - g_gpu_profiler->frame_delay &&
-                        entry->timestamp_start == 0) {
-                        entry->timestamp_start = start;
-                        entry->timestamp_end = end;
-                        entry->duration_ms = (f32)(end - start) / 1000000.0f; // Convert to ms
-                        
-                        // Update statistics
-                        g_gpu_profiler->category_times_ms[entry->category] += entry->duration_ms;
-                        g_gpu_profiler->category_counts[entry->category]++;
-                        g_gpu_profiler->total_frame_time_ms += entry->duration_ms;
-                        break;
-                    }
-                }
+                entry->timestamp_start = start;
+                entry->timestamp_end = end;
+                entry->duration_ms = (f32)(end - start) / 1000000.0f; // Convert to ms
+                entry->resolved = true;
+
+                // Update statistics
+                g_gpu_profiler->category_times_ms[entry->category] += entry->duration_ms;
+                g_gpu_profiler->category_counts[entry->category]++;
+                g_gpu_profiler->total_frame_time_ms += entry->duration_ms;
             }
         }
     }
-    
+
     LOG_INFO_CAT(LOG_CAT_GRAPHICS, "GPU profiler capture ended");
 }
 
@@ -243,12 +251,16 @@ GPUProfileHandle gpu_profiler_begin_event(const char* name, GPUProfileCategory c
     if (!g_gpu_profiler || !g_gpu_profiler->initialized || !g_gpu_profiler->capturing) {
         return 0;
     }
-    
+
     if (g_gpu_profiler->current_query_index >= g_gpu_profiler->max_queries_per_frame * 2) {
         LOG_WARN_CAT(LOG_CAT_GRAPHICS, "GPU profiler query limit reached");
         return 0;
     }
-    
+
+    // Issue timestamp query
+    u32 query_index = g_gpu_profiler->current_query_index++;
+    gpu_timestamp_query(g_gpu_profiler->timestamp_query_pool, query_index);
+
     // Create profile entry
     if (g_gpu_profiler->entry_count < g_gpu_profiler->entry_capacity) {
         GPUProfileEntry* entry = &g_gpu_profiler->entries[g_gpu_profiler->entry_count];
@@ -259,14 +271,13 @@ GPUProfileHandle gpu_profiler_begin_event(const char* name, GPUProfileCategory c
         entry->frame_index = g_gpu_profiler->current_frame;
         entry->category = category;
         entry->duration_ms = 0.0f;
-        
+        entry->begin_query = query_index;
+        entry->end_query = GPU_PROFILE_QUERY_NONE;
+        entry->resolved = false;
+
         g_gpu_profiler->entry_count++;
     }
-    
-    // Issue timestamp query
-    u32 query_index = g_gpu_profiler->current_query_index++;
-    gpu_timestamp_query(g_gpu_profiler->timestamp_query_pool, query_index);
-    
+
     return query_index + 1; // Return non-zero handle
 }
 
@@ -274,14 +285,26 @@ void gpu_profiler_end_event(GPUProfileHandle handle) {
     if (!g_gpu_profiler || !g_gpu_profiler->initialized || !g_gpu_profiler->capturing || handle == 0) {
         return;
     }
-    
+
     if (g_gpu_profiler->current_query_index >= g_gpu_profiler->max_queries_per_frame * 2) {
         return;
     }
-    
+
     // Issue timestamp query
     u32 query_index = g_gpu_profiler->current_query_index++;
     gpu_timestamp_query(g_gpu_profiler->timestamp_query_pool, query_index);
+
+    // Close the marker this handle came from (handle = its begin query index + 1), so
+    // nested and overlapping markers each end their own entry.
+    for (u32 i = g_gpu_profiler->entry_count; i > 0; i--) {
+        GPUProfileEntry* entry = &g_gpu_profiler->entries[i - 1];
+        if (entry->frame_index == g_gpu_profiler->current_frame &&
+            entry->begin_query == handle - 1 &&
+            entry->end_query == GPU_PROFILE_QUERY_NONE) {
+            entry->end_query = query_index;
+            break;
+        }
+    }
 }
 
 // ============================================================================

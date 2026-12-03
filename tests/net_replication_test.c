@@ -369,10 +369,267 @@ static void test_bandwidth(void) {
   net_replication_destroy(net);
 }
 
+typedef struct {
+  char name[8];
+  u32 guard;
+} Named;
+
+static bool g_fail_next_buffer;
+
+static void *get_packet_buffer_fail_once(u32 size) {
+  if (g_fail_next_buffer) {
+    g_fail_next_buffer = false;
+    return NULL;
+  }
+  return get_packet_buffer(size);
+}
+
+static bool packet_has_byte(const SentPacket *pkt, u8 value) {
+  for (u32 i = 0; i < pkt->size; i++) {
+    if (pkt->data[i] == value)
+      return true;
+  }
+  return false;
+}
+
+/* String fields send their characters only, and never bytes past the field. */
+static void test_string_property(void) {
+  NetReplicationSystem *net;
+  Named named;
+  Named full;
+  SentPacket *pkt;
+  u16 wire_len = 0;
+  u32 id;
+
+  memset(&named, 0, sizeof(named));
+  memset(&full, 0, sizeof(full));
+  strcpy(named.name, "abc");
+  named.guard = 0xA5A5A5A5u;
+  memcpy(full.name, "abcdefgh", sizeof(full.name));
+  full.guard = 0xA5A5A5A5u;
+
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &named, 1);
+  net_add_string_property(net, id, "name", offsetof(Named, name),
+                          sizeof(named.name), REPLICATE_ALWAYS);
+  if (net->objects[id].property_count != 1 ||
+      net->objects[id].properties[0].type != NET_PROP_STRING)
+    fail("string property registered");
+
+  /* A plain add of the string type, and out-of-range capacities, are refused. */
+  net_add_property(net, id, "plain", NET_PROP_STRING, 0, REPLICATE_ALWAYS);
+  net_add_string_property(net, id, "zero", 0, 0, REPLICATE_ALWAYS);
+  net_add_string_property(net, id, "huge", 0, NET_MAX_STRING_PROPERTY_BYTES + 1,
+                          REPLICATE_ALWAYS);
+  if (net->objects[id].property_count != 1)
+    fail("string refusals");
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != NET_MAX_CLIENTS - 1)
+    fail("string initial send");
+  pkt = find_sent(1);
+  if (!pkt || pkt->size != sizeof(u32) + 1 + sizeof(u16) + 3)
+    fail("string packet size");
+  if (pkt->data[sizeof(u32)] != 0)
+    fail("string property index");
+  memcpy(&wire_len, pkt->data + sizeof(u32) + 1, sizeof(wire_len));
+  if (wire_len != 3 || memcmp(pkt->data + sizeof(u32) + 1 + sizeof(u16), "abc", 3) != 0)
+    fail("string bytes");
+  if (packet_has_byte(pkt, 0xA5))
+    fail("string sent bytes past its NUL");
+
+  /* Changing the text resends it; an unchanged field sends nothing. */
+  strcpy(named.name, "xy");
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  pkt = find_sent(1);
+  if (!pkt || pkt->size != sizeof(u32) + 1 + sizeof(u16) + 2)
+    fail("string change size");
+  memcpy(&wire_len, pkt->data + sizeof(u32) + 1, sizeof(wire_len));
+  if (wire_len != 2 || memcmp(pkt->data + sizeof(u32) + 3, "xy", 2) != 0)
+    fail("string change bytes");
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != 0)
+    fail("string resent unchanged");
+  net_replication_destroy(net);
+
+  /* A full field with no NUL sends exactly its capacity. */
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &full, 1);
+  net_add_string_property(net, id, "name", offsetof(Named, name),
+                          sizeof(full.name), REPLICATE_ALWAYS);
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  pkt = find_sent(1);
+  if (!pkt || pkt->size != sizeof(u32) + 1 + sizeof(u16) + sizeof(full.name))
+    fail("full string size");
+  if (memcmp(pkt->data + sizeof(u32) + 3, "abcdefgh", sizeof(full.name)) != 0 ||
+      packet_has_byte(pkt, 0xA5))
+    fail("full string bytes");
+  net_replication_destroy(net);
+}
+
+/* A client cut off by the byte budget still receives the change later. */
+static void test_throttled_delta(void) {
+  NetReplicationSystem *net;
+  f32 health = 0.0f;
+  ExpectProp prop;
+  u32 id;
+  u32 one_packet = (u32)(sizeof(u32) + 1 + sizeof(health));
+
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &health, 1);
+  net_add_property(net, id, "health", NET_PROP_FLOAT, 0, REPLICATE_ALWAYS);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != NET_MAX_CLIENTS - 1)
+    fail("throttle initial send");
+
+  health = 5.0f;
+  prop.index = 0;
+  prop.bytes = &health;
+  prop.size = sizeof(health);
+  net->bytes_per_second_limit = one_packet;
+  net->bytes_sent_this_second = 0;
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != 1 || !find_sent(1) || find_sent(2))
+    fail("throttle cut client 2");
+
+  net->bytes_per_second_limit = 100000;
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  expect_packet(find_sent(2), id, &prop, 1);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != 0)
+    fail("throttle delta resent after every client got it");
+  net_replication_destroy(net);
+}
+
+/* A client whose packet buffer was unavailable gets the change on the next tick. */
+static void test_null_buffer_delta(void) {
+  NetReplicationSystem *net;
+  f32 health = 0.0f;
+  ExpectProp prop;
+  u32 id;
+
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &health, 1);
+  net_add_property(net, id, "health", NET_PROP_FLOAT, 0, REPLICATE_ALWAYS);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+
+  health = 7.0f;
+  prop.index = 0;
+  prop.bytes = &health;
+  prop.size = sizeof(health);
+  g_fail_next_buffer = true;
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer_fail_once, send_packet);
+  if (find_sent(1) || !find_sent(2))
+    fail("null buffer client");
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  expect_packet(find_sent(1), id, &prop, 1);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (g_sent_count != 0)
+    fail("null buffer delta resent");
+  net_replication_destroy(net);
+}
+
+/* A value that changed while a client was irrelevant reaches it once relevant. */
+static void test_relevancy_return(void) {
+  NetReplicationSystem *net;
+  f32 health = 0.0f;
+  ExpectProp prop;
+  u32 id;
+
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &health, 1);
+  net_add_property(net, id, "health", NET_PROP_FLOAT, 0, REPLICATE_ALWAYS);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+
+  net_update_relevancy(net, id, 4, false);
+  health = 6.0f;
+  prop.index = 0;
+  prop.bytes = &health;
+  prop.size = sizeof(health);
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  if (find_sent(4) || !find_sent(1))
+    fail("irrelevant client sent");
+
+  net_update_relevancy(net, id, 4, true);
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  expect_packet(find_sent(4), id, &prop, 1);
+  net_replication_destroy(net);
+}
+
+/* Fixed-size payloads: bool, int and quaternion bytes reach the wire unchanged. */
+typedef struct {
+  bool flag;
+  int count;
+  f32 orientation[4];
+} Scalars;
+
+static void test_scalar_payloads(void) {
+  NetReplicationSystem *net;
+  Scalars scalars;
+  ExpectProp props[3];
+  u32 id;
+
+  memset(&scalars, 0, sizeof(scalars));
+  scalars.flag = true;
+  scalars.count = -7;
+  scalars.orientation[0] = 0.5f;
+  scalars.orientation[1] = 0.25f;
+  scalars.orientation[2] = 0.125f;
+  scalars.orientation[3] = 1.0f;
+
+  net = net_replication_create(NET_AUTHORITY_SERVER, 0);
+  id = net_register_object(net, &scalars, 1);
+  net_add_property(net, id, "flag", NET_PROP_BOOL, offsetof(Scalars, flag), REPLICATE_ALWAYS);
+  net_add_property(net, id, "count", NET_PROP_INT, offsetof(Scalars, count), REPLICATE_ALWAYS);
+  net_add_property(net, id, "orientation", NET_PROP_QUAT,
+                   offsetof(Scalars, orientation), REPLICATE_ALWAYS);
+
+  props[0].index = 0;
+  props[0].bytes = &scalars.flag;
+  props[0].size = sizeof(scalars.flag);
+  props[1].index = 1;
+  props[1].bytes = &scalars.count;
+  props[1].size = sizeof(scalars.count);
+  props[2].index = 2;
+  props[2].bytes = scalars.orientation;
+  props[2].size = sizeof(scalars.orientation);
+
+  reset_capture();
+  net_replicate_objects(net, 0.016f, get_packet_buffer, send_packet);
+  expect_remote_packets(0, id, props, 3);
+  net_replication_destroy(net);
+}
+
 int main(void) {
   test_registration();
   test_replication();
   test_bandwidth();
+  test_string_property();
+  test_throttled_delta();
+  test_null_buffer_delta();
+  test_relevancy_return();
+  test_scalar_payloads();
   printf("net_replication tests passed\n");
   return 0;
 }
