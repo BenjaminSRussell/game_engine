@@ -362,7 +362,7 @@ endif()
 
 # Placeholder for other platforms (e.g. macOS Desktop)
 message(STATUS "Checking BlockGameApp target conditions: IOS=${IOS}, APPLE=${APPLE}")
-if(NOT IOS)
+if(NOT IOS AND APPLE)
     message(STATUS "Adding BlockGameApp executable target")
     add_executable(BlockGameApp src/engine/core/monolithic_main.c)
     target_link_libraries(BlockGameApp PRIVATE Game Engine ZLIB::ZLIB Threads::Threads "-framework Metal" "-framework MetalKit" "-framework Cocoa" "-framework IOKit" "-framework QuartzCore")
@@ -1032,6 +1032,7 @@ add_test(NAME test_net_replication COMMAND test_net_replication)
 # ===========================================
 # Physics Demos - Visual Physics Simulations
 # ===========================================
+if(APPLE)
 add_executable(physics_demos
     src/engine/physics/demos/main.c
     src/engine/physics/demos/physics_demo_framework.c
@@ -1049,6 +1050,7 @@ target_include_directories(physics_demos PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/physics/demos
 )
 message(STATUS "Physics demos configured: physics_demos")
+endif()
 
 # ===========================================
 # Full Integration Verification
