@@ -477,6 +477,12 @@ if(NOT APPLE)
     endforeach()
 endif()
 
+if(NOT APPLE)
+    foreach(_broken_game player player_combat spell_effects spell_upgrade)
+        list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/src/game/blockgame/player/${_broken_game}\.c$")
+    endforeach()
+endif()
+
 # Metal backend C files - RE-ENABLED with proper ARC compilation
 if(APPLE)
     # On macOS, Metal backend RE-ENABLED with proper ARC flags
