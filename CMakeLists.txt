@@ -106,6 +106,9 @@ endif()
 
 # Engine Sources
 option(ENABLE_VULKAN "Build the experimental Vulkan backend" OFF)
+if(UNIX AND NOT APPLE)
+    link_libraries(m)
+endif()
 include(cmake/sources.cmake)
 
 
