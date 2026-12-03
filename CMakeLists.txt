@@ -105,13 +105,13 @@ endif()
 # --- Source File Lists ---
 
 # Engine Sources
+option(ENABLE_VULKAN "Build the experimental Vulkan backend" OFF)
 include(cmake/sources.cmake)
 
 
 # --- Vulkan ---
 # The Vulkan backend does not compile yet (stale renderer struct, conflicting
 # Vk* typedefs); keep it opt-in until repaired. macOS never found Vulkan anyway.
-option(ENABLE_VULKAN "Build the experimental Vulkan backend" OFF)
 if(ENABLE_VULKAN)
     find_package(Vulkan)
 endif()

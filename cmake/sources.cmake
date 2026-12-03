@@ -437,8 +437,8 @@ endif()
 # list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/audio/core/.*\\.c$")
 # list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/audio/dsp/.*\\.c$")
 
-# Vulkan backend - conditional compilation based on platform
-if(NOT APPLE)
+# Vulkan backend - opt-in (does not compile yet)
+if(NOT APPLE AND ENABLE_VULKAN)
     # On Linux/Windows, include Vulkan backend
     file(GLOB_RECURSE BACKEND_VULKAN_SOURCES "src/engine/backend/vulkan/*.c")
     list(APPEND ENGINE_SOURCES ${BACKEND_VULKAN_SOURCES})
