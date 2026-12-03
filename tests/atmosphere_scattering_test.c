@@ -196,7 +196,9 @@ static void test_transmittance_and_depth(void) {
     rho = atm_density_profile_eval(distance * 0.5f, profiles.rayleigh);
     depth = atm_optical_depth(origin, up, distance, planet_radius, 100.0f, coeffs,
                               profiles, 1);
-    expect_near(depth.x, rho * coeffs.rayleigh.x * distance, "vertical depth");
+    /* distance is km, coefficients are m^-1 */
+    expect_near(depth.x, rho * coeffs.rayleigh.x * distance * 1000.0f,
+                "vertical depth");
     expect_near(depth.y, 0.0f, "depth y");
     expect_near(depth.z, 0.0f, "depth z");
     expect_true(depth.x > 0.0f, "positive depth");
