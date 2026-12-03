@@ -11,7 +11,7 @@ static mesh_t *mesh_allocate(u32 vertex_count, u32 index_count) {
 
   mesh->vertex_count = vertex_count;
   mesh->vertex_capacity = vertex_count;
-  mesh->vertices = (vertex_t *)calloc(vertex_count, sizeof(vertex_t));
+  mesh->vertices = (geometry_vertex_t *)calloc(vertex_count, sizeof(geometry_vertex_t));
 
   mesh->index_count = index_count;
   mesh->index_capacity = index_count;
