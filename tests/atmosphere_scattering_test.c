@@ -196,7 +196,9 @@ static void test_transmittance_and_depth(void) {
     rho = atm_density_profile_eval(distance * 0.5f, profiles.rayleigh);
     depth = atm_optical_depth(origin, up, distance, planet_radius, 100.0f, coeffs,
                               profiles, 1);
-    expect_near(depth.x, rho * coeffs.rayleigh.x * distance, "vertical depth");
+    /* distance is km, coefficients are m^-1 */
+    expect_near(depth.x, rho * coeffs.rayleigh.x * distance * 1000.0f,
+                "vertical depth");
     expect_near(depth.y, 0.0f, "depth y");
     expect_near(depth.z, 0.0f, "depth z");
     expect_true(depth.x > 0.0f, "positive depth");
@@ -291,7 +293,8 @@ static void test_combined_scattering(void) {
     expect_near(dark.y, 0.0f, "zero y");
     expect_near(dark.z, 0.0f, "zero z");
 
-    coeffs = coeffs_rgb(0.02f, 0.03f, 0.05f, 0.2f);
+    /* m^-1 coefficients over km paths: keep optical depth O(1) */
+    coeffs = coeffs_rgb(2.0e-5f, 3.0e-5f, 5.0e-5f, 2.0e-4f);
     toward = atm_combined_scattering(origin, up, up, 20.0f, planet_radius, atmo_height,
                                      coeffs, profiles, 4);
     away = atm_combined_scattering(origin, up, down, 20.0f, planet_radius, atmo_height,

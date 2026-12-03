@@ -105,12 +105,20 @@ endif()
 # --- Source File Lists ---
 
 # Engine Sources
+option(ENABLE_VULKAN "Build the experimental Vulkan backend" OFF)
+if(UNIX AND NOT APPLE)
+    link_libraries(m)
+endif()
 include(cmake/sources.cmake)
 
 
 # --- Vulkan ---
-find_package(Vulkan)
-if(Vulkan_FOUND)
+# The Vulkan backend does not compile yet (stale renderer struct, conflicting
+# Vk* typedefs); keep it opt-in until repaired. macOS never found Vulkan anyway.
+if(ENABLE_VULKAN)
+    find_package(Vulkan)
+endif()
+if(ENABLE_VULKAN AND Vulkan_FOUND)
     file(GLOB_RECURSE VULKAN_SOURCES "src/engine/backend/vulkan/*.c")
     list(APPEND ENGINE_SOURCES ${VULKAN_SOURCES})
     add_definitions(-DVULKAN_BUILD)
@@ -354,7 +362,7 @@ endif()
 
 # Placeholder for other platforms (e.g. macOS Desktop)
 message(STATUS "Checking BlockGameApp target conditions: IOS=${IOS}, APPLE=${APPLE}")
-if(NOT IOS)
+if(NOT IOS AND APPLE)
     message(STATUS "Adding BlockGameApp executable target")
     add_executable(BlockGameApp src/engine/core/monolithic_main.c)
     target_link_libraries(BlockGameApp PRIVATE Game Engine ZLIB::ZLIB Threads::Threads "-framework Metal" "-framework MetalKit" "-framework Cocoa" "-framework IOKit" "-framework QuartzCore")
@@ -1048,6 +1056,7 @@ add_test(NAME test_net_replication COMMAND test_net_replication)
 # ===========================================
 # Physics Demos - Visual Physics Simulations
 # ===========================================
+if(APPLE)
 add_executable(physics_demos
     src/engine/physics/demos/main.c
     src/engine/physics/demos/physics_demo_framework.c
@@ -1065,6 +1074,7 @@ target_include_directories(physics_demos PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/physics/demos
 )
 message(STATUS "Physics demos configured: physics_demos")
+endif()
 
 # ===========================================
 # Full Integration Verification

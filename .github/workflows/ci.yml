@@ -46,7 +46,7 @@ jobs:
       run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_EDITOR=OFF
 
     - name: Build
-      run: cmake --build build --config Debug
+      run: cmake --build build --config Debug -- -k
 
     - name: Test
       run: |

@@ -4,7 +4,8 @@
 #include "../../../include/math/math_all.h"
 #include <stdbool.h>
 
-/* Use the engine simd shim on every platform (src/engine/include/simd/simd.h). */
+/* Apple's simd, or the shared non-Apple shim at src/engine/include/simd/simd.h.
+   Do not redeclare simd_* types here: the shim owns them. */
 #include <simd/simd.h>
 
 #ifndef ATM_PI
