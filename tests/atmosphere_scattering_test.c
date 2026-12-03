@@ -293,7 +293,8 @@ static void test_combined_scattering(void) {
     expect_near(dark.y, 0.0f, "zero y");
     expect_near(dark.z, 0.0f, "zero z");
 
-    coeffs = coeffs_rgb(0.02f, 0.03f, 0.05f, 0.2f);
+    /* m^-1 coefficients over km paths: keep optical depth O(1) */
+    coeffs = coeffs_rgb(2.0e-5f, 3.0e-5f, 5.0e-5f, 2.0e-4f);
     toward = atm_combined_scattering(origin, up, up, 20.0f, planet_radius, atmo_height,
                                      coeffs, profiles, 4);
     away = atm_combined_scattering(origin, up, down, 20.0f, planet_radius, atmo_height,
