@@ -477,11 +477,6 @@ if(NOT APPLE)
     endforeach()
 endif()
 
-if(NOT APPLE)
-    foreach(_broken_game player player_combat spell_effects spell_upgrade)
-        list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/src/game/blockgame/player/${_broken_game}\.c$")
-    endforeach()
-endif()
 
 # Metal backend C files - RE-ENABLED with proper ARC compilation
 if(APPLE)
@@ -576,6 +571,11 @@ file(GLOB_RECURSE GAME_SOURCES
 # Exclude broken game ECS and legacy recipe
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/ecs/ecs\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/crafting/recipe\\.c$")
+if(NOT APPLE)
+    foreach(_broken_game player player_combat spell_effects spell_upgrade)
+        list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/src/game/blockgame/player/${_broken_game}\.c$")
+    endforeach()
+endif()
 
 # Vulkan-specific GPU memory manager follows the Vulkan backend gate above:
 # listed in ENGINE_SOURCES, dropped only on Apple (Metal, Vulkan disabled).
