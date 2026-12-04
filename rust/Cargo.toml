@@ -1,0 +1,10 @@
+[package]
+name = "game_entity_hierarchy"
+version = "0.1.0"
+edition = "2021"
+description = "Parent/child entity hierarchy ported from src/ecs/entity_hierarchy.c"
+license = "MIT"
+publish = false
+
+[dependencies]
+thiserror = "2"

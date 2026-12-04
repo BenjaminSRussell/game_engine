@@ -71,3 +71,6 @@ ecosystem.o
 weather_system.o
 build_output.log
 
+
+# Rust build output
+target/
