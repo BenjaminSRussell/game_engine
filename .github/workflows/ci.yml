@@ -19,14 +19,37 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # macOS minutes cost 10x Linux. main always builds both OSes; a PR builds
+  # macOS only when it touches Apple/Metal/ObjC/CMake/workflow paths.
+  detect:
+    name: Choose OS matrix
+    runs-on: ubuntu-latest
+    outputs:
+      os: ${{ steps.pick.outputs.os }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - id: pick
+      run: |
+        if [ "${{ github.event_name }}" != "pull_request" ]; then
+          echo 'os=["ubuntu-latest","macos-latest"]' >> "$GITHUB_OUTPUT"; exit 0
+        fi
+        files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+        if echo "$files" | grep -Eq '(^|/)(CMakeLists\.txt|Package\.swift)$|^cmake/|^\.github/workflows/|/backend/metal/|\.(m|mm|metal|swift|cmake)$|^App/|^src/engine/include/simd/'; then
+          echo 'os=["ubuntu-latest","macos-latest"]' >> "$GITHUB_OUTPUT"
+        else
+          echo 'os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"
+        fi
+
   build-and-test:
     name: Build & Test (${{ matrix.os }})
+    needs: detect
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Both OSes on every PR: the game must launch on each platform.
-        os: ${{ fromJSON('["ubuntu-latest","macos-latest"]') }}
+        os: ${{ fromJSON(needs.detect.outputs.os) }}
 
     steps:
     - uses: actions/checkout@v4
