@@ -85,6 +85,26 @@ typedef struct {
   int max_backup_files;
 } LoggerConfig;
 
+// Runtime statistics
+typedef struct {
+  u64 total_entries;
+  u64 entries_per_level[6];
+  u64 entries_per_category[LOG_CAT_COUNT];
+  time_t last_entry_time;
+  time_t start_time;
+  u64 bytes_written;
+  u64 files_rotated;
+  u64 compression_operations;
+  u64 network_transmissions;
+} LoggerStats;
+
+// Result of a log search
+typedef struct {
+  LogEntry *entries;
+  u32 count;
+  u32 capacity;
+} LogQueryResult;
+
 // ============================================================================
 // UNIFIED LOGGER API
 // ============================================================================
@@ -92,6 +112,15 @@ typedef struct {
 bool unified_logger_init(const LoggerConfig *config);
 void unified_logger_shutdown(void);
 void unified_logger_flush(void);
+void unified_logger_compress_old_logs(void);
+void unified_logger_send_to_remote(const LogEntry *entry);
+LoggerStats unified_logger_get_stats(void);
+void unified_logger_reset_stats(void);
+LogQueryResult unified_logger_search_by_level(LogLevel level);
+LogQueryResult unified_logger_search_by_category(LogCategory category);
+LogQueryResult unified_logger_search_by_time_range(time_t start, time_t end);
+LogQueryResult unified_logger_search_by_text(const char *pattern);
+void unified_logger_free_query_result(LogQueryResult *result);
 void unified_logger_log(LogLevel level, LogCategory category, const char *file,
                         int line, const char *function, const char *format,
                         ...);

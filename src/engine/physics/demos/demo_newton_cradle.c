@@ -63,7 +63,7 @@ void newton_cradle_update(PhysicsWorld* world, float dt) {
         
         if (dist > 0.01f) {
             // Apply spring force toward rest position
-            Vec3 force = vec3_scale(to_rest, 50.0f);
+            Vec3 force = vec3_mul(to_rest, 50.0f);
             rigid_body_apply_force(balls[i], force);
         }
     }

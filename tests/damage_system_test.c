@@ -85,6 +85,11 @@ void *ecs_get_component(World *world, Entity entity, ECSComponentID component_id
     return NULL;
 }
 
+Entity ecs_get_entity_by_id(World *world, u32 id) {
+    (void)world;
+    return make_entity(id);
+}
+
 void ecs_destroy_entity(World *world, Entity entity) {
     (void)world;
     g_destroy_calls++;

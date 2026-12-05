@@ -81,7 +81,10 @@ void physics_demo_register(const char* name,
     demo->cleanup = cleanup_fn;
 }
 
+PhysicsWorld* g_physics_demo_world = NULL;
+
 bool physics_demo_load(const char* name, PhysicsWorld* world) {
+    g_physics_demo_world = world;
     for (int i = 0; i < demo_count; i++) {
         if (strcmp(demos[i].name, name) == 0) {
             active_demo = &demos[i];

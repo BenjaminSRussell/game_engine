@@ -4,7 +4,7 @@
 // Provides multiple output channels and severity levels
 
 #include <core/logging_system.h>
-#include <core/memory_allocator.h>
+#include <core/memory/unified_memory_allocator.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

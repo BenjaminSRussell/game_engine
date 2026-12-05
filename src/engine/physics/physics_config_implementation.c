@@ -1,7 +1,7 @@
 // physics_config_implementation.c
 // Physics Configuration System Implementation
 
-#include "physics.h"
+#include <physics/physics.h>
 #include "engine/include/core/logger.h"
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +15,14 @@ static PhysicsConfig g_current_config = {0};
 static PhysicsPreset g_current_preset = PHYSICS_PRESET_DEFAULT;
 
 // Material presets
-static PhysicsMaterial g_material_presets[] = {
+typedef struct {
+    const char* name;
+    f32 friction;
+    f32 restitution;
+    f32 density;
+} MaterialPreset;
+
+static MaterialPreset g_material_presets[] = {
     {"default", 0.5f, 0.3f, 1000.0f},
     {"ice", 0.02f, 0.1f, 917.0f},
     {"rubber", 0.9f, 0.8f, 1500.0f},
@@ -258,7 +265,7 @@ PhysicsMaterial physics_material_get_by_name(const char* name) {
     for (u32 i = 0; i < g_material_count; i++) {
         if (strcmp(g_material_presets[i].name, name) == 0) {
             LOG_DEBUG("Found physics material: %s", name);
-            return g_material_presets[i];
+            return (PhysicsMaterial){g_material_presets[i].friction, g_material_presets[i].restitution, g_material_presets[i].density};
         }
     }
     
@@ -274,7 +281,7 @@ bool physics_material_get_preset_by_name(const char* name, PhysicsMaterial* out_
     
     for (u32 i = 0; i < g_material_count; i++) {
         if (strcmp(g_material_presets[i].name, name) == 0) {
-            *out_material = g_material_presets[i];
+            *out_material = (PhysicsMaterial){g_material_presets[i].friction, g_material_presets[i].restitution, g_material_presets[i].density};
             LOG_DEBUG("Loaded physics material preset: %s", name);
             return true;
         }
