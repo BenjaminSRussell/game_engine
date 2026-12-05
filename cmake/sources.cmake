@@ -302,7 +302,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Network subdirectory
     "src/engine/network/*.c"
     "src/engine/networking/*.c"
-    "src/engine/network/transport/reliable_channel.c"
+    # transport/reliable_channel.c moved to Rust (rust/engine_net_transport).
     
     # Physics subdirectory - including experimental and legacy systems
     "src/engine/physics/*.c"
