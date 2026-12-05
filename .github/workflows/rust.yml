@@ -32,6 +32,7 @@ on:
       - 'tests/rpc_system_test.c'
       - 'tests/network_mvp_test.c'
       - 'tests/tcp_socket_test.c'
+      - 'tests/network_protocol_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -139,5 +140,7 @@ jobs:
       run: ./build/test_net_rpc_parity
     - name: TCP socket parity report
       run: ./build/test_tcp_socket_parity
+    - name: Network protocol parity report
+      run: ./build/test_network_protocol_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure

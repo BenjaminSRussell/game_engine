@@ -191,6 +191,22 @@ set(ENGINE_RS_NET_TCP_SYMBOLS
 set(ENGINE_RS_NET_TCP_C_REFERENCE_SOURCES
     src/engine/network/transport/tcp_socket.c)
 
+# src/engine/network/protocol/network_protocol.c, now provided by
+# rust/engine_net_protocol (protocol.rs).
+set(ENGINE_RS_NET_PROTOCOL_SYMBOLS
+    protocol_create protocol_destroy protocol_initialize protocol_shutdown
+    protocol_update protocol_add_connection protocol_remove_connection
+    protocol_get_connection protocol_find_connection_by_address
+    protocol_send_packet protocol_broadcast_packet protocol_receive_packet
+    protocol_process_packet protocol_register_handler
+    protocol_unregister_handler calculate_checksum validate_packet
+    serialize_packet_header deserialize_packet_header parse_address
+    address_equals address_hash protocol_get_stats protocol_reset_stats
+    protocol_send_reliable protocol_send_unreliable)
+
+set(ENGINE_RS_NET_PROTOCOL_C_REFERENCE_SOURCES
+    src/engine/network/protocol/network_protocol.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
