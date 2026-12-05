@@ -296,37 +296,56 @@ fn reconcile_and_rollback() {
 }
 
 #[test]
-fn c_initializer_quirks_are_kept() {
+fn defaults_are_identity_rotation_and_unit_mass() {
+    let identity = Quat {
+        w: 1.0,
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
     // SAFETY: system created and destroyed here.
     unsafe {
         let pred = prediction_create();
-        // (Quat){0, 0, 0, 1} on a {w, x, y, z} union.
-        assert_eq!((*pred).smoothed_rotation, quat_lit(0.0, 0.0, 0.0, 1.0));
-        assert_eq!((*pred).smoothed_rotation.z, 1.0);
+        assert_eq!((*pred).smoothed_rotation, identity);
+        assert_eq!((*pred).target_rotation, identity);
         let mut state = zero_frame();
         prediction_get_entity_state(pred, 42, &raw mut state);
-        // (PhysicsState){0, 0, 0, 0, 1.0f}: 1.0 lands in torque.x, mass is 0.
-        assert_eq!(state.physics_state.torque.x, 1.0);
-        assert_eq!(state.physics_state.mass, 0.0);
         assert_eq!(state.component_mask, 0xFFFF);
-        // Normalising moves each component one place: w <- x, x <- y, ...
-        let q = quat_normalize(&Quat {
-            w: 0.0,
-            x: 1.0,
-            y: 0.0,
-            z: 0.0,
-        });
-        assert_eq!(
-            q,
-            Quat {
-                w: 1.0,
-                x: 0.0,
-                y: 0.0,
-                z: 0.0
-            }
-        );
+        assert_eq!(state.rotation, identity);
+        assert_eq!(state.physics_state.mass, 1.0);
+        expect_vec(to_c(state.physics_state.torque), 0.0, 0.0, 0.0);
+        expect_vec(to_c(state.physics_state.force), 0.0, 0.0, 0.0);
+        let e = &(*pred).entities[0];
+        assert_eq!(e.predicted_rotation, identity);
+        assert_eq!(e.server_rotation, identity);
+        assert_eq!(e.predicted_physics.mass, 1.0);
+        assert_eq!(e.server_physics.mass, 1.0);
         prediction_destroy(pred);
     }
+}
+
+#[test]
+fn quaternion_helpers_keep_components_in_place() {
+    // Normalising a unit quaternion leaves it unchanged.
+    let x_axis = Quat {
+        w: 0.0,
+        x: 1.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    assert_eq!(quat_normalize(&x_axis), x_axis);
+    let q = quat_normalize(&Quat {
+        w: 2.0,
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    });
+    assert!(near_eq(q.w, 1.0) && q.x == 0.0 && q.y == 0.0 && q.z == 0.0);
+    // A zero angle is the identity; a half turn about z is (0, 0, 1, ~0).
+    let none = quat_from_axis_angle(&v3(0.0, 0.0, 1.0), 0.0);
+    assert!(near_eq(none.w, 1.0) && none.x == 0.0 && none.y == 0.0 && none.z == 0.0);
+    let half = quat_from_axis_angle(&v3(0.0, 0.0, 1.0), core::f32::consts::PI);
+    assert!(near_eq(half.z, 1.0) && near_eq(half.w, 0.0));
 }
 
 #[test]

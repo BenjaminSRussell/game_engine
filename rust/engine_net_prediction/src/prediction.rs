@@ -6,14 +6,16 @@
 //! the code reads and writes them through raw pointers in the C order, so
 //! callers that pass overlapping arguments see what they saw in C.
 //!
+//! Two C initializer bugs are fixed here and in the C reference the parity
+//! test builds (both now use designated initializers):
+//! - `Quat` is `{w, x, y, z}`, but the C code built quaternions with
+//!   positional literals written as `{x, y, z, w}`. `(Quat){0, 0, 0, 1}` set
+//!   `z = 1` instead of the identity, and normalizing or building from an
+//!   axis-angle rotated the components by one place. [`quat`] names them.
+//! - `(PhysicsState){0, 0, 0, 0, 1.0f}`: by brace elision the `1.0f` landed
+//!   in `torque.x` and `mass` stayed 0. The default is now mass 1, no torque.
+//!
 //! C quirks this port keeps on purpose (the parity test checks them):
-//! - `Quat` is `{w, x, y, z}`, but the C code builds quaternions with
-//!   positional literals written as `{x, y, z, w}`. So `(Quat){0, 0, 0, 1}`
-//!   sets `z = 1`, and normalizing or building from an axis-angle rotates
-//!   the components by one place. [`quat_lit`] keeps the positional meaning.
-//! - `(PhysicsState){0, 0, 0, 0, 1.0f}`: by brace elision the four zeros
-//!   fill `force` (all four lanes), the `1.0f` lands in `torque.x`, and
-//!   `mass` stays 0.
 //! - `prediction_reconcile_full_state` and the rollback copy custom-data
 //!   pointers shallowly; `prediction_destroy` frees them.
 //!
@@ -305,24 +307,21 @@ const fn v3(x: f32, y: f32, z: f32) -> Vec3 {
     Vec3 { x, y, z, w: 0.0 }
 }
 
-/// `(Quat){a, b, c, d}`: positional, so `a` is `w`.
-const fn quat_lit(a: f32, b: f32, c: f32, d: f32) -> Quat {
-    Quat {
-        w: a,
-        x: b,
-        y: c,
-        z: d,
-    }
+/// `(Quat){.x = x, .y = y, .z = z, .w = w}`.
+const fn quat(x: f32, y: f32, z: f32, w: f32) -> Quat {
+    Quat { w, x, y, z }
 }
 
-/// `(PhysicsState){0, 0, 0, 0, 1.0f}`, with C brace elision: the zeros fill
-/// `force`, `1.0f` is `torque.x`, `mass` is 0.
+/// The identity rotation.
+const QUAT_IDENTITY: Quat = quat(0.0, 0.0, 0.0, 1.0);
+
+/// `(PhysicsState){.mass = 1.0f}`: at rest, unit mass.
 const DEFAULT_PHYSICS: PhysicsState = PhysicsState {
     force: v3(0.0, 0.0, 0.0),
-    torque: v3(1.0, 0.0, 0.0),
+    torque: v3(0.0, 0.0, 0.0),
     is_grounded: false,
     is_sleeping: false,
-    mass: 0.0,
+    mass: 1.0,
 };
 
 /// `(AnimationState){0, 0.0f, 1.0f, 0}`.
@@ -422,7 +421,7 @@ fn quat_normalize(q: &Quat) -> Quat {
         return *q;
     }
     let inv_length = 1.0 / length;
-    quat_lit(
+    quat(
         q.x * inv_length,
         q.y * inv_length,
         q.z * inv_length,
@@ -441,7 +440,7 @@ fn quat_from_axis_angle(axis: &Vec3, angle: f32) -> Quat {
     let half_angle = angle * 0.5;
     let sin_half = separate_sin(half_angle);
     let cos_half = half_angle.cos();
-    quat_lit(
+    quat(
         axis.x * sin_half,
         axis.y * sin_half,
         axis.z * sin_half,
@@ -519,9 +518,9 @@ unsafe fn get_entity_prediction(
             (*e).predicted_velocity = v3(0.0, 0.0, 0.0);
             (*e).server_position = v3(0.0, 0.0, 0.0);
             (*e).server_velocity = v3(0.0, 0.0, 0.0);
-            (*e).predicted_rotation = quat_lit(0.0, 0.0, 0.0, 1.0);
+            (*e).predicted_rotation = QUAT_IDENTITY;
             (*e).predicted_angular_velocity = v3(0.0, 0.0, 0.0);
-            (*e).server_rotation = quat_lit(0.0, 0.0, 0.0, 1.0);
+            (*e).server_rotation = QUAT_IDENTITY;
             (*e).server_angular_velocity = v3(0.0, 0.0, 0.0);
             (*e).predicted_scale = v3(1.0, 1.0, 1.0);
             (*e).server_scale = v3(1.0, 1.0, 1.0);
@@ -601,9 +600,9 @@ pub unsafe extern "C" fn prediction_create() -> *mut ClientPrediction {
         (*pred).packet_loss = 0.0;
         (*pred).prediction_accuracy = 1.0;
         (*pred).smoothed_position = v3(0.0, 0.0, 0.0);
-        (*pred).smoothed_rotation = quat_lit(0.0, 0.0, 0.0, 1.0);
+        (*pred).smoothed_rotation = QUAT_IDENTITY;
         (*pred).target_position = v3(0.0, 0.0, 0.0);
-        (*pred).target_rotation = quat_lit(0.0, 0.0, 0.0, 1.0);
+        (*pred).target_rotation = QUAT_IDENTITY;
         (*pred).smoothing_time = 0.0;
         (*pred).enabled_components = 0xFFFF;
         (*pred).component_weights = [1.0; MAX_STATE_COMPONENTS];

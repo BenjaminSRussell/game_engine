@@ -86,8 +86,10 @@ static Quat impl_quat_normalize(const Quat *q) {
     return *q;
 
   float inv_length = 1.0f / length;
-  return (Quat){q->x * inv_length, q->y * inv_length, q->z * inv_length,
-                q->w * inv_length};
+  return (Quat){.x = q->x * inv_length,
+                .y = q->y * inv_length,
+                .z = q->z * inv_length,
+                .w = q->w * inv_length};
 }
 
 static Quat impl_quat_from_axis_angle(const Vec3 *axis, float angle) {
@@ -95,8 +97,10 @@ static Quat impl_quat_from_axis_angle(const Vec3 *axis, float angle) {
   float sin_half = sinf(half_angle);
   float cos_half = cosf(half_angle);
 
-  return (Quat){axis->x * sin_half, axis->y * sin_half, axis->z * sin_half,
-                cos_half};
+  return (Quat){.x = axis->x * sin_half,
+                .y = axis->y * sin_half,
+                .z = axis->z * sin_half,
+                .w = cos_half};
 }
 
 static float impl_quat_angle(const Quat *a, const Quat *b) {
@@ -148,9 +152,9 @@ static EntityPrediction *get_entity_prediction(ClientPrediction *pred,
     entity->server_velocity = (Vec3){0, 0, 0};
 
     // Initialize rotation
-    entity->predicted_rotation = (Quat){0, 0, 0, 1};
+    entity->predicted_rotation = (Quat){.w = 1.0f};
     entity->predicted_angular_velocity = (Vec3){0, 0, 0};
-    entity->server_rotation = (Quat){0, 0, 0, 1};
+    entity->server_rotation = (Quat){.w = 1.0f};
     entity->server_angular_velocity = (Vec3){0, 0, 0};
 
     // Initialize scale
@@ -166,8 +170,8 @@ static EntityPrediction *get_entity_prediction(ClientPrediction *pred,
     entity->server_animation = (AnimationState){0, 0.0f, 1.0f, 0};
 
     // Initialize physics state
-    entity->predicted_physics = (PhysicsState){0, 0, 0, 0, 1.0f};
-    entity->server_physics = (PhysicsState){0, 0, 0, 0, 1.0f};
+    entity->predicted_physics = (PhysicsState){.mass = 1.0f};
+    entity->server_physics = (PhysicsState){.mass = 1.0f};
 
     // Initialize custom data
     entity->predicted_custom_count = 0;
@@ -210,9 +214,9 @@ ClientPrediction *prediction_create(void) {
   // Initialize enhanced prediction features
   pred->entity_count = 0;
   pred->smoothed_position = (Vec3){0, 0, 0};
-  pred->smoothed_rotation = (Quat){0, 0, 0, 1};
+  pred->smoothed_rotation = (Quat){.w = 1.0f};
   pred->target_position = (Vec3){0, 0, 0};
-  pred->target_rotation = (Quat){0, 0, 0, 1};
+  pred->target_rotation = (Quat){.w = 1.0f};
   pred->smoothing_time = 0.0f;
 
   // Enable all components by default with equal weights
