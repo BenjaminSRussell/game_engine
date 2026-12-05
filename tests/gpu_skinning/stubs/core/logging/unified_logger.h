@@ -10,5 +10,12 @@
 #define LOG_WARN(...) ((void)0)
 #define LOG_ERROR(...) ((void)0)
 #define LOG_FATAL(...) ((void)0)
+#define LOG_CAT_RENDERER 4
+#define LOG_TRACE_CAT(...) ((void)0)
+#define LOG_DEBUG_CAT(...) ((void)0)
+#define LOG_INFO_CAT(...) ((void)0)
+#define LOG_WARN_CAT(...) ((void)0)
+#define LOG_ERROR_CAT(...) ((void)0)
+#define LOG_FATAL_CAT(...) ((void)0)
 
 #endif

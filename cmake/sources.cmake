@@ -8,7 +8,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Block subdirectory - DISABLED lighting due to missing constants
     "src/game/blockgame/block/block.c"
     "src/game/blockgame/block/block_states.c"
-    "src/game/blockgame/block/falling_blocks.c"
+    # "src/game/blockgame/block/falling_blocks.c"  # dead: uses removed Entity.position / RigidBodyComponent / rigid_body_apply_impulse APIs; nothing built references it
     # "src/game/blockgame/block/lighting.c"
     "src/game/blockgame/block/interaction.c"
     

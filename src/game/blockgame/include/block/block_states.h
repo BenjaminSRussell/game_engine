@@ -75,14 +75,6 @@ typedef struct {
   u64 memory_usage_bytes;
 } BlockStateStatistics;
 
-// Block state cache entry
-typedef struct {
-  i32 x, y, z;
-  BlockState state;
-  u32 last_access_time;
-  bool is_valid;
-} BlockStateCacheEntry;
-
 // Block state version info
 typedef struct {
   u16 major_version;
@@ -101,6 +93,14 @@ typedef struct {
   BlockStateTransition *active_transition;
   u32 compression_flags;
 } BlockState;
+
+// Block state cache entry
+typedef struct {
+  i32 x, y, z;
+  BlockState state;
+  u32 last_access_time;
+  bool is_valid;
+} BlockStateCacheEntry;
 
 // Block State Manager Structure (enhanced)
 typedef struct {

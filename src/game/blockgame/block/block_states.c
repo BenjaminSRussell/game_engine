@@ -97,7 +97,7 @@ void block_state_manager_init(BlockStateManager *manager, u32 capacity) {
       BLOCK_STATE_CACHE_SIZE, sizeof(BlockStateCacheEntry));
   manager->cache_size = 0;
   manager->cache_capacity = BLOCK_STATE_CACHE_SIZE;
-  manager->state_lookup = hashmap_create(capacity * 2);
+  manager->state_lookup = hashmap_create(capacity * 2, sizeof(u64), sizeof(u32), NULL, NULL);
   
   // Initialize notification system
   manager->notification_callbacks = (BlockStateNotificationCallback *)calloc(
@@ -146,7 +146,7 @@ void block_state_manager_free(BlockStateManager *manager) {
     manager->cache = NULL;
   }
   if (manager->state_lookup) {
-    hashmap_free(manager->state_lookup);
+    hashmap_destroy(manager->state_lookup);
     manager->state_lookup = NULL;
   }
   
@@ -361,7 +361,8 @@ void block_state_manager_update_transitions(BlockStateManager *manager,
         
         // Update world if chunk manager is available
         if (chunk_manager) {
-          block_set(chunk_manager, state->x, state->y, state->z, state->block_id);
+          Chunk *chunk = chunk_manager_get(chunk_manager, world_to_chunk_pos(state->x, state->y, state->z));
+          if (chunk) chunk_set_block(chunk, state->x, state->y, state->z, state->block_id);
         }
         
         // Notify about transition completion
@@ -461,7 +462,7 @@ bool block_state_is_valid_block_type(BlockID block_id) {
   // Check if block ID is within valid range
   // This should be updated based on actual block registry
   if (block_id == 0) return true; // Air
-  if (block_id >= BLOCK_AIR && block_id <= BLOCK_MAX) return true;
+  if (block_id >= BLOCK_AIR && block_id < BLOCK_COUNT) return true;
   
   // Common valid block types (expand as needed)
   switch (block_id) {
@@ -847,7 +848,8 @@ void block_state_manager_optimize_memory(BlockStateManager *manager) {
       manager->cache_size * sizeof(BlockStateCacheEntry);
   
   LOG_INFO("Memory optimization completed: removed %u invalid states, "
-           "current memory usage: %llu bytes", 
+           "current memory usage: %llu bytes", removed_count,
+           (unsigned long long)manager->stats.memory_usage_bytes);
 }
 
 // Serialization system implementation
