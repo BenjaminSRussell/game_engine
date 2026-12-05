@@ -587,6 +587,11 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/optimization/optimization_syst
 
 # Exclude broken mob system  
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_spawning\\.c$")
+# Dead code: written against APIs that no longer exist (Entity.position,
+# RigidBodyComponent, rigid_body_apply_impulse; recipe_find_match taking u32
+# grids, Recipe.name, RecipeIngredient.container_item). Nothing built uses them.
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block/falling_blocks\.c$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/crafting/crafting_table\.c$")
 # Exclude lighting system due to missing constants
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block/lighting\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_system\\.c$")
