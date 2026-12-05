@@ -1,7 +1,8 @@
 /*
  * encryption_test.c
  * Player-data encrypt/decrypt, password hashing, and key rotation.
- * Compiles encryption.c directly and does not link Engine.
+ * Links the Rust port (libengine_rs, rust/engine_net_encryption); does not
+ * link Engine.
  * Demo-grade crypto: these checks cover round trips and API contracts.
  * Passing them is not evidence that the encryption is secure.
  */
