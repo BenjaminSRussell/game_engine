@@ -302,7 +302,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Network subdirectory
     "src/engine/network/*.c"
     "src/engine/networking/*.c"
-    # transport/reliable_channel.c moved to Rust (rust/engine_net_transport).
+    # Network files moved to Rust are filtered out below (GLOB_RECURSE).
     
     # Physics subdirectory - including experimental and legacy systems
     "src/engine/physics/*.c"
@@ -541,6 +541,22 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/asset_loader\\.c$")
 # ecs.c moved to Rust (rust/engine_ecs, linked through engine_rs). The C file
 # stays as the reference for tests/parity/ecs_parity_test.c.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
+
+# Network modules moved to Rust (rust/engine_net*, linked through engine_rs).
+# The "src/engine/network/*.c" entry above is a GLOB_RECURSE, so each ported
+# file is filtered out here; the C files stay as the parity references in
+# cmake/rust.cmake. replication/rpc_system.c is an older, smaller copy of the
+# RPC registry that defines rpc_register/rpc_dispatch/rpc_send again; it goes
+# too, so Engine has one RPC implementation.
+set(_ENGINE_RS_PORTED_NETWORK
+    packet rpc_system
+    replication/rpc_system
+    replication/delta_compression replication/entity_replication
+    transport/reliable_channel
+    prediction/net_prediction_impl)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
+endforeach()
 
 # Cinematic subsystems (currently broken)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematic/.*\\.c$")

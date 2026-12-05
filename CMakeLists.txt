@@ -921,15 +921,16 @@ add_test(NAME test_network_replication COMMAND test_network_replication)
 # (missing GLFW, then gpu_profiler.c).
 add_executable(test_network_mvp
     tests/network_mvp_test.c
-    src/engine/network/packet.c
-    src/engine/network/rpc_system.c
 )
 target_include_directories(test_network_mvp PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+# packet.c and rpc_system.c moved to Rust (rust/engine_net_rpc).
+target_link_libraries(test_network_mvp PRIVATE engine_rs m)
 add_test(NAME test_network_mvp COMMAND test_network_mvp)
+set_tests_properties(test_network_mvp PROPERTIES LABELS "rust")
 
 # Ability activation count and total active time.
 # Not add_engine_test: that macro links Engine and
