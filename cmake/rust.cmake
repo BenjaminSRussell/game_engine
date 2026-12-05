@@ -130,6 +130,29 @@ set(ENGINE_RS_NET_RELIABLE_SYMBOLS
 set(ENGINE_RS_NET_RELIABLE_C_REFERENCE_SOURCES
     src/engine/network/transport/reliable_channel.c)
 
+# src/engine/network/prediction/net_prediction_impl.c, now provided by
+# rust/engine_net_prediction (prediction.rs).
+set(ENGINE_RS_NET_PREDICTION_SYMBOLS
+    prediction_create prediction_destroy
+    prediction_add_frame prediction_add_frame_with_input
+    prediction_add_enhanced_frame
+    prediction_predict_position prediction_predict_rotation
+    prediction_predict_full_state
+    prediction_reconcile prediction_reconcile_full_state
+    prediction_rollback_and_replay prediction_rollback_and_replay_full_state
+    prediction_update_smoothing prediction_get_smoothed_position
+    prediction_set_network_quality prediction_get_stats
+    prediction_clear_history prediction_clear_old_frames
+    prediction_get_frame prediction_get_current_position
+    prediction_get_current_velocity prediction_was_mispredicted
+    prediction_get_last_acknowledged_frame
+    prediction_enable_components prediction_set_component_weight
+    prediction_get_entity_state prediction_get_entity_errors
+    prediction_get_entity_accuracy prediction_get_frames_to_resimulate)
+
+set(ENGINE_RS_NET_PREDICTION_C_REFERENCE_SOURCES
+    src/engine/network/prediction/net_prediction_impl.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
