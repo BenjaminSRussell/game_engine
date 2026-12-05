@@ -2,17 +2,34 @@
  * encryption_parity_test.c
  *
  * Runs the original C secure storage (src/engine/network/security/
- * encryption.c) and the Rust port (libengine_rs, rust/engine_net_encryption)
- * side by side through the same random operation sequences: init and
- * shutdown, player-data encryption into buffers of every small size,
- * decryption of real and junk hex (odd lengths, signs, blanks, non-hex),
- * password hashing and verification with high bytes, salts, key rotation by
- * expiry and by hand, rotation checks with the clock going back, and stats.
+ * encryption.c) and the Rust replacement (libengine_rs,
+ * rust/engine_net_encryption) side by side through the same random
+ * operation sequences: init and shutdown, player-data encryption, decryption
+ * of real and junk legacy hex (odd lengths, signs, blanks, non-hex), password
+ * hashing and verification with high bytes, salts, key rotation by expiry and
+ * by hand, rotation checks with the clock going back, and stats.
+ *
+ * The Rust side writes player data as ChaCha20-Poly1305 format v2 and hashes
+ * passwords with Argon2id, so those outputs differ from C by design. What
+ * must still match C, and is compared after every call:
+ * - Legacy (C-written) player data: Rust decrypts it byte for byte like C,
+ *   including junk input. That proves the legacy key schedule (the
+ *   time-seeded LCG, advanced where C advances it) is unchanged.
+ * - Legacy password hashes: Rust's verify accepts exactly the C hashes C
+ *   accepts.
+ * - Return values, statistics, key rotations and engine clock reads.
+ * - Log lines, except for the operations whose messages changed (init,
+ *   encrypt, decrypt, hashing, salts).
+ * Checked on the Rust side only:
+ * - Every v2 record has the header, the exact length, and untouched bytes
+ *   after the terminator. It decrypts to the input, and fails after a flipped
+ *   digit or under another player id.
+ * - Argon2 hashes and OS salts are 64 lowercase hex digits. Argon2 hashes
+ *   verify only for the right password.
+ * Argon2id is deliberately slow, so password operations are capped per seed.
  *
  * The driver owns the clocks: `time` (which seeds both key generators) and
- * the engine's `get_current_time_ms`. After every call it compares the
- * return value, the whole output buffer, the statistics, how many times
- * each side read the engine clock, and every log line.
+ * the engine's `get_current_time_ms`.
  *
  * Inputs where the C code has undefined behaviour (empty salt, hash or salt
  * output under 65 bytes, empty or oversized-for-the-buffer decryption) are
@@ -57,6 +74,12 @@ void c_ref_encryption_update_key_rotation_interval(uint64_t interval_ms);
 void c_ref_encryption_get_statistics(uint32_t *encryptions,
                                      uint32_t *decryptions,
                                      uint32_t *key_rotations);
+
+/* Rust-only (format v2) entry points. */
+bool encryption_player_data_is_legacy(const char *encrypted_data);
+bool encryption_migrate_player_data(uint64_t player_id,
+                                    const char *encrypted_data,
+                                    char *migrated_output, size_t output_size);
 
 /* ---- comparison bookkeeping ---- */
 static uint32_t g_rng = 1;
@@ -160,8 +183,13 @@ time_t time(time_t *t) {
   return g_time;
 }
 
+/* Cleared for operations whose log messages changed on the Rust side. */
+static bool g_logs = true;
+
 static void compare_records(void) {
   same_u64(g_rec[0].clock_reads, g_rec[1].clock_reads, "clock reads");
+  if (!g_logs)
+    return;
   same_u64(g_rec[0].logs, g_rec[1].logs, "log lines");
   g_checks++;
   if (g_rec[0].log_hash != g_rec[1].log_hash) {
@@ -183,12 +211,15 @@ static void compare_records(void) {
     compare_records();                                                         \
   } while (0)
 
+/* Successful decryptions the driver made on the Rust side alone. */
+static uint32_t g_rust_decrypts;
+
 static void compare_stats(void) {
   uint32_t c[3], r[3];
   BOTH(c_ref_encryption_get_statistics(&c[0], &c[1], &c[2]),
        encryption_get_statistics(&r[0], &r[1], &r[2]));
   same_u64(c[0], r[0], "stats encryptions");
-  same_u64(c[1], r[1], "stats decryptions");
+  same_u64(c[1] + g_rust_decrypts, r[1], "stats decryptions");
   same_u64(c[2], r[2], "stats key rotations");
 }
 
@@ -218,17 +249,6 @@ static size_t text_length(void) {
   }
 }
 
-static size_t out_size(void) {
-  switch (below(6)) {
-  case 0:
-    return below(8); /* 0..7: cut output, or refused */
-  case 1:
-    return BUF;
-  default:
-    return 8 + below(120);
-  }
-}
-
 static void random_hex(char *s, size_t n) {
   static const char pool[] = "0123456789abcdef0123456789ABCDEF xg-+\t";
   for (size_t i = 0; i < n; i++)
@@ -248,30 +268,88 @@ static uint64_t pick_player(void) {
 }
 
 static char g_in[BUF], g_out_c[BUF], g_out_r[BUF];
+static int g_password_budget; /* Argon2 operations left in this seed */
+
+/* The v2 record size, terminator included. */
+static size_t record_size(size_t len) { return 6 + 2 * (12 + len + 16) + 1; }
+
+static bool lower_hex(const char *s, size_t n) {
+  for (size_t i = 0; i < n; i++)
+    if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f')))
+      return false;
+  return true;
+}
+
+/* 0xA5 from `from` to `to`: nothing was written there. */
+static bool untouched(const char *buf, size_t from, size_t to) {
+  for (size_t i = from; i < to; i++)
+    if ((uint8_t)buf[i] != 0xA5)
+      return false;
+  return true;
+}
+
+static bool rust_decrypt(uint64_t player, const char *record, char *out,
+                         size_t size) {
+  bool ok = encryption_decrypt_player_data(player, record, out, size);
+  if (ok)
+    g_rust_decrypts++;
+  return ok;
+}
+
+/* Checks a v2 record the Rust side just wrote for `player` from g_in. */
+static void check_record(uint64_t player, size_t size) {
+  static char tmp[BUF], plain[BUF];
+  size_t len = strlen(g_in), need = record_size(len);
+  g_checks++;
+  if (strncmp(g_out_r, "GEPD2:", 6) != 0 || strlen(g_out_r) != need - 1 ||
+      !lower_hex(g_out_r + 6, need - 7) || !untouched(g_out_r, need, size))
+    report("v2 record shape", strlen(g_out_r), need - 1);
+  same_u64(encryption_player_data_is_legacy(g_out_r), 0, "v2 is not legacy");
+  memset(plain, 0, sizeof plain);
+  same_u64(rust_decrypt(player, g_out_r, plain, len + 1), 1, "v2 decrypts");
+  same_bytes(plain, g_in, len + 1, "v2 round trip");
+  memcpy(tmp, g_out_r, need);
+  size_t at = 6 + below((uint32_t)(need - 7));
+  tmp[at] = tmp[at] == '0' ? '1' : '0';
+  same_u64(rust_decrypt(player, tmp, plain, BUF), 0, "tampered v2 rejected");
+  same_u64(rust_decrypt(player ^ 1, g_out_r, plain, BUF), 0,
+           "v2 under another player rejected");
+}
 
 static void step(void) {
   bool rc = false, rr = false;
+  g_logs = true;
   switch (below(22)) {
   case 0: {
     g_op = "init";
+    g_logs = false;
     uint64_t interval = pick_interval();
     BOTH(rc = c_ref_encryption_init(interval),
          rr = encryption_init(interval));
+    g_rust_decrypts = 0; /* init clears the statistics */
     break;
   }
   case 1:
     g_op = "shutdown";
-    if (below(4) == 0)
+    if (below(4) == 0) {
       BOTH(c_ref_encryption_shutdown(), encryption_shutdown());
+      g_rust_decrypts = 0;
+    }
     break;
   case 2:
   case 3:
   case 4:
   case 5: {
     g_op = "encrypt";
+    g_logs = false;
     uint64_t player = pick_player();
-    random_text(g_in, text_length());
-    size_t size = out_size();
+    size_t len = text_length();
+    random_text(g_in, len);
+    /* v2 needs room for the whole record; smaller buffers are refused by
+     * Rust (C cut the hex), which the Rust unit tests cover. */
+    size_t size = below(30) == 0 ? 0 : record_size(len) + below(3) * below(40);
+    if (size > BUF)
+      size = BUF;
     int nulls = below(30);
     memset(g_out_c, 0xA5, BUF);
     memset(g_out_r, 0xA5, BUF);
@@ -281,9 +359,10 @@ static void step(void) {
          rr = encryption_encrypt_player_data(
              player, nulls == 0 ? NULL : g_in, nulls == 1 ? NULL : g_out_r,
              size));
-    same_bytes(g_out_c, g_out_r, BUF, "encrypted output");
+    if (rc && rr && nulls > 1)
+      check_record(player, size);
     if (rc && g_out_c[0])
-      memcpy(g_last_hex, g_out_c, BUF);
+      memcpy(g_last_hex, g_out_c, BUF); /* legacy, for the decrypt case */
     break;
   }
   case 6:
@@ -291,6 +370,7 @@ static void step(void) {
   case 8:
   case 9: {
     g_op = "decrypt";
+    g_logs = false; /* Rust warns when it reads legacy data */
     uint64_t player = pick_player();
     size_t len;
     if (below(2) && g_last_hex[0]) {
@@ -324,7 +404,11 @@ static void step(void) {
   case 11:
   case 12: {
     g_op = "hash_password";
-    static char password[80], salt[80];
+    g_logs = false;
+    if (g_password_budget == 0)
+      break;
+    g_password_budget--;
+    static char password[80], salt[80], original[80], argon[128], argon2[128];
     random_text(password, below(5) == 0 ? 0 : below(60));
     random_text(salt, 1 + below(below(4) ? 70 : 3));
     size_t size = 65 + below(16);
@@ -337,28 +421,51 @@ static void step(void) {
          rr = encryption_hash_password(
              nulls == 0 ? NULL : password, nulls == 1 ? NULL : salt,
              nulls == 2 ? NULL : g_out_r, nulls == 3 ? 0 : size));
-    same_bytes(g_out_c, g_out_r, 128, "hash output");
-    if (!rc)
+    same_u64(rc, rr, "hash return value");
+    if (rr) {
+      g_checks++;
+      if (g_out_r[64] != '\0' || !lower_hex(g_out_r, 64) ||
+          !untouched(g_out_r, 65, 128))
+        report("argon2 hash shape", strlen(g_out_r), 64);
+    }
+    if (!rc || !rr)
       break;
     memcpy(g_last_hash, g_out_c, 128);
+    memcpy(argon, g_out_r, 128);
+    memcpy(argon2, g_out_r, 128);
+    strcpy(original, password);
     /* verify: the right hash, a changed one, or the wrong password */
     g_op = "verify_password";
     int how = below(4);
-    if (how == 1)
-      g_last_hash[below(66)] = (char)(32 + below(95));
+    if (how == 1) {
+      size_t at = below(66);
+      char ch = (char)(32 + below(95));
+      g_last_hash[at] = ch;
+      argon2[at] = ch;
+    }
     if (how == 2 && password[0])
       password[below((uint32_t)strlen(password))] ^= 1;
     int vnull = below(30);
+    /* Legacy (C) hashes: Rust accepts exactly what C accepts. */
     BOTH(rc = c_ref_encryption_verify_password(
              vnull == 0 ? NULL : password, vnull == 1 ? NULL : g_last_hash,
              vnull == 2 ? NULL : salt),
          rr = encryption_verify_password(
              vnull == 0 ? NULL : password, vnull == 1 ? NULL : g_last_hash,
              vnull == 2 ? NULL : salt));
+    /* Argon2 hashes: only the right password and the unchanged hash. */
+    bool expect = vnull > 2 && strcmp(password, original) == 0 &&
+                  strcmp(argon2, argon) == 0;
+    same_u64(expect,
+             encryption_verify_password(vnull == 0 ? NULL : password,
+                                        vnull == 1 ? NULL : argon2,
+                                        vnull == 2 ? NULL : salt),
+             "argon2 verify");
     break;
   }
   case 13: {
     g_op = "generate_salt";
+    g_logs = false;
     size_t size = below(20) == 0 ? 0 : 65 + below(16);
     int nulls = below(30);
     memset(g_out_c, 0xA5, 128);
@@ -366,7 +473,14 @@ static void step(void) {
     BOTH(rc = c_ref_encryption_generate_salt(nulls == 0 ? NULL : g_out_c,
                                              size),
          rr = encryption_generate_salt(nulls == 0 ? NULL : g_out_r, size));
-    same_bytes(g_out_c, g_out_r, 128, "salt");
+    /* Rust salts come from the OS (C's LCG still advances on both sides,
+     * which the legacy decryptions check). */
+    if (rr) {
+      g_checks++;
+      if (g_out_r[64] != '\0' || !lower_hex(g_out_r, 64) ||
+          !untouched(g_out_r, 65, 128))
+        report("salt shape", strlen(g_out_r), 64);
+    }
     break;
   }
   case 14: {
@@ -403,6 +517,8 @@ static void step(void) {
          encryption_get_statistics(mask & 1 ? &r[0] : NULL,
                                    mask & 2 ? &r[1] : NULL,
                                    mask & 4 ? &r[2] : NULL));
+    if (mask & 2)
+      r[1] -= g_rust_decrypts; /* the driver's Rust-only decryptions */
     same_bytes(c, r, sizeof c, "statistics");
     break;
   }
@@ -434,10 +550,12 @@ int main(void) {
     g_now_ms = below(4) ? 1000000ull * below(100) : 0;
     g_time = below(10) == 0 ? 0 : (time_t)(1700000000 + below(100000000));
     g_last_hex[0] = '\0';
+    g_password_budget = 2;
     for (g_step = 0; g_step < steps; g_step++)
       step();
     g_op = "shutdown";
     BOTH(c_ref_encryption_shutdown(), encryption_shutdown());
+    g_rust_decrypts = 0;
   }
   printf("encryption parity: %u seeds x %u steps, %lu comparisons, "
          "%lu mismatches\n",
