@@ -517,6 +517,8 @@ static void step(void) {
          encryption_get_statistics(mask & 1 ? &r[0] : NULL,
                                    mask & 2 ? &r[1] : NULL,
                                    mask & 4 ? &r[2] : NULL));
+    if (mask & 2)
+      r[1] -= g_rust_decrypts; /* the driver's Rust-only decryptions */
     same_bytes(c, r, sizeof c, "statistics");
     break;
   }
