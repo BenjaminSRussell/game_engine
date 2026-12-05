@@ -6,6 +6,35 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <math/quat.h>
+#include <pthread.h>
+#include <time.h>
+
+// This file was written against a pointer-based vector API (vec3_add(&a, &b)).
+// The engine's math headers are value-based, so route the pointer-style calls
+// below through thin adapters that forward to the real functions.
+static inline Vec3 pv3_add(const Vec3 *a, const Vec3 *b) { return (vec3_add)(*a, *b); }
+static inline Vec3 pv3_sub(const Vec3 *a, const Vec3 *b) { return (vec3_sub)(*a, *b); }
+static inline Vec3 pv3_mul(const Vec3 *a, f32 s) { return (vec3_mul)(*a, s); }
+static inline f32 pv3_len(const Vec3 *a) { return (vec3_length)(*a); }
+static inline f32 pv3_dot(const Vec3 *a, const Vec3 *b) { return (vec3_dot)(*a, *b); }
+static inline Vec3 pv3_norm(const Vec3 *a) { return (vec3_normalize)(*a); }
+#define vec3_add pv3_add
+#define vec3_subtract pv3_sub
+#define vec3_multiply pv3_mul
+#define vec3_length pv3_len
+#define vec3_dot pv3_dot
+#define vec3_normalize pv3_norm
+#define quat_identity pq_identity
+#define quat_normalize pq_normalize
+#define quat_multiply pq_multiply
+#define quat_from_axis_angle pq_from_axis_angle
+static f64 get_current_time_ms(void);
+static f32 clamp_f32(f32 value, f32 min, f32 max);
+static Quat pq_identity(void);
+static Quat pq_normalize(const Quat *q);
+static Quat pq_multiply(const Quat *a, const Quat *b);
+static Quat pq_from_axis_angle(const Vec3 *axis, f32 angle);
 
 // Internal Physics World Structure
 struct PhysicsWorld {
@@ -347,7 +376,8 @@ RaycastResult physics_raycast(PhysicsWorld* world, Vec3 origin, Vec3 direction, 
             
             Vec3 closest_point = vec3_add(&origin, 
                 vec3_multiply(&normalized_dir, projection));
-            f32 distance_to_center = vec3_length(&vec3_subtract(&closest_point, &body->position));
+            Vec3 closest_delta = vec3_subtract(&closest_point, &body->position);
+        f32 distance_to_center = vec3_length(&closest_delta);
             
             if (distance_to_center <= radius) {
                 f32 hit_distance = projection - sqrtf(radius * radius - distance_to_center * distance_to_center);
@@ -356,7 +386,8 @@ RaycastResult physics_raycast(PhysicsWorld* world, Vec3 origin, Vec3 direction, 
                     result.hit = true;
                     result.hit_distance = hit_distance;
                     result.hit_point = closest_point;
-                    result.hit_normal = vec3_normalize(&vec3_subtract(&closest_point, &body->position));
+                    Vec3 hit_delta = vec3_subtract(&closest_point, &body->position);
+        result.hit_normal = vec3_normalize(&hit_delta);
                     result.hit_body = body;
                 }
             }
