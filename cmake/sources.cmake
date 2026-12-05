@@ -25,7 +25,10 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # "src/engine/animation/*.c"  # Disabled: struct Pose definition mismatch in blend_tree_impl.c
     
     # GPU skinning for animation
-    "src/engine/rendering/animation/gpu_skinning.c"
+    # gpu_skinning.c does not compile against current headers (BufferDesc, TextureDesc,
+    # shader_*, LOG_WARN_CAT undeclared); excluded from Engine. tests/registry/test_gpu_skinning.cmake
+    # still builds and tests it against stand-ins. Re-add once ported.
+    # "src/engine/rendering/animation/gpu_skinning.c"
     
     # Assets subdirectory (importers, loaders) - excluding Linux-specific inotify code
     # "src/engine/assets/*.c"  # Disabled: inotify.h not available on macOS
