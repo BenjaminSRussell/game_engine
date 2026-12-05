@@ -58,7 +58,7 @@ EntityID npc_create(NPCSystem *system, Vec3 position, NPCType type) {
   }
 
   // Add Transform component
-  TransformComponent *transform = (TransformComponent *)ecs_add_component(
+  TransformComponent *transform = (TransformComponent *)ecs_add_get_component(
       (World *)system->ecs, entity, TRANSFORM_COMPONENT_ID, NULL);
   if (!transform) {
     LOG_WARN("Failed to add Transform component to entity %u", entity_id);
@@ -69,7 +69,7 @@ EntityID npc_create(NPCSystem *system, Vec3 position, NPCType type) {
   transform->rotation = quat_identity();
 
   // Add NPC component
-  NPCComponent *npc = (NPCComponent *)ecs_add_component(
+  NPCComponent *npc = (NPCComponent *)ecs_add_get_component(
       (World *)system->ecs, entity, NPC_COMPONENT_ID, NULL);
   if (!npc) {
     LOG_WARN("Failed to add NPC component to entity %u", entity_id);
@@ -110,12 +110,12 @@ EntityID npc_create(NPCSystem *system, Vec3 position, NPCType type) {
   // Get stats for this NPC type
   NPCStats stats = npc_get_stats(type);
 
-  HealthComponent *health = (HealthComponent *)ecs_add_component(
+  HealthComponent *health = (HealthComponent *)ecs_add_get_component(
       (World *)system->ecs, entity, HEALTH_COMPONENT_ID, NULL);
   health->health = stats.max_health;
   health->max_health = stats.max_health;
 
-  RigidBodyComponent *rb_comp = (RigidBodyComponent *)ecs_add_component(
+  RigidBodyComponent *rb_comp = (RigidBodyComponent *)ecs_add_get_component(
       (World *)system->ecs, entity, RIGIDBODY_COMPONENT_ID, NULL);
 
   // Create physics body

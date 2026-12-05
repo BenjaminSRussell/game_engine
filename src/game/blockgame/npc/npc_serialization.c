@@ -373,10 +373,10 @@ bool load_npcs(struct SaveSystem *save, const char *world_name,
     }
     used[new_entity_id] = true;
 
-    NPCComponent *npc = (NPCComponent *)ecs_add_component(
+    NPCComponent *npc = (NPCComponent *)ecs_add_get_component(
         ecs, (Entity){new_entity_id, 0}, NPC_COMPONENT_ID, NULL);
     TransformComponent *transform_comp =
-        (TransformComponent *)ecs_add_component(ecs, (Entity){new_entity_id, 0},
+        (TransformComponent *)ecs_add_get_component(ecs, (Entity){new_entity_id, 0},
                                                 TRANSFORM_COMPONENT_ID, NULL);
     if (!npc || !transform_comp) {
       LOG_WARN("Failed to create NPC or components during load at index %u", i);
