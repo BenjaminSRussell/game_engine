@@ -13,14 +13,17 @@
 // This file was written against a pointer-based vector API (vec3_add(&a, &b)).
 // The engine's math headers are value-based, so route the pointer-style calls
 // below through thin adapters that forward to the real functions.
-static inline Vec3 pv3_add(const Vec3 *a, const Vec3 *b) { return (vec3_add)(*a, *b); }
-static inline Vec3 pv3_sub(const Vec3 *a, const Vec3 *b) { return (vec3_sub)(*a, *b); }
+static inline Vec3 pv3_add_pp(const Vec3 *a, const Vec3 *b) { return (vec3_add)(*a, *b); }
+static inline Vec3 pv3_add_pv(const Vec3 *a, Vec3 b) { return (vec3_add)(*a, b); }
+static inline Vec3 pv3_sub_pp(const Vec3 *a, const Vec3 *b) { return (vec3_sub)(*a, *b); }
+static inline Vec3 pv3_sub_pv(const Vec3 *a, Vec3 b) { return (vec3_sub)(*a, b); }
 static inline Vec3 pv3_mul(const Vec3 *a, f32 s) { return (vec3_mul)(*a, s); }
 static inline f32 pv3_len(const Vec3 *a) { return (vec3_length)(*a); }
 static inline f32 pv3_dot(const Vec3 *a, const Vec3 *b) { return (vec3_dot)(*a, *b); }
 static inline Vec3 pv3_norm(const Vec3 *a) { return (vec3_normalize)(*a); }
-#define vec3_add pv3_add
-#define vec3_subtract pv3_sub
+// The second operand is either a pointer or a value (nested call result).
+#define vec3_add(a, b) _Generic((b), Vec3: pv3_add_pv, default: pv3_add_pp)((a), (b))
+#define vec3_subtract(a, b) _Generic((b), Vec3: pv3_sub_pv, default: pv3_sub_pp)((a), (b))
 #define vec3_multiply pv3_mul
 #define vec3_length pv3_len
 #define vec3_dot pv3_dot
