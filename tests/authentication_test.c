@@ -1,7 +1,8 @@
 /*
  * authentication_test.c
  * Anti-cheat movement, combat, kick, and ban behavior.
- * Compiles authentication.c directly and does not link Engine.
+ * Links the Rust port (libengine_rs, rust/engine_net_anticheat); does not
+ * link Engine.
  */
 
 #include "network/security/authentication.h"
