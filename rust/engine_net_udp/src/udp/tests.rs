@@ -168,18 +168,21 @@ fn round_trip_stats_and_quirks() {
     assert_eq!(stats.avg_latency_ms, 5.0 / 1024.0);
 
     // A receive that would block is false and still counts as an error.
+    // Counted relative to before: on macOS the retrying `receive` above can
+    // already have hit one would-block receive.
     let errors = logs(4);
     let mut size = 64;
     let mut from = zero_address();
     // SAFETY: as above.
     unsafe {
+        let recv_errors = (*b.0).recv_errors;
         assert!(!udp_socket_receive(
             b.0,
             buffer.as_mut_ptr().cast(),
             &mut size,
             &mut from
         ));
-        assert_eq!((*b.0).recv_errors, 1);
+        assert_eq!((*b.0).recv_errors, recv_errors + 1);
         assert_eq!(logs(4), errors);
         udp_socket_reset_stats(b.0);
         assert_eq!((*b.0).recv_errors + (*b.0).packets_received, 0);
