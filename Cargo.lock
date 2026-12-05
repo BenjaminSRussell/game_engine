@@ -14,6 +14,7 @@ dependencies = [
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
+ "engine_net_connection",
  "engine_net_content",
  "engine_net_encryption",
  "engine_net_lobby",
@@ -40,6 +41,13 @@ name = "engine_net_anticheat"
 version = "0.1.0"
 dependencies = [
  "engine_math",
+]
+
+[[package]]
+name = "engine_net_connection"
+version = "0.1.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

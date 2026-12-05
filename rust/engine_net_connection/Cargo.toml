@@ -1,0 +1,17 @@
+[package]
+name = "engine_net_connection"
+description = "Connection manager over UDP; Rust port of src/engine/network/connection_manager.c."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true
