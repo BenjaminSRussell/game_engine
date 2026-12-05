@@ -228,9 +228,16 @@ static bool g_would_block[2];
     compare_after_call();                                                      \
   } while (0)
 
+/* Set around calls that return nothing: errno after them depends on what
+ * the kernel has seen of the peer yet (shutdown on a reset connection), not
+ * on the code. */
+static bool g_skip_errno;
+
 static void compare_after_call(void) {
-  same_text(g_err_text[0], g_err_text[1], "last error text");
-  same_u64(g_would_block[0], g_would_block[1], "would block");
+  if (!g_skip_errno) {
+    same_text(g_err_text[0], g_err_text[1], "last error text");
+    same_u64(g_would_block[0], g_would_block[1], "would block");
+  }
   same_u64(g_log[0].lines, g_log[1].lines, "log lines");
   g_checks++;
   if (g_log[0].hash != g_log[1].hash) {
@@ -354,7 +361,9 @@ static void compare_socket(int k) {
 }
 
 static void destroy(int k) {
+  g_skip_errno = true;
   BOTH(c_ref_tcp_socket_destroy(g_s[0][k]), tcp_socket_destroy(g_s[1][k]));
+  g_skip_errno = false;
   g_s[0][k] = g_s[1][k] = NULL;
   if (k == SRV)
     g_srv_port[0] = g_srv_port[1] = 0;
@@ -551,8 +560,10 @@ static void socket_step(void) {
     int k = (int)below(NSOCK);
     if (!g_s[0][k])
       break;
+    g_skip_errno = true;
     BOTH(c_ref_tcp_socket_disconnect(g_s[0][k]),
          tcp_socket_disconnect(g_s[1][k]));
+    g_skip_errno = false;
     /* The peer sees the close on its next (blocking) receive. */
     int peer = k == CLI ? ACC : k == ACC ? CLI : -1;
     if (peer >= 0 && g_s[0][peer] && g_s[0][peer]->is_connected &&
@@ -582,9 +593,12 @@ static void socket_step(void) {
     g_op = "nonblocking receive";
     int k = below(2) ? CLI : ACC;
     TCPSocket *c = g_s[0][k];
-    /* Only on an open, drained socket that does not block: the answer is
-     * "would block" (0) or the close (0) on both sides. */
-    if (!c || g_blocking[k] || c->socket == INVALID_SOCKET)
+    /* Only on an open, connected, drained socket that does not block: the
+     * answer is "would block" (0) or the close (0) on both sides. A socket
+     * whose connect was refused may still hold that error on macOS, and
+     * whether it does depends on timing. */
+    if (!c || g_blocking[k] || c->socket == INVALID_SOCKET ||
+        !c->is_connected || !g_s[1][k]->is_connected)
       break;
     uint8_t buf[8];
     int rc, rr;
