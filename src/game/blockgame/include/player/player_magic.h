@@ -114,7 +114,7 @@ typedef struct {
 } SpellStats;
 
 // Player magic component
-typedef struct {
+typedef struct PlayerMagicComponent {
   f32 max_mana;
   f32 current_mana;
   f32 mana_regen_rate;

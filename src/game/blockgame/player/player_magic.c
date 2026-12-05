@@ -269,6 +269,7 @@ void player_magic_init(PlayerMagicComponent *magic) {
 bool player_cast_spell(PlayerSystem *system, SpellType spell, Vec3 target) {
   if (!system || !system->player || spell >= SPELL_COUNT)
     return false;
+  PlayerMagicComponent *magic = &system->player->magic_component;
 
   // Check spell cooldown first
   if (!is_spell_ready(spell)) {
@@ -277,7 +278,6 @@ bool player_cast_spell(PlayerSystem *system, SpellType spell, Vec3 target) {
     return false;
   }
 
-  PlayerMagicComponent *magic = &system->player->magic_component;
   if (!player_can_cast_spell(magic, spell)) {
     player_magic_record_cast_attempt(magic, spell, false);
     return false;
@@ -781,10 +781,7 @@ const SpellStats* player_magic_get_stats(PlayerMagicComponent *magic) {
 f32 player_magic_get_spell_efficiency(PlayerMagicComponent *magic, SpellType spell) {
     if (!magic || spell >= SPELL_COUNT) return 0.0f;
     
-    const struct {
-        f32 damage_dealt;
-        f32 mana_consumed;
-    } *details = &magic->stats.spell_details[spell];
+    const __typeof__(magic->stats.spell_details[0]) *details = &magic->stats.spell_details[spell];
     
     if (details->mana_consumed <= 0.0f) {
         return 0.0f;

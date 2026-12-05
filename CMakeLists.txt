@@ -1063,6 +1063,7 @@ if(TRUE)
 add_executable(physics_demos
     src/engine/physics/demos/main.c
     src/engine/physics/demos/physics_demo_framework.c
+    src/engine/physics/demos/physics_demo_helpers.c
     src/engine/physics/demos/demo_stack_collapse.c
     src/engine/physics/demos/demo_newton_cradle.c
     src/engine/physics/demos/demo_domino_chain.c

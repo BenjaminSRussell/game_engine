@@ -431,7 +431,7 @@ static void npc_update_passive(NPCSystem *system, EntityID entity_id,
         // Note: passing globals for now, might need better access
         extern ChunkManager *g_chunk_manager;
         extern BlockRegistry *g_block_registry;
-        npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+        npc_find_path((struct World *)system->ecs, entity_id,
                       g_chunk_manager, g_block_registry,
                       npc_transform->position, random_target, npc->path,
                       &npc->path_length, 32);
@@ -458,7 +458,7 @@ static void npc_update_passive(NPCSystem *system, EntityID entity_id,
             vec3_add(npc_transform->position, vec3_mul(flee_direction, 10.0f));
         extern ChunkManager *g_chunk_manager;
         extern BlockRegistry *g_block_registry;
-        npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+        npc_find_path((struct World *)system->ecs, entity_id,
                       g_chunk_manager, g_block_registry,
                       npc_transform->position, flee_target, npc->path,
                       &npc->path_length, 32);
@@ -512,7 +512,7 @@ static void npc_update_hostile(NPCSystem *system, EntityID entity_id,
                        vec3((rand() % 20) - 10, 0, (rand() % 20) - 10));
           extern ChunkManager *g_chunk_manager;
           extern BlockRegistry *g_block_registry;
-          npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+          npc_find_path((struct World *)system->ecs, entity_id,
                         g_chunk_manager, g_block_registry,
                         npc_transform->position, random_target, npc->path,
                         &npc->path_length, 32);
@@ -533,7 +533,7 @@ static void npc_update_hostile(NPCSystem *system, EntityID entity_id,
         if (npc->behavior_timer <= 0.0f) {
           extern ChunkManager *g_chunk_manager;
           extern BlockRegistry *g_block_registry;
-          npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+          npc_find_path((struct World *)system->ecs, entity_id,
                         g_chunk_manager, g_block_registry,
                         npc_transform->position, player_transform->position,
                         npc->path, &npc->path_length, 32);
@@ -607,7 +607,7 @@ static void npc_update_neutral(NPCSystem *system, EntityID entity_id,
                      vec3((rand() % 15) - 7, 0, (rand() % 15) - 7));
         extern ChunkManager *g_chunk_manager;
         extern BlockRegistry *g_block_registry;
-        npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+        npc_find_path((struct World *)system->ecs, entity_id,
                       g_chunk_manager, g_block_registry,
                       npc_transform->position, random_target, npc->path,
                       &npc->path_length, 32);
@@ -640,7 +640,7 @@ static void npc_update_neutral(NPCSystem *system, EntityID entity_id,
             vec3_add(npc_transform->position, vec3_mul(flee_direction, 10.0f));
         extern ChunkManager *g_chunk_manager;
         extern BlockRegistry *g_block_registry;
-        npc_find_path((struct ECSWorld *)system->ecs, entity_id,
+        npc_find_path((struct World *)system->ecs, entity_id,
                       g_chunk_manager, g_block_registry,
                       npc_transform->position, flee_target, npc->path,
                       &npc->path_length, 32);

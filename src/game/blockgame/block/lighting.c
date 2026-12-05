@@ -105,6 +105,23 @@ void lighting_cache_invalidate(i32 x, i32 y, i32 z) {
 #define LIGHT_PROPAGATION_BATCH_SIZE 256
 #define MAX_LIGHT_LEVEL 15
 
+#ifndef MAX_LIGHT_QUEUE
+#define MAX_LIGHT_QUEUE 65536
+#endif
+#define BLOCK_INVALID ((BlockID)0xFFFF)
+#define block_get chunk_manager_get_block
+
+// Pending light updates drained by the per-frame propagation pass.
+typedef struct {
+  i32 x, y, z;
+  ChunkLightType type;
+  u8 level;
+} LightUpdate;
+
+static LightUpdate g_light_queue[MAX_LIGHT_QUEUE];
+static u32 g_queue_head = 0;
+static u32 g_queue_tail = 0;
+
 typedef struct {
   i32 x, y, z;
   u8 level;
