@@ -325,6 +325,27 @@ set(ENGINE_RS_NET_STATE_SYNC_SYMBOLS
 set(ENGINE_RS_NET_STATE_SYNC_C_REFERENCE_SOURCES
     src/engine/network/state_sync.c)
 
+# src/engine/network/network_replication.c (per-client delta snapshots), now
+# provided by rust/engine_net_snapshots (replication.rs).
+set(ENGINE_RS_NET_SNAPSHOTS_SYMBOLS
+    network_replication_init network_replication_shutdown
+    network_replication_server_update network_replication_client_update
+    network_replication_update network_replication_set_relevancy_distance
+    network_replication_set_entity_position network_replication_set_owner
+    network_replication_get_owner network_replication_process_ack
+    network_replication_process_snapshot network_replication_process_destroy
+    network_replication_add_entity network_replication_remove_entity
+    network_replication_update_entity
+    network_replication_set_replication_rate
+    network_replication_set_compression_enabled
+    network_replication_get_entity_count network_replication_is_server
+    network_replication_get_last_sequence_number
+    network_replication_clear_all_entities
+    network_replication_get_statistics)
+
+set(ENGINE_RS_NET_SNAPSHOTS_C_REFERENCE_SOURCES
+    src/engine/network/network_replication.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

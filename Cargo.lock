@@ -22,6 +22,7 @@ dependencies = [
  "engine_net_protocol",
  "engine_net_replication",
  "engine_net_rpc",
+ "engine_net_snapshots",
  "engine_net_socket",
  "engine_net_state_sync",
  "engine_net_tcp",
@@ -80,6 +81,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_net_rpc"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net_snapshots"
 version = "0.1.0"
 
 [[package]]
