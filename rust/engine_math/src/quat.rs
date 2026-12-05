@@ -1,8 +1,8 @@
 //! Quaternions. Port of `quat_core.c`.
 
-use crate::EPSILON;
 use crate::mat4::Mat4;
 use crate::vec3::Vec3;
+use crate::{EPSILON, separate_sin};
 use core::f32::consts::FRAC_PI_2;
 
 /// A rotation quaternion `w + xi + yj + zk`, in the C `Quat` field order.
@@ -50,7 +50,7 @@ impl Quat {
     #[must_use]
     pub fn from_axis_angle(axis: Vec3, angle: f32) -> Self {
         let half_angle = angle * 0.5;
-        let s = half_angle.sin();
+        let s = separate_sin(half_angle);
         Self::new(half_angle.cos(), axis.x * s, axis.y * s, axis.z * s)
     }
 
@@ -58,11 +58,11 @@ impl Quat {
     #[must_use]
     pub fn from_euler(pitch: f32, yaw: f32, roll: f32) -> Self {
         let cy = (yaw * 0.5).cos();
-        let sy = (yaw * 0.5).sin();
+        let sy = separate_sin(yaw * 0.5);
         let cp = (pitch * 0.5).cos();
-        let sp = (pitch * 0.5).sin();
+        let sp = separate_sin(pitch * 0.5);
         let cr = (roll * 0.5).cos();
-        let sr = (roll * 0.5).sin();
+        let sr = separate_sin(roll * 0.5);
         Self::new(
             cr * cp * cy + sr * sp * sy,
             sr * cp * cy - cr * sp * sy,

@@ -1,6 +1,7 @@
 //! 4x4 matrices. Port of `mat4_core.c`, `mat4_transform.c` and
 //! `mat4_projection.c`.
 
+use crate::separate_sin;
 use crate::vec3::{Vec3, Vec4};
 
 /// A 4x4 matrix, stored column-major like the C `Mat4`.
@@ -182,7 +183,7 @@ impl Mat4 {
     pub fn rotate(axis: Vec3, angle: f32) -> Self {
         let mut m = Self::IDENTITY;
         let c = angle.cos();
-        let s = angle.sin();
+        let s = separate_sin(angle);
         let omc = 1.0 - c;
 
         let len = (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z).sqrt();
@@ -211,7 +212,7 @@ impl Mat4 {
     /// as the C code does.
     #[must_use]
     pub fn rotate_x(angle: f32) -> Self {
-        let (c, s) = (angle.cos(), angle.sin());
+        let (c, s) = (angle.cos(), separate_sin(angle));
         let mut r = Self::IDENTITY;
         r.m[1][1] = c;
         r.m[2][1] = -s;
@@ -223,7 +224,7 @@ impl Mat4 {
     /// Rotation about Y (`mat4_rotate_y`).
     #[must_use]
     pub fn rotate_y(angle: f32) -> Self {
-        let (c, s) = (angle.cos(), angle.sin());
+        let (c, s) = (angle.cos(), separate_sin(angle));
         let mut r = Self::IDENTITY;
         r.m[0][0] = c;
         r.m[2][0] = s;
@@ -235,7 +236,7 @@ impl Mat4 {
     /// Rotation about Z (`mat4_rotate_z`).
     #[must_use]
     pub fn rotate_z(angle: f32) -> Self {
-        let (c, s) = (angle.cos(), angle.sin());
+        let (c, s) = (angle.cos(), separate_sin(angle));
         let mut r = Self::IDENTITY;
         r.m[0][0] = c;
         r.m[1][0] = -s;

@@ -20,3 +20,12 @@ pub use vec3::{Vec3, Vec4};
 
 /// `EPSILON` from `src/engine/include/common.h`.
 pub const EPSILON: f32 = 0.000_001;
+
+/// `sin(x)` that the optimizer cannot merge with a `cos(x)` of the same
+/// argument. LLVM otherwise turns the pair into one `sincos` call, which on
+/// Apple platforms (`__sincosf_stret`) can round `sin` differently by one
+/// ulp from the separate `sinf` the C code calls.
+#[inline]
+pub(crate) fn separate_sin(x: f32) -> f32 {
+    std::hint::black_box(x).sin()
+}
