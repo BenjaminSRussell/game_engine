@@ -15,6 +15,7 @@
 #include <effects/vfx/particle_system.h>
 #include <math/mat4.h>
 #include <npc/npc_abilities.h>
+#include <physics/advanced_physics.h>
 #include <player/player_vehicle.h>
 #include <rendering/particle_renderer.h>
 #include <rendering/renderer.h>
