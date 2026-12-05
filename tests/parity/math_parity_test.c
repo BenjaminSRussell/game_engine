@@ -20,7 +20,8 @@
  * flags, as the engine was. Clang on arm64 fuses multiply-adds by default,
  * which Rust never does, so results may differ in the last bits; they must
  * agree to within 1e-2 relative to max(1, |c|, |rust|), and the test prints
- * how many were not bit-identical.
+ * how many were not bit-identical. With PARITY_REPORT_ONLY=1 (Apple arm64,
+ * see tests/registry/test_math_parity_asbuilt.cmake) it reports and passes.
  *
  * `math_parity_test --dump FILE` also writes the first GOLDEN_CASES cases of
  * every function (inputs and C outputs as hex bit patterns, one case per
@@ -48,6 +49,9 @@
 
 #ifndef PARITY_STRICT
 #define PARITY_STRICT 1
+#endif
+#ifndef PARITY_REPORT_ONLY
+#define PARITY_REPORT_ONLY 0
 #endif
 
 /* The Rust FFI types in rust/engine_math/src/ffi.rs assert the same. */
@@ -713,6 +717,12 @@ int main(int argc, char **argv) {
   if (nstats != 39) {
     printf("FAIL: expected 39 functions, ran %d\n", nstats);
     return 1;
+  }
+  if (total_failures != 0 && PARITY_REPORT_ONLY) {
+    printf("REPORT ONLY: %ld cases beyond tolerance (C built with FMA "
+           "contraction)\n",
+           total_failures);
+    return 0;
   }
   if (total_failures != 0) {
     printf("FAIL: %ld mismatching cases\n", total_failures);

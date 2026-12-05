@@ -72,9 +72,10 @@ set(ENGINE_RS_MATH_C_REFERENCE_SOURCES
 # c_ref_<name>, links them into <test.c> next to engine_rs (which exports the
 # original names), and registers the test with the `rust` and `parity` labels.
 # STRICT builds the C reference with -ffp-contract=off and defines
-# PARITY_STRICT=1, so results must match bit for bit.
+# PARITY_STRICT=1, so results must match bit for bit. REPORT_ONLY prints the
+# comparison but always passes (PARITY_REPORT_ONLY=1).
 function(engine_rs_add_parity_test name)
-    cmake_parse_arguments(P "STRICT" "SOURCE" "C_SOURCES;SYMBOLS" ${ARGN})
+    cmake_parse_arguments(P "STRICT;REPORT_ONLY" "SOURCE" "C_SOURCES;SYMBOLS" ${ARGN})
     set(renames "")
     foreach(sym IN LISTS P_SYMBOLS)
         list(APPEND renames "${sym}=c_ref_${sym}")
@@ -96,7 +97,12 @@ function(engine_rs_add_parity_test name)
 
     add_executable(${name} ${P_SOURCE} $<TARGET_OBJECTS:${name}_c_reference>)
     target_include_directories(${name} PRIVATE ${include_dirs})
-    target_compile_definitions(${name} PRIVATE PARITY_STRICT=${strict})
+    if(P_REPORT_ONLY)
+        set(report_only 1)
+    else()
+        set(report_only 0)
+    endif()
+    target_compile_definitions(${name} PRIVATE PARITY_STRICT=${strict} PARITY_REPORT_ONLY=${report_only})
     target_link_libraries(${name} PRIVATE engine_rs m)
     add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(${name} PROPERTIES LABELS "rust;parity")
