@@ -482,6 +482,7 @@ if(APPLE)
     # On macOS, Metal backend RE-ENABLED with proper ARC flags
     file(GLOB_RECURSE BACKEND_METAL_C_SOURCES "src/engine/backend/metal/*.c")
     list(APPEND ENGINE_SOURCES ${BACKEND_METAL_C_SOURCES})
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/backend/metal/tests/.*\.c$")  # test sources, not engine code
     message(STATUS "Metal backend C files ENABLED on macOS with -fobjc-arc")
 else()
     # On Linux/Windows, exclude Metal (Objective-C specific)
