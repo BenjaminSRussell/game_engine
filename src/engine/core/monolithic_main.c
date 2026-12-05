@@ -26,7 +26,6 @@
 #include <combat/combat.h>
 #include <combat/combat_animations.h>
 #include <core/config.h>
-#include <core/memory/pool.h>
 #include <core/resource/vfs/vfs.h>
 #include <core/threading/job.h>
 #include <crafting/advanced_crafting.h>
@@ -1791,6 +1790,12 @@ static InitResult validate_config(void) {
   return (InitResult){true, INIT_SUCCESS, "Configuration valid"};
 }
 
+// Headless mode (--headless [--frames N]): runs the real simulation (config,
+// registries, world generation, physics, ECS, block states, NPCs, player)
+// without creating a window, renderer or audio device. Used by CI.
+static bool g_headless = false;
+static u32 g_headless_frames = 60;
+
 static InitResult init_window(void) {
   // Fullscreen mode: IMPLEMENTED (proper resolution selection).
   // Window icon: IMPLEMENTED (loading and display).
@@ -2132,7 +2137,6 @@ static void cleanup_on_error(InitError error) {
     water_integration_free(&g_game.water_integration);
     water_physics_free(&g_game.water_physics);
     water_system_free(&g_game.water_system);
-  } // !g_headless
     weather_particles_free(&g_game.weather_particles);
     weather_system_free(&g_game.weather_system);
     // Fall through
@@ -2162,12 +2166,6 @@ static void cleanup_on_error(InitError error) {
     break;
   }
 }
-
-// Headless mode (--headless [--frames N]): runs the real simulation (config,
-// registries, world generation, physics, ECS, block states, NPCs, player)
-// without creating a window, renderer or audio device. Used by CI.
-static bool g_headless = false;
-static u32 g_headless_frames = 60;
 
 static void game_init(void) {
   LOG_INFO("Starting game initialization...");
@@ -3484,6 +3482,7 @@ static void game_shutdown(void) {
   water_integration_free(&g_game.water_integration);
   water_physics_free(&g_game.water_physics);
   water_system_free(&g_game.water_system);
+  } // !g_headless
 
   // Cleanup NPC visuals
   mesh_free(&g_game.npc_batch_mesh);

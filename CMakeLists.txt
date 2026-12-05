@@ -1066,8 +1066,9 @@ add_executable(physics_demos
     src/engine/physics/demos/demo_stack_collapse.c
     src/engine/physics/demos/demo_newton_cradle.c
     src/engine/physics/demos/demo_domino_chain.c
-    src/engine/physics/demos/demo_ragdoll.c
-    src/engine/physics/demos/demo_vehicle_physics.c
+    # demo_ragdoll.c / demo_vehicle_physics.c: need a Constraint/joint API
+    # (constraint_create_ball_joint, physics_world_add_constraint, ...) that
+    # does not exist anywhere in the tree; dead until that API is written.
     src/engine/physics/demos/demo_fluid_simulation.c
 )
 target_link_libraries(physics_demos PRIVATE Engine Game ZLIB::ZLIB Threads::Threads m)

@@ -29,8 +29,8 @@
 // - `config_validate` should be called after loading or setting defaults to ensure
 //   all values are sane and do not cause issues.
 //
-#ifndef CONFIG_H
-#define CONFIG_H
+#ifndef CORE_CONFIG_H /* shared with core/config.h: same GameConfig */
+#define CORE_CONFIG_H
 
 
 #include "../game_common.h"
@@ -104,4 +104,4 @@ bool config_reload_if_modified(GameConfig *config, const char *filename,
                                u64 *last_modified);
 void config_merge(GameConfig *base, const GameConfig *overrides);
 
-#endif // CONFIG_H
+#endif // CORE_CONFIG_H
