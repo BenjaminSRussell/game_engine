@@ -208,7 +208,10 @@ static void compare_sockets(void) {
   }
 }
 
+static void drain_all(void);
+
 static void close_slot(int i) {
+  drain_all();
   g_op = "close";
   BOTH(c_ref_socket_close(g_s[0][i]), socket_close(g_s[1][i]));
   g_s[0][i] = g_s[1][i] = NULL;
@@ -325,12 +328,26 @@ static void send_step(void) {
     g_pending[to]++;
 }
 
-static void receive_step(void) {
-  int at = (int)below(SLOTS);
+/* Waits until both sides agree on whether a datagram is waiting at slot
+ * `at`: loopback delivery is not always done when sendto returns. */
+static void settle(int at) {
+  bool ready[2];
+  for (int side = 0; side < 2; side++) {
+    struct pollfd p = {fd_of(g_s[side][at]), POLLIN, 0};
+    ready[side] = poll(&p, 1, g_pending[at] ? 1000 : 0) > 0;
+  }
+  for (int side = 0; side < 2; side++)
+    if (!ready[side] && ready[!side]) {
+      struct pollfd p = {fd_of(g_s[side][at]), POLLIN, 0};
+      poll(&p, 1, 1000);
+    }
+}
+
+static void receive_at(int at, bool drain) {
   if (!g_s[0][at] || !g_s[1][at])
     return;
   uint32_t size;
-  switch (below(6)) {
+  switch (drain ? 1 : below(6)) {
   case 0:
     size = below(4); /* 0: refused */
     break;
@@ -340,20 +357,14 @@ static void receive_step(void) {
   default:
     size = 1 + below(1500);
   }
-  if (g_pending[at]) {
-    /* Wait until both sides have the datagram queued. */
-    for (int side = 0; side < 2; side++) {
-      struct pollfd p = {fd_of(g_s[side][at]), POLLIN, 0};
-      poll(&p, 1, 500);
-    }
-  }
+  settle(at);
   static uint8_t got[2][sizeof g_data];
   NetAddress fc, fr;
   memset(&fc, 0xa5, sizeof fc);
   memset(&fr, 0xa5, sizeof fr);
-  uint32_t null_arg = below(30);
+  uint32_t null_arg = drain ? 30 : below(30);
   int rc = 0, rr = 0;
-  g_op = "receive";
+  g_op = drain ? "drain before close" : "receive";
   BOTH(rc = c_ref_socket_receive(null_arg == 0 ? NULL : g_s[0][at],
                                  null_arg == 1 ? NULL : &fc,
                                  null_arg == 2 ? NULL : got[0], size),
@@ -373,6 +384,28 @@ static void receive_step(void) {
     g_pending[at]--;
   else if (size && null_arg > 2 && rc == 0 && rr == 0)
     g_pending[at] = 0; /* nothing came after all: both sides agree */
+}
+
+static void receive_step(void) { receive_at((int)below(SLOTS), false); }
+
+/* Receives everything still queued anywhere, so no queued datagram names a
+ * port that closing a socket frees for reuse (each side's kernel reuses
+ * ports in its own order). */
+static bool waiting_anywhere(int j) {
+  for (int side = 0; side < 2; side++) {
+    struct pollfd p = {fd_of(g_s[side][j]), POLLIN, 0};
+    if (poll(&p, 1, 0) > 0)
+      return true;
+  }
+  return false;
+}
+
+static void drain_all(void) {
+  for (int j = 0; j < SLOTS; j++)
+    for (int guard = 0; guard < 64 && g_s[0][j] && g_s[1][j] &&
+                        (g_pending[j] || waiting_anywhere(j));
+         guard++)
+      receive_at(j, true);
 }
 
 static void step(void) {
