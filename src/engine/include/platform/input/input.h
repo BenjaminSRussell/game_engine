@@ -41,20 +41,10 @@ enum {
 };
 
 
-// Mouse buttons
-typedef enum {
-  MOUSE_BUTTON_UNKNOWN = 0,
-  MOUSE_BUTTON_LEFT = 1,
-  MOUSE_BUTTON_RIGHT = 2,
-  MOUSE_BUTTON_MIDDLE = 3,
-  MOUSE_BUTTON_4 = 4,
-  MOUSE_BUTTON_5 = 5,
-  MOUSE_BUTTON_6 = 6,
-  MOUSE_BUTTON_7 = 7,
-  MOUSE_BUTTON_8 = 8,
-
-  MOUSE_BUTTON_COUNT
-} MouseButton;
+// Mouse buttons: MouseButton and MOUSE_BUTTON_* come from core/math/types.h.
+#ifndef MOUSE_BUTTON_COUNT
+#define MOUSE_BUTTON_COUNT 8
+#endif
 
 // Gamepad buttons
 typedef enum {
