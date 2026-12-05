@@ -552,7 +552,7 @@ set(_ENGINE_RS_PORTED_NETWORK
     packet rpc_system
     replication/rpc_system
     replication/delta_compression replication/entity_replication
-    transport/reliable_channel
+    transport/reliable_channel transport/tcp_socket
     prediction/net_prediction_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
