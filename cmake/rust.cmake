@@ -256,6 +256,21 @@ set(ENGINE_RS_NET_PROPERTY_REPLICATION_SYMBOLS
 set(ENGINE_RS_NET_PROPERTY_REPLICATION_C_REFERENCE_SOURCES
     src/engine/network/replication/net_replication.c)
 
+# src/engine/network/content_sharing_system.c, now provided by
+# rust/engine_net_content (content.rs).
+set(ENGINE_RS_NET_CONTENT_SYMBOLS
+    content_sharing_init content_sharing_shutdown
+    content_sharing_login content_sharing_logout content_sharing_update
+    content_sharing_create_package content_sharing_upload_content
+    content_sharing_download_content content_sharing_search
+    content_sharing_rate_content content_sharing_post_comment
+    content_sharing_set_callbacks content_sharing_enable_auto_sync
+    content_sharing_sync_content content_sharing_validate_package
+    content_sharing_get_content_statistics)
+
+set(ENGINE_RS_NET_CONTENT_C_REFERENCE_SOURCES
+    src/engine/network/content_sharing_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
