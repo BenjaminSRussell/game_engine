@@ -23,6 +23,7 @@ engine_net = { path = "../engine_net" }
 engine_net_transport = { path = "../engine_net_transport" }
 engine_net_prediction = { path = "../engine_net_prediction" }
 engine_net_rpc = { path = "../engine_net_rpc" }
+engine_net_tcp = { path = "../engine_net_tcp" }
 
 [lints]
 workspace = true
