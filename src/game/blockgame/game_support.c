@@ -15,8 +15,6 @@
 #include <effects/vfx/particle_system.h>
 #include <math/mat4.h>
 #include <npc/npc_abilities.h>
-#include <physics/advanced_physics.h>
-#include <player/player_vehicle.h>
 #include <rendering/particle_renderer.h>
 #include <rendering/renderer.h>
 #include <string.h>
@@ -116,17 +114,6 @@ void npc_check_special_abilities(struct NPCSystem *system, EntityID entity,
                                  TransformComponent *transform, f32 dt) {
   (void)system; (void)entity; (void)npc; (void)transform; (void)dt;
 }
-void player_vehicle_init(VehicleState *vehicle) {
-  if (vehicle) memset(vehicle, 0, sizeof(*vehicle));
-}
-void player_update_vehicle_control(PlayerSystem *system, f32 dt) {
-  (void)system; (void)dt;
-}
-void player_vehicle_apply_input(PlayerSystem *system, Vec3 move_input,
-                                bool jump, bool brake) {
-  (void)system; (void)move_input; (void)jump; (void)brake;
-}
-
 // ---- virtual file system (direct-to-disk) ---------------------------------
 // The mount-table VFS implementation (src/core/resource/vfs.c) targets an
 // older VFS layout and no longer compiles. The game only needs lifecycle,
