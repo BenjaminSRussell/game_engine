@@ -37,6 +37,7 @@ on:
       - 'tests/authentication_test.c'
       - 'tests/network_lobby_test.c'
       - 'tests/net_replication_test.c'
+      - 'tests/content_sharing_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -154,5 +155,7 @@ jobs:
       run: ./build/test_lobby_system_parity
     - name: Property replication parity report
       run: ./build/test_net_replication_parity
+    - name: Content sharing parity report
+      run: ./build/test_content_sharing_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
