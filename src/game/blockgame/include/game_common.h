@@ -186,4 +186,6 @@ typedef struct {
 #ifndef LOG_DEBUG
 #endif
 
+#include "game_math_compat.h"
+
 #endif // GAME_COMMON_H

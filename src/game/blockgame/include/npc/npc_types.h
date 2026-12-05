@@ -29,8 +29,8 @@
 // - The `npc_get_stats` function must provide a complete and consistent `NPCStats`
 //   for every defined `NPCType`.
 //
-#ifndef NPC_TYPES_H
-#define NPC_TYPES_H
+#ifndef AI_NPC_TYPES_H
+#define AI_NPC_TYPES_H
 
 
 #include "../game_common.h"

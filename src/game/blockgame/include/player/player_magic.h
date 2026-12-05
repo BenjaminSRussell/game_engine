@@ -123,6 +123,7 @@ typedef struct {
   bool casting_disabled;
   u32 spell_points;
   SpellStats stats;
+  PlayerSystem *player_system;
 } PlayerMagicComponent;
 
 // Magic initialization

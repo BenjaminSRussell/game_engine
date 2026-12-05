@@ -84,10 +84,7 @@ typedef enum {
 
 // Forward declare Enchantment to avoid circular dependencies
 // Actual definition is in enchanting.h, but we use void* here to avoid including it
-typedef struct {
-  u32 type;
-  u16 level;
-} Enchantment;
+typedef struct Enchantment Enchantment;
 
 typedef struct {
   BlockID block_id;

@@ -30,7 +30,9 @@
 #define PARTICLE_SYSTEM_H
 
 #include <common.h>
-#include <include/rendering/vulkan.h>
+#include <math/mat4.h>
+
+typedef struct VulkanRenderer VulkanRenderer;
 #include <math/vec3.h>
 #include <math/vec4.h>
 
@@ -133,8 +135,8 @@ typedef struct ParticleSystem {
   u32 active_emitter_count;
 
   // GPU resources for particle rendering
-  VkBuffer vertex_buffer;
-  VkDeviceMemory vertex_memory;
+  void *vertex_buffer; // VkBuffer (opaque here; Vulkan backend is opt-in)
+  void *vertex_memory; // VkDeviceMemory
   u32 vertex_buffer_size;
 
   bool initialized;

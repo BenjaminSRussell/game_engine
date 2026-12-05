@@ -11,6 +11,7 @@
 // TODO: Add processing UI system for monitoring progress.
 #include <crafting/resource_processing.h>
 #include <inventory/inventory.h>
+#include "engine/include/core/logger.h"
 #include <string.h>
 
 // Processing recipe

@@ -25,6 +25,12 @@
 #include <time.h>
 #include <math.h>
 
+static void fluid_apply_environmental_effects(ChunkManager *chunk_manager, LiquidBlock *block);
+static void fluid_update_block_flow(ChunkManager *chunk_manager, LiquidBlock *block);
+static bool fluid_check_source_conditions(ChunkManager *chunk_manager, i32 x, i32 y, i32 z, BlockID block_type);
+static void fluid_add_source(i32 x, i32 y, i32 z, BlockID liquid_type, u32 strength);
+void fluid_system_init_mixing_rules(void);
+
 // Enhanced liquid block state
 typedef struct {
   i32 x, y, z;
@@ -32,6 +38,7 @@ typedef struct {
   bool is_source;
   u8 temperature; // 0-255, affects freezing/evaporation
   u8 viscosity; // 0-255, affects flow rate
+  BlockID liquid_type;
   u32 last_update_time;
   bool needs_batch_update;
 } LiquidBlock;
@@ -116,7 +123,7 @@ void fluid_system_init_mixing_rules(void) {
     g_mixing_rules[g_mixing_rule_count++] = (FluidMixingRule){
       .liquid1 = BLOCK_WATER,
       .liquid2 = BLOCK_LAVA,
-      .result = BLOCK_OBSIDIAN,
+      .result = BLOCK_COBBLESTONE /* no obsidian block ID is defined */,
       .mixing_ratio = 0.5f,
       .reaction_time_ms = 1000
     };
@@ -491,7 +498,7 @@ void fluid_detect_sources(ChunkManager *chunk_manager) {
   for (int x = -32; x <= 32; x++) {
     for (int y = -32; y <= 32; y++) {
       for (int z = -32; z <= 32; z++) {
-        BlockID block = block_get(chunk_manager, x, y, z);
+        BlockID block = chunk_manager_get_block(chunk_manager, x, y, z);
         
         if (block == BLOCK_WATER || block == BLOCK_LAVA) {
           // Check if this could be a source
@@ -638,7 +645,7 @@ void fluid_process_mixing(ChunkManager *chunk_manager, i32 x, i32 y, i32 z) {
         LOG_INFO("Fluid mixing: %s + %s = %s at (%d,%d,%d)",
                  rule->liquid1 == BLOCK_WATER ? "water" : "lava",
                  rule->liquid2 == BLOCK_WATER ? "water" : "lava",
-                 rule->result == BLOCK_OBSIDIAN ? "obsidian" : "cobblestone",
+                 rule->result == BLOCK_COBBLESTONE /* no obsidian block ID is defined */ ? "obsidian" : "cobblestone",
                  x, y, z);
                  
         // Create visual effects

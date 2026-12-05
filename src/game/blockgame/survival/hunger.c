@@ -115,7 +115,7 @@ void hunger_update(HungerComponent* hunger, f32 delta_time) {
     }
 
     // Apply health regeneration
-    if (hunger->hunger >= HUNGER_REGEN_THRESHOLD && hunger->saturation > 0.0f && hunger->regeneration_timer >= 4.0f) {
+    if (hunger->hunger >= HUNGER_REGENERATION_THRESHOLD && hunger->saturation > 0.0f && hunger->regeneration_timer >= 4.0f) {
         hunger->regeneration_timer = 0.0f;
         // Calculate HP to restore based on saturation
         // Saturation / 4.0f gives HP to heal (max 1.0 HP per tick)

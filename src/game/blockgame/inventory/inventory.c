@@ -13,6 +13,7 @@
 // Inventory drag-and-drop with visual feedback
 // Inventory undo/redo system for mistake recovery
 #include "../include/inventory/inventory.h"
+#include "../include/crafting/enchanting.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -1290,8 +1291,8 @@ bool inventory_serialize(const Inventory *inv, char *buffer, u32 buffer_size) {
           Enchantment *enchant = &inv->slots[i].enchantments[e];
           
           int enchant_written = snprintf(buffer + written, buffer_size - written,
-            "%s{\"type\":%u,\"level\":%u,\"duration\":%u}",
-            enchant_prefix, enchant->type, enchant->level, enchant->duration);
+            "%s{\"type\":%u,\"level\":%u,\"max_level\":%u}",
+            enchant_prefix, enchant->type, enchant->level, enchant->max_level);
           
           if (enchant_written < 0 || written + enchant_written >= buffer_size) {
             LOG_WARN("Buffer overflow during enchantment serialization");

@@ -12,6 +12,7 @@
 #include <effects/vfx/particle_system.h>
 #include <inventory/item_registry.h>
 #include <stdlib.h>
+#include <ecs/components/health.h>
 #include <string.h>
 
 // ============= Brewing Recipes =============

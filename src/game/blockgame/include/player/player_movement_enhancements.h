@@ -242,6 +242,7 @@ typedef struct {
     PlayerMovementValidation validation;
     PlayerMovementSmoothing smoothing;
     PlayerMovementDocumentation documentation;
+    char last_error[256];
     
     // System state
     bool initialized;               // System initialization state

@@ -1,20 +1,34 @@
 // include/inventory/item_registry.h
 //
-// Purpose: Item ID table for game code. player_combat.c and monolithic_main.c
-// compare item IDs against these values, so the numbers are part of the
-// interface. Values are the registry IDs from commit ba89601f.
+// Purpose: Defines the comprehensive item registry system for managing all game
+// items. This provides a centralized database of item definitions including
+// tools, weapons, food, materials, armor, and blocks. The registry allows for
+// runtime registration, querying, and modification of item properties.
 //
-// Scope: ItemID and the ITEM_* IDs only. The ItemRegistry struct and its
-// functions (item_registry_init, item_registry_get, ...) are not restored:
-// they depended on ItemDefinition and the blockgame inventory.h that was
-// removed from the tree.
+// Public APIs:
+// - `ItemID`: Unique identifier for each item type
+// - `ItemRegistry`: Central structure managing all item definitions
+// - `item_registry_init`: Initialize the registry with default items
+// - `item_registry_register`: Register a new item type
+// - `item_registry_get`: Retrieve item definition by ID
+// - `item_registry_get_by_name`: Retrieve item by name lookup
+//
+// Ownership: The ItemRegistry owns all ItemDefinition data
+//
+// Invariants:
+// - ItemRegistry must be initialized before use
+// - Item IDs must be unique
+// - Item names are case-insensitive for lookup
 //
 #ifndef ITEM_REGISTRY_H
 #define ITEM_REGISTRY_H
 
-#include <common.h>
+#include "../game_common.h"
+#include "inventory.h"
 
 typedef u32 ItemID;
+
+#define ITEM_REGISTRY_VERSION 1
 
 // Item ID definitions (organized by category)
 
@@ -225,5 +239,141 @@ typedef u32 ItemID;
 #define ITEM_ELYTRA 1159
 #define ITEM_TOTEM_OF_UNDYING 1160
 #define ITEM_EXPERIENCE_BOTTLE 1161
+
+// Food properties
+typedef struct {
+  f32 hunger_restored;     // Hunger points restored (0-20)
+  f32 saturation_modifier; // Saturation multiplier (0.0-1.0)
+  f32 eat_duration;        // Seconds to consume
+  bool has_effects;        // Can apply status effects
+  u32 effect_id;           // Status effect ID if applicable
+  f32 effect_chance;       // Chance of effect (0.0-1.0)
+  f32 quality;    // Food quality, affects hunger/saturation. 1.0 is normal.
+  f32 spoil_time; // Time in seconds for food to spoil. 0 means it doesn't
+                  // spoil.
+} FoodProperties;
+
+// Tool properties
+typedef struct {
+  f32 mining_speed;  // Speed multiplier for mining
+  u32 harvest_level; // 0=hand, 1=wood, 2=stone, 3=iron, 4=diamond
+  f32 attack_damage; // Additional melee damage
+  f32 attack_speed;  // Attacks per second
+} ToolProperties;
+
+// Weapon properties
+typedef struct {
+  f32 attack_damage;    // Base damage
+  f32 attack_speed;     // Attacks per second
+  f32 knockback;        // Knockback strength
+  f32 reach;            // Attack reach distance
+  bool is_ranged;       // Projectile weapon
+  f32 projectile_speed; // For ranged weapons
+} WeaponProperties;
+
+// Armor properties
+typedef struct {
+  f32 defense;              // Defense points (0-20)
+  f32 toughness;            // Armor toughness
+  f32 knockback_resistance; // 0.0-1.0
+  u32 armor_slot;           // 0=helmet, 1=chest, 2=legs, 3=boots
+} ArmorProperties;
+
+// Extended item definition
+typedef struct {
+  ItemDefinition base;
+
+  // Type-specific properties
+  union {
+    FoodProperties food;
+    ToolProperties tool;
+    WeaponProperties weapon;
+    ArmorProperties armor;
+  } properties;
+
+  // Additional metadata
+  bool is_stackable;
+  bool is_repairable;
+  u32 repair_material_id;
+  f32 fuel_value; // Burn time in seconds (for furnace fuel)
+  u32 rarity;     // 0=common, 1=uncommon, 2=rare, 3=epic, 4=legendary
+
+  // Material system integration
+  u32 material_id; // MaterialID from material system (0 = no material)
+} ExtendedItemDefinition;
+
+typedef struct ItemRegistryStats {
+  u32 total_registered;
+  u32 duplicate_id_attempts;
+  u32 duplicate_name_attempts;
+  u32 invalid_items;
+  u32 validation_failures;
+  u32 hot_reload_count;
+  u32 migrations_applied;
+  u32 dependency_violations;
+} ItemRegistryStats;
+
+typedef struct ItemDependency {
+  u32 item_id;
+  u32 requires_item_id;
+} ItemDependency;
+
+// Item registry
+typedef struct {
+  ExtendedItemDefinition *items;
+  u32 count;
+  u32 capacity;
+  void *name_lookup; // HashMap for name-based lookup
+  u32 version;
+  ItemRegistryStats stats;
+  ItemDependency *dependencies;
+  u32 dependency_count;
+  u32 dependency_capacity;
+} ItemRegistry;
+
+// Registry functions
+void item_registry_init(ItemRegistry *registry);
+void item_registry_free(ItemRegistry *registry);
+
+bool item_registry_register(ItemRegistry *registry, u32 item_id,
+                            const ExtendedItemDefinition *def);
+const ExtendedItemDefinition *item_registry_get(const ItemRegistry *registry,
+                                                u32 item_id);
+const ExtendedItemDefinition *
+item_registry_get_by_name(const ItemRegistry *registry, const char *name);
+
+// Initialize default items (called automatically by item_registry_init)
+void item_registry_init_defaults(ItemRegistry *registry);
+
+// Validation, stats, and dependencies
+bool item_registry_validate(const ItemRegistry *registry);
+bool item_registry_validate_dependencies(const ItemRegistry *registry);
+bool item_registry_add_dependency(ItemRegistry *registry, u32 item_id,
+                                  u32 requires_item_id);
+const ItemRegistryStats *item_registry_get_stats(const ItemRegistry *registry);
+
+// Search and filtering
+u32 item_registry_find_by_type(const ItemRegistry *registry, ItemType type,
+                               u32 *out_ids, u32 max_out);
+u32 item_registry_find_by_name_contains(const ItemRegistry *registry,
+                                        const char *needle, u32 *out_ids,
+                                        u32 max_out);
+
+// Serialization and migration
+bool item_registry_save(const ItemRegistry *registry, const char *path);
+bool item_registry_load(ItemRegistry *registry, const char *path);
+bool item_registry_migrate(ItemRegistry *registry, u32 from_version,
+                           u32 to_version);
+bool item_registry_hot_reload(ItemRegistry *registry);
+
+// Documentation generation
+bool item_registry_write_docs(const ItemRegistry *registry, const char *path);
+
+// Helper functions
+bool item_is_food(const ExtendedItemDefinition *item);
+bool item_is_tool(const ExtendedItemDefinition *item);
+bool item_is_weapon(const ExtendedItemDefinition *item);
+bool item_is_armor(const ExtendedItemDefinition *item);
+bool item_is_fuel(const ExtendedItemDefinition *item);
 
 #endif // ITEM_REGISTRY_H

@@ -70,7 +70,7 @@ typedef enum {
 } EnchantmentType;
 
 // Individual enchantment
-typedef struct {
+typedef struct Enchantment {
   EnchantmentType type;
   u32 level;     // 1-5 for most, 1-10 for some
   u32 max_level; // Maximum level for this enchantment

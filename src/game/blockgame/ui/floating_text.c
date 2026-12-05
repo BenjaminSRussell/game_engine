@@ -231,7 +231,7 @@ void floating_text_render(FloatingTextSystem *system, VulkanRenderer *renderer,
 
     // Billboard matrix for screen-facing text
     Mat4 billboard = mat4_identity();
-    billboard.data[3][1] += 0.5f * (1.0f - elapsed); // Rise animation
+    billboard.m[3][1] += 0.5f * (1.0f - elapsed); // Rise animation
 
     // Update color with alpha
     Vec4 color = vec4(text->color.x, text->color.y, text->color.z, alpha);

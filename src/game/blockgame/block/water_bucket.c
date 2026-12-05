@@ -330,7 +330,7 @@ bool bucket_collect_fish_at(ChunkManager *chunks, BlockRegistry *registry,
   }
 
   // Try to add fish to inventory
-  if (!inventory_add_item(inv, ITEM_FISH, 1)) {
+  if (!inventory_add_item(inv, ITEM_RAW_FISH, 1)) {
     LOG_WARN("Inventory full, cannot add fish");
     return false;
   }
