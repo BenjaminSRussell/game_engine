@@ -19,6 +19,7 @@ doctest = false
 [dependencies]
 engine_ecs = { path = "../engine_ecs" }
 engine_math = { path = "../engine_math" }
+engine_net = { path = "../engine_net" }
 
 [lints]
 workspace = true
