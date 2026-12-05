@@ -9,6 +9,7 @@ pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_anticheat as net_anticheat;
 pub use engine_net_encryption as net_encryption;
+pub use engine_net_lobby as net_lobby;
 pub use engine_net_prediction as net_prediction;
 pub use engine_net_protocol as net_protocol;
 pub use engine_net_rpc as net_rpc;
