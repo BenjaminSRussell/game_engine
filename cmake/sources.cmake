@@ -302,7 +302,8 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Network subdirectory
     "src/engine/network/*.c"
     "src/engine/networking/*.c"
-    # transport/reliable_channel.c moved to Rust (rust/engine_net_transport).
+    # transport/reliable_channel.c moved to Rust (rust/engine_net_transport);
+    # packet.c and rpc_system.c (rust/engine_net_rpc) are filtered out below.
     
     # Physics subdirectory - including experimental and legacy systems
     "src/engine/physics/*.c"
@@ -541,6 +542,11 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/asset_loader\\.c$")
 # ecs.c moved to Rust (rust/engine_ecs, linked through engine_rs). The C file
 # stays as the reference for tests/parity/ecs_parity_test.c.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
+
+# network/packet.c and network/rpc_system.c moved to Rust (rust/engine_net_rpc,
+# linked through engine_rs). The C files stay as the reference for
+# tests/parity/net_rpc_parity_test.c.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/(packet|rpc_system)\\.c$")
 
 # Cinematic subsystems (currently broken)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematic/.*\\.c$")

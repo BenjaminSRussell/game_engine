@@ -14,6 +14,7 @@ dependencies = [
  "engine_math",
  "engine_net",
  "engine_net_prediction",
+ "engine_net_rpc",
  "engine_net_transport",
 ]
 
@@ -31,6 +32,10 @@ version = "0.1.0"
 dependencies = [
  "engine_math",
 ]
+
+[[package]]
+name = "engine_net_rpc"
+version = "0.1.0"
 
 [[package]]
 name = "engine_net_transport"
