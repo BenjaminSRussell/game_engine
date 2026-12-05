@@ -588,10 +588,20 @@ pub unsafe extern "C" fn tcp_address_from_string(
         // SAFETY: a NUL-terminated host.
         let entry = unsafe { gethostbyname(host.as_ptr()) };
         // SAFETY: NULL or the resolver's static result.
-        let first = unsafe { entry.as_ref() }
-            .filter(|e| !e.h_addr_list.is_null())
+        // macOS hands back an unaligned address list, which C does not mind,
+        // so everything here is read unaligned.
+        let list = if entry.is_null() {
+            ptr::null_mut()
+        } else {
+            // SAFETY: the resolver's static result.
+            unsafe { (&raw const (*entry).h_addr_list).read_unaligned() }
+        };
+        let first = if list.is_null() {
+            ptr::null_mut()
+        } else {
             // SAFETY: a NULL-terminated list.
-            .map_or(ptr::null_mut(), |e| unsafe { *e.h_addr_list });
+            unsafe { list.read_unaligned() }
+        };
         if first.is_null() {
             clog!(ERROR, c"Failed to resolve host: %s", host.as_ptr());
             return false;

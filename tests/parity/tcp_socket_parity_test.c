@@ -134,6 +134,29 @@ static uint64_t fnv(uint64_t h, const void *p, size_t n) {
   return h;
 }
 
+/* Every server and client port each side has had, recorded in lockstep, so
+ * a port stays comparable after the socket that owned it is gone. */
+#define MAX_PORTS 4096
+static unsigned g_port_log[2][MAX_PORTS];
+static unsigned g_port_count;
+
+static void remember_ports(unsigned c, unsigned r) {
+  if (c && r && g_port_count < MAX_PORTS) {
+    g_port_log[0][g_port_count] = c;
+    g_port_log[1][g_port_count] = r;
+    g_port_count++;
+  }
+}
+
+static unsigned map_port(int side, unsigned p) {
+  if (!p)
+    return 0;
+  for (unsigned i = g_port_count; i-- > 0;)
+    if (g_port_log[side][i] == p)
+      return 1000000 + i;
+  return p;
+}
+
 /* Replaces ":<port>" for this side's server and client ports. */
 static void mask_ports(char *text, size_t cap) {
   char out[600];
@@ -143,11 +166,10 @@ static void mask_ports(char *text, size_t cap) {
       char *end;
       unsigned long v = strtoul(text + i + 1, &end, 10);
       out[o++] = ':';
-      if (v && v == g_srv_port[g_side])
-        out[o++] = 'S';
-      else if (v && v == g_cli_port[g_side])
-        out[o++] = 'C';
-      else {
+      unsigned mapped = map_port(g_side, (unsigned)v);
+      if (v && mapped != v) {
+        o += (size_t)snprintf(out + o, sizeof out - o, "P%u", mapped - 1000000);
+      } else {
         size_t n = (size_t)(end - (text + i + 1));
         if (o + n + 4 >= sizeof out)
           break;
@@ -227,14 +249,6 @@ static const char *const k_ports[] = {
     "80",   "8080", " 42", "-1",    "70000", "",       "abc",
     "+9x",  "0",    "65535", "65536", "  -70000", "99999999999999999999",
     "\t7",  "007",  "1e3"};
-
-static unsigned map_port(int side, unsigned p) {
-  if (p && p == g_srv_port[side])
-    return 1000001;
-  if (p && p == g_cli_port[side])
-    return 1000002;
-  return p;
-}
 
 static void same_address(const TCPAddress *c, const TCPAddress *r,
                          const char *what) {
@@ -450,6 +464,7 @@ static void socket_step(void) {
     if (k == SRV && bc && br) {
       g_srv_port[0] = local_port(g_s[0][SRV]);
       g_srv_port[1] = local_port(g_s[1][SRV]);
+      remember_ports(g_srv_port[0], g_srv_port[1]);
     }
     break;
   }
@@ -482,6 +497,7 @@ static void socket_step(void) {
     if (bc && br) {
       g_cli_port[0] = local_port(g_s[0][CLI]);
       g_cli_port[1] = local_port(g_s[1][CLI]);
+      remember_ports(g_cli_port[0], g_cli_port[1]);
     }
     break;
   }
@@ -629,6 +645,7 @@ int main(void) {
 
   for (g_seed = 1; g_seed <= seeds; g_seed++) {
     g_rng = g_seed * 2246822519u + 5;
+    g_port_count = 0;
     create(SRV);
     create(CLI);
     for (g_step = 0; g_step < steps; g_step++)
