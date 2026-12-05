@@ -460,11 +460,13 @@ static void step(void) {
     g_bound[1][i] = sr ? port_of_fd(fd_of(sr)) : 0;
     g_pending[i] = 0;
     /* macOS can give an IPv4 socket and an IPv6 socket the same ephemeral
-     * port (Linux's dual-stack binding prevents it). On one side only, that
-     * would make a sender ambiguous and let a datagram for ::1 reach a
-     * different socket, so a socket whose port clashes is closed again on
-     * both sides. Nothing has been sent to it yet. */
-    bool clash = false;
+     * port (Linux's dual-stack binding prevents it), including the port of
+     * the driver's own dual-stack blocker socket. On one side only, that
+     * would make a sender ambiguous and let a datagram reach a different
+     * socket, so a socket whose port clashes is closed again on both sides.
+     * Nothing has been sent to it yet. */
+    bool clash = g_bound[0][i] == g_blocker_port ||
+                 g_bound[1][i] == g_blocker_port;
     for (int j = 0; j < SLOTS; j++)
       for (int side = 0; side < 2; side++)
         if (j != i && g_s[side][j] && g_bound[side][i] &&
