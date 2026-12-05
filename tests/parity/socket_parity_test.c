@@ -495,13 +495,17 @@ static void step(void) {
      * would make a sender ambiguous and let a datagram reach a different
      * socket, so a socket whose port clashes is closed again on both sides.
      * Nothing has been sent to it yet. */
+    /* Both sides share one kernel, so the check spans both: a C-side IPv6
+     * socket and a Rust-side IPv4 socket on the same port number would let
+     * a C datagram reach the Rust socket. */
     bool clash = g_bound[0][i] == g_blocker_port ||
                  g_bound[1][i] == g_blocker_port;
     for (int j = 0; j < SLOTS; j++)
       for (int side = 0; side < 2; side++)
-        if (j != i && g_s[side][j] && g_bound[side][i] &&
-            g_bound[side][j] == g_bound[side][i])
-          clash = true;
+        for (int other = 0; other < 2; other++)
+          if (!(j == i && other == side) && g_s[other][j] &&
+              g_bound[side][i] && g_bound[other][j] == g_bound[side][i])
+            clash = true;
     trace("create slot %d type %d ports C %u R %u%s", i, (int)type,
           g_bound[0][i], g_bound[1][i], clash ? " (clash)" : "");
     if (clash) {
