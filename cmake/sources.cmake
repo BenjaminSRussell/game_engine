@@ -34,10 +34,6 @@ file(GLOB_RECURSE ENGINE_SOURCES
     
     # Audio subdirectory - including legacy implementations
     "src/engine/audio/audio_core.c"
-    "src/engine/audio/audio_system.c"
-    "src/engine/audio/audio_system_complete.c"
-    "src/engine/audio/audio_loader.c"
-    "src/engine/audio/underwater_filter.c"
     "src/engine/core/containers/hashmap.c"
     "src/engine/core/logging_system.c"
     "src/engine/core/memory/unified_memory_allocator.c"
@@ -537,7 +533,14 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/npc/.*\\.c$")
 # Materials system has type issues - disable for now
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/materials/.*\\.c$")
 
-# Physics is re-enabled (game + physics_demos need it); vehicle_physics.c stays excluded.
+# The physics tree holds many overlapping implementations (several
+# physics_world_*/rigid_body_* definitions) that conflict if compiled together.
+# Only the self-contained API implementation is built.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/physics/.*\\.c$")
+list(APPEND ENGINE_SOURCES
+    "${CMAKE_SOURCE_DIR}/src/engine/physics/physics_api_implementation.c"
+    "${CMAKE_SOURCE_DIR}/src/engine/physics/physics_config_implementation.c"
+)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/physics/vehicle_physics\\.c$")
 
 # Particle system has function signature mismatches - disable

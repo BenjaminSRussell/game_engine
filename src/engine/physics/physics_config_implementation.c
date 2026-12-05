@@ -1,7 +1,7 @@
 // physics_config_implementation.c
 // Physics Configuration System Implementation
 
-#include "physics.h"
+#include <physics/physics.h>
 #include "engine/include/core/logger.h"
 #include <stdlib.h>
 #include <string.h>

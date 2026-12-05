@@ -1,7 +1,7 @@
 // physics_api_implementation.c
 // Comprehensive Physics API Implementation
 
-#include "physics.h"
+#include <physics/physics.h>
 #include "engine/include/core/logger.h"
 #include <stdlib.h>
 #include <string.h>
@@ -97,6 +97,10 @@ struct CharacterController {
 // -----------------------------------------------------------------------------
 // Physics World Implementation
 // -----------------------------------------------------------------------------
+
+int physics_world_get_body_count(PhysicsWorld* world) {
+    return world ? (int)world->body_count : 0;
+}
 
 PhysicsWorld* physics_world_create(PhysicsConfig config) {
     PhysicsWorld* world = malloc(sizeof(PhysicsWorld));
