@@ -1,0 +1,103 @@
+# Builds the Rust workspace (Cargo.toml at the repo root) into one static
+# library, libengine_rs.a, and exposes it as the imported target `engine_rs`.
+#
+# Engine links engine_rs in place of the C modules that have moved to Rust.
+# Each moved module keeps its original C sources in the tree as the reference
+# implementation for its parity test (tests/parity/), compiled with renamed
+# symbols so it can sit in the same binary as the Rust exports.
+
+find_program(CARGO_EXECUTABLE cargo HINTS "$ENV{HOME}/.cargo/bin" REQUIRED)
+find_package(Threads REQUIRED)
+
+set(ENGINE_RS_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo")
+set(ENGINE_RS_LIB
+    "${ENGINE_RS_TARGET_DIR}/release/${CMAKE_STATIC_LIBRARY_PREFIX}engine_rs${CMAKE_STATIC_LIBRARY_SUFFIX}")
+
+file(GLOB_RECURSE ENGINE_RS_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/rust/*.rs"
+    "${CMAKE_SOURCE_DIR}/rust/*/Cargo.toml")
+
+add_custom_command(
+    OUTPUT "${ENGINE_RS_LIB}"
+    COMMAND "${CARGO_EXECUTABLE}" build --release --locked -p engine_ffi
+            --manifest-path "${CMAKE_SOURCE_DIR}/Cargo.toml"
+            --target-dir "${ENGINE_RS_TARGET_DIR}"
+    DEPENDS ${ENGINE_RS_SOURCES} "${CMAKE_SOURCE_DIR}/Cargo.toml" "${CMAKE_SOURCE_DIR}/Cargo.lock"
+    COMMENT "cargo build -p engine_ffi (libengine_rs)"
+    USES_TERMINAL
+    VERBATIM)
+add_custom_target(engine_rs_cargo DEPENDS "${ENGINE_RS_LIB}")
+
+add_library(engine_rs STATIC IMPORTED GLOBAL)
+set_target_properties(engine_rs PROPERTIES IMPORTED_LOCATION "${ENGINE_RS_LIB}")
+add_dependencies(engine_rs engine_rs_cargo)
+
+# System libraries Rust's std needs in a static library
+# (`rustc --print native-static-libs`).
+if(APPLE)
+    target_link_libraries(engine_rs INTERFACE "-liconv" "-lSystem" "-lc" "-lm")
+elseif(UNIX)
+    target_link_libraries(engine_rs INTERFACE gcc_s util rt Threads::Threads m dl c)
+endif()
+
+# Every C function that moved to Rust, by module. The parity test builds the
+# original C for each module with `-D<name>=c_ref_<name>` for every name here.
+set(ENGINE_RS_MATH_SYMBOLS
+    # mat4_core.c
+    mat4_mul mat4_transpose mat4_inverse mat4_mul_vec4 mat4_mul_vec3
+    mat4_determinant mat4_is_equal mat4_lerp mat4_has_nan mat4_has_inf
+    # mat4_transform.c
+    mat4_translate mat4_scale mat4_rotate mat4_rotate_x mat4_rotate_y mat4_rotate_z
+    # mat4_projection.c
+    mat4_ortho mat4_look_at mat4_perspective
+    # vec3_geometry.c
+    vec3_angle_between vec3_slerp vec3_reflect vec3_project vec3_project_plane
+    vec3_is_equal vec3_face_forward vec3_orthogonal
+    # quat_core.c
+    quat_from_axis_angle quat_from_euler quat_to_euler quat_mul quat_rotate_vec3
+    quat_to_mat4 quat_slerp quat_normalize quat_conjugate quat_inverse quat_nlerp
+    quat_look_rotation)
+
+set(ENGINE_RS_MATH_C_REFERENCE_SOURCES
+    src/engine/math/linear_algebra/matrices/mat4/mat4_core.c
+    src/engine/math/linear_algebra/matrices/mat4/mat4_transform.c
+    src/engine/math/linear_algebra/matrices/mat4/mat4_projection.c
+    src/engine/math/linear_algebra/vectors/vec3/vec3_geometry.c
+    src/engine/math/linear_algebra/quaternions/quat/quat_core.c)
+
+# engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
+#                           SYMBOLS <names...> [STRICT])
+#
+# Builds the original C sources with every name in SYMBOLS renamed to
+# c_ref_<name>, links them into <test.c> next to engine_rs (which exports the
+# original names), and registers the test with the `rust` and `parity` labels.
+# STRICT builds the C reference with -ffp-contract=off and defines
+# PARITY_STRICT=1, so results must match bit for bit.
+function(engine_rs_add_parity_test name)
+    cmake_parse_arguments(P "STRICT" "SOURCE" "C_SOURCES;SYMBOLS" ${ARGN})
+    set(renames "")
+    foreach(sym IN LISTS P_SYMBOLS)
+        list(APPEND renames "${sym}=c_ref_${sym}")
+    endforeach()
+    set(include_dirs
+        ${CMAKE_SOURCE_DIR}/src/engine/include
+        ${CMAKE_SOURCE_DIR}/src/engine
+        ${CMAKE_SOURCE_DIR}/src)
+
+    add_library(${name}_c_reference OBJECT ${P_C_SOURCES})
+    target_include_directories(${name}_c_reference PRIVATE ${include_dirs})
+    target_compile_definitions(${name}_c_reference PRIVATE ${renames})
+    if(P_STRICT)
+        target_compile_options(${name}_c_reference PRIVATE -ffp-contract=off)
+        set(strict 1)
+    else()
+        set(strict 0)
+    endif()
+
+    add_executable(${name} ${P_SOURCE} $<TARGET_OBJECTS:${name}_c_reference>)
+    target_include_directories(${name} PRIVATE ${include_dirs})
+    target_compile_definitions(${name} PRIVATE PARITY_STRICT=${strict})
+    target_link_libraries(${name} PRIVATE engine_rs m)
+    add_test(NAME ${name} COMMAND ${name})
+    set_tests_properties(${name} PROPERTIES LABELS "rust;parity")
+endfunction()

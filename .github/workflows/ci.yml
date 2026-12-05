@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
+  workflow_dispatch:
 
 # Cut Actions volume: a new push to a PR cancels that PR's superseded run;
 # runs on main are never cancelled.
@@ -30,6 +31,9 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    # Engine links libengine_rs, built from the Cargo workspace (cmake/rust.cmake).
+    - uses: dtolnay/rust-toolchain@stable
 
     - name: Install Dependencies (Linux)
       if: runner.os == 'Linux'
