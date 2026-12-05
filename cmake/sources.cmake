@@ -38,6 +38,8 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/logging_system.c"
     "src/engine/core/memory/unified_memory_allocator.c"
     "src/engine/core/filesystem/vfs_advanced_impl.c"
+    "src/core/resource/vfs.c"
+    "src/core/resource/vfs_async.c"
     # Audio subdirectory - disabled due to struct definition mismatches
     # "src/engine/audio/*.c"
     # "src/engine/audio/audio_system.c"
@@ -602,6 +604,8 @@ list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_spawning\\.c$")
 # grids, Recipe.name, RecipeIngredient.container_item). Nothing built uses them.
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block/falling_blocks\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/crafting/crafting_table\\.c$")
+# Engine-embedding module wrapper; only referenced by the (unbuilt) module host.
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block_game_module\\.c$")
 # Exclude lighting system due to missing constants
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_system\\.c$")
 
