@@ -7,3 +7,4 @@
 pub use engine_ecs as ecs;
 pub use engine_math::ffi as math;
 pub use engine_net as net;
+pub use engine_net_transport as net_transport;
