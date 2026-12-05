@@ -38,8 +38,6 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/logging_system.c"
     "src/engine/core/memory/unified_memory_allocator.c"
     "src/engine/core/filesystem/vfs_advanced_impl.c"
-    "src/core/resource/vfs.c"
-    "src/core/resource/vfs_async.c"
     # Audio subdirectory - disabled due to struct definition mismatches
     # "src/engine/audio/*.c"
     # "src/engine/audio/audio_system.c"

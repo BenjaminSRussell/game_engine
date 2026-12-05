@@ -125,3 +125,20 @@ void player_vehicle_apply_input(PlayerSystem *system, Vec3 move_input,
                                 bool jump, bool brake) {
   (void)system; (void)move_input; (void)jump; (void)brake;
 }
+
+// ---- virtual file system (direct-to-disk) ---------------------------------
+// The mount-table VFS implementation (src/core/resource/vfs.c) targets an
+// older VFS layout and no longer compiles. The game only needs lifecycle,
+// existence checks and the per-frame pump, so serve paths straight from disk.
+#include <core/resource/vfs/vfs.h>
+#include <sys/stat.h>
+
+void vfs_init(VFS *vfs) {
+  if (vfs) memset(vfs, 0, sizeof(*vfs));
+}
+bool vfs_exists(VFS *vfs, const char *path) {
+  (void)vfs;
+  struct stat st;
+  return path && stat(path, &st) == 0;
+}
+void vfs_update(VFS *vfs) { (void)vfs; }
