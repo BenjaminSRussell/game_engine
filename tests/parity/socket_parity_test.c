@@ -76,12 +76,34 @@ static uint32_t rnd(void) {
 
 static uint32_t below(uint32_t n) { return n ? rnd() % n : 0; }
 
+/* The last operations of the current seed, printed at the first mismatch
+ * (loopback timing problems show up a few steps after their cause). */
+#define TRACE_N 48
+static char g_trace[TRACE_N][192];
+static unsigned g_trace_count;
+
+static void trace(const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  int n = snprintf(g_trace[g_trace_count % TRACE_N], sizeof g_trace[0],
+                   "step %u: ", g_step);
+  vsnprintf(g_trace[g_trace_count % TRACE_N] + n, sizeof g_trace[0] - (size_t)n,
+            fmt, ap);
+  va_end(ap);
+  g_trace_count++;
+}
+
 static void report(const char *what, unsigned long long c,
                    unsigned long long r) {
   g_fail++;
   if (g_fail <= 30)
     fprintf(stderr, "MISMATCH seed %u step %u (%s) %s: C %llu, Rust %llu\n",
             g_seed, g_step, g_op, what, c, r);
+  if (g_fail == 1) {
+    unsigned from = g_trace_count > TRACE_N ? g_trace_count - TRACE_N : 0;
+    for (unsigned i = from; i < g_trace_count; i++)
+      fprintf(stderr, "  trace %s\n", g_trace[i % TRACE_N]);
+  }
 }
 
 static void same_u64(unsigned long long c, unsigned long long r,
@@ -213,6 +235,7 @@ static void drain_all(void);
 
 static void close_slot(int i) {
   drain_all();
+  trace("close slot %d", i);
   g_op = "close";
   BOTH(c_ref_socket_close(g_s[0][i]), socket_close(g_s[1][i]));
   g_s[0][i] = g_s[1][i] = NULL;
@@ -355,6 +378,11 @@ static void send_step(void) {
   }
   if (sc && sr && reaches(form, g_s[0][to]))
     g_pending[to]++;
+  trace("send %d->%d form %d size %u sent %d/%d queued C %d->%d R %d->%d "
+        "pending %d",
+        from, to, form, size, sc, sr, before[0],
+        queued_bytes(fd_of(g_s[0][to])), before[1],
+        queued_bytes(fd_of(g_s[1][to])), g_pending[to]);
 }
 
 /* Waits until both sides agree on whether a datagram is waiting at slot
@@ -400,6 +428,8 @@ static void receive_at(int at, bool drain) {
        rr = socket_receive(null_arg == 0 ? NULL : g_s[1][at],
                            null_arg == 1 ? NULL : &fr,
                            null_arg == 2 ? NULL : got[1], size));
+  trace("%s at %d size %u null %u got C %d R %d pending %d",
+        drain ? "drain" : "receive", at, size, null_arg, rc, rr, g_pending[at]);
   same_u64((unsigned)rc, (unsigned)rr, "received size");
   if (rc > 0 && rc == rr) {
     same_bytes(got[0], got[1], (size_t)rc, "received bytes");
@@ -472,6 +502,8 @@ static void step(void) {
         if (j != i && g_s[side][j] && g_bound[side][i] &&
             g_bound[side][j] == g_bound[side][i])
           clash = true;
+    trace("create slot %d type %d ports C %u R %u%s", i, (int)type,
+          g_bound[0][i], g_bound[1][i], clash ? " (clash)" : "");
     if (clash) {
       g_op = "close after port clash";
       BOTH(c_ref_socket_close(sc), socket_close(sr));
@@ -569,6 +601,7 @@ int main(void) {
   const uint32_t seeds = 60, steps = 1500;
   for (g_seed = 1; g_seed <= seeds; g_seed++) {
     g_rng = g_seed * 2246822519u + 77;
+    g_trace_count = 0;
     for (g_step = 0; g_step < steps; g_step++)
       step();
     for (int i = 0; i < SLOTS; i++)
