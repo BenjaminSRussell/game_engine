@@ -100,6 +100,12 @@ void particle_renderer_free(ParticleRenderer *renderer) {
   if (renderer) renderer->initialized = false;
 }
 
+u32 particle_emit(ParticleSystem *system, ParticleType type, Vec3 position,
+                  Vec3 velocity, f32 lifetime) {
+  (void)system; (void)type; (void)position; (void)velocity; (void)lifetime;
+  return 0; // no particle simulation in the launch build
+}
+
 // ---- combat / npc / vehicle hooks ----------------------------------------
 bool combat_ranged_attack(CombatSystem *system, struct World *ecs,
                           EntityID attacker, Vec3 direction, f32 range) {

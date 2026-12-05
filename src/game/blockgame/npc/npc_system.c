@@ -43,19 +43,7 @@ void npc_system_free(NPCSystem *system) {
   memset(system, 0, sizeof(NPCSystem));
 }
 
-void npc_spawn_in_chunk(NPCSystem *system, Chunk *chunk,
-                        struct WorldGenerator *generator) {
-  if (!system || !chunk || !generator)
-    return;
-  // TODO: Implement procedural NPC spawning based on biomes and world
-  // generation
-}
-
-void npc_despawn_distant(NPCSystem *system) {
-  if (!system)
-    return;
-  // TODO: Implement despawning NPCs that are too far from players
-}
+// npc_spawn_in_chunk / npc_despawn_distant are implemented in npc_spawning.c
 
 // ... (npc_create implementation)
 EntityID npc_create(NPCSystem *system, Vec3 position, NPCType type) {

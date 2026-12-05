@@ -62,7 +62,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/window.c"
     "src/engine/core/utils.c"
     "src/engine/core/string_utils.c"
-    "src/engine/core/thread_pool.c"
+    # "src/engine/core/thread_pool.c"  # conflicts with core/threading/job.c (the API the game uses)
     # Additional core systems needed for linking
     "src/engine/core/profiler.c"
     "src/engine/core/profiling/gpu_profiler.c"
