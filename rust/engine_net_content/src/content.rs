@@ -729,8 +729,14 @@ pub unsafe extern "C" fn content_sharing_create_package(
         let file = c::fopen(file_path, c"rb".as_ptr());
         if !file.is_null() {
             c::fseek(file, 0, c::SEEK_END);
-            // `long` to `u64`, as the C assignment converts it.
-            m.file_size = i64::from(c::ftell(file)) as u64;
+            // `long` to `u64`, as the C assignment converts it (sign-extended
+            // where `long` is 32 bits).
+            #[allow(
+                clippy::useless_conversion,
+                reason = "`long` is `i64` on unix but `i32` on Windows"
+            )]
+            let size = i64::from(c::ftell(file));
+            m.file_size = size as u64;
             c::fclose(file);
         }
 
