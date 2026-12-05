@@ -15,5 +15,6 @@ pub use engine_net_prediction as net_prediction;
 pub use engine_net_protocol as net_protocol;
 pub use engine_net_replication as net_replication;
 pub use engine_net_rpc as net_rpc;
+pub use engine_net_socket as net_socket;
 pub use engine_net_tcp as net_tcp;
 pub use engine_net_transport as net_transport;
