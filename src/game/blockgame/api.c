@@ -3,6 +3,7 @@
 // High-level game API implementation
 //
 #include <core/engine_core.h>
+#include <game_math_compat.h>
 #include <core/game_api.h>
 #include "engine/include/core/logger.h"
 #include <core/scene.h>

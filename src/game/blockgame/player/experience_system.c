@@ -28,6 +28,11 @@
 #define core_free free
 #endif
 
+#include <stdlib.h>
+#ifndef core_alloc
+#define core_alloc malloc
+#define core_free free
+#endif
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

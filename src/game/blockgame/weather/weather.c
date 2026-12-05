@@ -12,7 +12,7 @@
 #include "engine/include/common.h"
 #include "engine/include/core/logger.h"
 #include <math.h>
-#include <math.h>
+static inline float lerp(float a, float b, float t) { return a + (b - a) * t; }
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>

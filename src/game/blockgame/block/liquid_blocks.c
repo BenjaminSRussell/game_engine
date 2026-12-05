@@ -25,12 +25,6 @@
 #include <time.h>
 #include <math.h>
 
-static void fluid_apply_environmental_effects(ChunkManager *chunk_manager, LiquidBlock *block);
-static void fluid_update_block_flow(ChunkManager *chunk_manager, LiquidBlock *block);
-static bool fluid_check_source_conditions(ChunkManager *chunk_manager, i32 x, i32 y, i32 z, BlockID block_type);
-static void fluid_add_source(i32 x, i32 y, i32 z, BlockID liquid_type, u32 strength);
-void fluid_system_init_mixing_rules(void);
-
 // Enhanced liquid block state
 typedef struct {
   i32 x, y, z;
@@ -42,6 +36,13 @@ typedef struct {
   u32 last_update_time;
   bool needs_batch_update;
 } LiquidBlock;
+
+static void fluid_apply_environmental_effects(ChunkManager *chunk_manager, LiquidBlock *block);
+static void fluid_update_block_flow(ChunkManager *chunk_manager, LiquidBlock *block);
+static bool fluid_check_source_conditions(ChunkManager *chunk_manager, i32 x, i32 y, i32 z, BlockID block_type);
+static void fluid_add_source(i32 x, i32 y, i32 z, BlockID liquid_type, u32 strength);
+void fluid_system_init_mixing_rules(void);
+
 
 // Fluid batch update system
 typedef struct {
