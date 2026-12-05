@@ -116,9 +116,10 @@ void physics_demo_create_plane(Vec3 normal, float offset) {
     physics_world_add_body(g_demo_world, body);
 }
 
-extern int input_is_key_pressed(int key);
-bool key_pressed(int key) { return input_is_key_pressed(key) != 0; }
-bool key_down(int key) { return input_is_key_pressed(key) != 0; }
+// The demos poll keys through these; no keyboard backend is wired to the
+// framework yet, so they report "not pressed".
+bool key_pressed(int key) { (void)key; return false; }
+bool key_down(int key) { (void)key; return false; }
 
 bool physics_demo_load(const char* name, PhysicsWorld* world) {
     g_demo_world = world;

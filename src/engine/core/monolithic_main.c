@@ -2456,6 +2456,16 @@ static void game_init(void) {
 
   } // !g_headless
 
+  // Singletons that game code reaches through extern.
+  extern ThreadPool *g_thread_pool;
+  extern WeatherSystem *g_weather_system;
+  extern WorldGenerator *g_world_generator;
+  extern u32 g_world_seed;
+  g_thread_pool = &g_game.thread_pool;
+  g_weather_system = &g_game.weather_system;
+  g_world_generator = &g_game.world_generator;
+  g_world_seed = g_game.config.world_seed;
+
   g_game.running = true;
   g_game.in_game = false;
   g_game.in_game_state = IN_GAME_STATE_PLAYING;
