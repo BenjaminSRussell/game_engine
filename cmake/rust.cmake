@@ -280,6 +280,20 @@ set(ENGINE_RS_NET_SOCKET_SYMBOLS
 set(ENGINE_RS_NET_SOCKET_C_REFERENCE_SOURCES
     src/engine/network/socket.c)
 
+# src/engine/network/transport/udp_socket.c, now provided by
+# rust/engine_net_udp (udp.rs).
+set(ENGINE_RS_NET_UDP_SYMBOLS
+    network_initialize network_shutdown network_is_initialized
+    udp_socket_create udp_socket_destroy udp_socket_bind udp_socket_connect
+    udp_socket_disconnect udp_socket_set_blocking udp_socket_set_timeout
+    udp_socket_send udp_socket_send_to udp_socket_receive
+    udp_socket_receive_from udp_address_from_string udp_address_to_string
+    udp_address_equals udp_address_set_port udp_socket_get_stats
+    udp_socket_reset_stats udp_socket_get_last_error udp_socket_would_block)
+
+set(ENGINE_RS_NET_UDP_C_REFERENCE_SOURCES
+    src/engine/network/transport/udp_socket.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

@@ -24,6 +24,7 @@ dependencies = [
  "engine_net_socket",
  "engine_net_tcp",
  "engine_net_transport",
+ "engine_net_udp",
 ]
 
 [[package]]
@@ -89,6 +90,13 @@ dependencies = [
 [[package]]
 name = "engine_net_transport"
 version = "0.1.0"
+
+[[package]]
+name = "engine_net_udp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "libc"
