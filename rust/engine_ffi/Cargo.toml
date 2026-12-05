@@ -32,6 +32,7 @@ engine_net_replication = { path = "../engine_net_replication" }
 engine_net_content = { path = "../engine_net_content" }
 engine_net_socket = { path = "../engine_net_socket" }
 engine_net_udp = { path = "../engine_net_udp" }
+engine_net_connection = { path = "../engine_net_connection" }
 
 [lints]
 workspace = true

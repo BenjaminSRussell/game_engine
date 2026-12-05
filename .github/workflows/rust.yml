@@ -38,6 +38,7 @@ on:
       - 'tests/network_lobby_test.c'
       - 'tests/net_replication_test.c'
       - 'tests/content_sharing_test.c'
+      - 'tests/connection_manager_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -161,5 +162,7 @@ jobs:
       run: ./build/test_socket_parity
     - name: UDP transport parity report
       run: ./build/test_udp_transport_parity
+    - name: Connection manager parity report
+      run: ./build/test_connection_manager_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure

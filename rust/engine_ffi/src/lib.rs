@@ -8,6 +8,7 @@ pub use engine_ecs as ecs;
 pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_anticheat as net_anticheat;
+pub use engine_net_connection as net_connection;
 pub use engine_net_content as net_content;
 pub use engine_net_encryption as net_encryption;
 pub use engine_net_lobby as net_lobby;
