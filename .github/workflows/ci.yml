@@ -25,8 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS minutes cost 10x Linux: PRs build on Linux only, main builds both.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest"]') }}
+        # Both OSes on every PR: the game must launch on each platform.
+        os: ${{ fromJSON('["ubuntu-latest","macos-latest"]') }}
 
     steps:
     - uses: actions/checkout@v4
@@ -51,4 +51,7 @@ jobs:
     - name: Test
       run: |
         cd build
-        ctest --output-on-failure
+        ctest --output-on-failure
+
+    - name: Launch engine_headless (30 frames)
+      run: ./build/engine_headless 30
