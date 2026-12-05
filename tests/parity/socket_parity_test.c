@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -288,6 +289,27 @@ static bool reaches(int form, NetSocket *target) {
 
 static uint8_t g_data[70000];
 
+static int queued_bytes(int fd) {
+  int n = 0;
+  ioctl(fd, FIONREAD, &n);
+  return n;
+}
+
+/* macOS can finish loopback delivery after sendto returns, so datagrams
+ * from different senders could land in a different order on each side:
+ * wait until the target's queue has grown (Linux delivers before sendto
+ * returns). */
+static void await_delivery(int fd, int before, int max_ms) {
+#ifdef __APPLE__
+  for (int t = 0; t < max_ms && queued_bytes(fd) <= before; t++)
+    usleep(1000);
+#else
+  (void)fd;
+  (void)before;
+  (void)max_ms;
+#endif
+}
+
 static void send_step(void) {
   int from = (int)below(SLOTS), to = (int)below(SLOTS);
   if (!g_s[0][from] || !g_s[0][to] || !g_s[1][from] || !g_s[1][to])
@@ -316,6 +338,8 @@ static void send_step(void) {
   ar.type = ac.type; /* the same unknown type on both sides */
   uint32_t null_arg = below(25);
   bool sc = false, sr = false;
+  int before[2] = {queued_bytes(fd_of(g_s[0][to])),
+                   queued_bytes(fd_of(g_s[1][to]))};
   g_op = "send";
   BOTH(sc = c_ref_socket_send(null_arg == 0 ? NULL : g_s[0][from],
                               null_arg == 1 ? NULL : &ac,
@@ -324,6 +348,11 @@ static void send_step(void) {
                         null_arg == 1 ? NULL : &ar,
                         null_arg == 2 ? NULL : g_data, size));
   same_u64(sc, sr, "send");
+  if (sc && sr) {
+    int wait_ms = reaches(form, g_s[0][to]) ? 1000 : 20;
+    for (int side = 0; side < 2; side++)
+      await_delivery(fd_of(g_s[side][to]), before[side], wait_ms);
+  }
   if (sc && sr && reaches(form, g_s[0][to]))
     g_pending[to]++;
 }
