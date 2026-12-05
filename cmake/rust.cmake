@@ -247,13 +247,13 @@ set(ENGINE_RS_NET_LOBBY_C_REFERENCE_SOURCES
 
 # src/engine/network/replication/net_replication.c, now provided by
 # rust/engine_net_replication (replication.rs).
-set(ENGINE_RS_NET_REPLICATION_SYMBOLS
+set(ENGINE_RS_NET_PROPERTY_REPLICATION_SYMBOLS
     net_replication_create net_replication_destroy
     net_register_object net_add_property net_add_string_property
     net_register_rpc net_update_relevancy net_set_priority
     net_replicate_objects)
 
-set(ENGINE_RS_NET_REPLICATION_C_REFERENCE_SOURCES
+set(ENGINE_RS_NET_PROPERTY_REPLICATION_C_REFERENCE_SOURCES
     src/engine/network/replication/net_replication.c)
 
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>

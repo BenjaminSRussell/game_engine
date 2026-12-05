@@ -6,6 +6,6 @@
 # must match.
 engine_rs_add_parity_test(test_net_replication_parity STRICT
     SOURCE ${CMAKE_SOURCE_DIR}/tests/parity/net_replication_parity_test.c
-    C_SOURCES ${ENGINE_RS_NET_REPLICATION_C_REFERENCE_SOURCES}
-    SYMBOLS ${ENGINE_RS_NET_REPLICATION_SYMBOLS})
+    C_SOURCES ${ENGINE_RS_NET_PROPERTY_REPLICATION_C_REFERENCE_SOURCES}
+    SYMBOLS ${ENGINE_RS_NET_PROPERTY_REPLICATION_SYMBOLS})
 set_tests_properties(test_net_replication_parity PROPERTIES TIMEOUT 600)
