@@ -207,6 +207,20 @@ set(ENGINE_RS_NET_PROTOCOL_SYMBOLS
 set(ENGINE_RS_NET_PROTOCOL_C_REFERENCE_SOURCES
     src/engine/network/protocol/network_protocol.c)
 
+# src/engine/network/security/encryption.c, now provided by
+# rust/engine_net_encryption (encryption.rs).
+set(ENGINE_RS_NET_ENCRYPTION_SYMBOLS
+    encryption_init encryption_shutdown
+    encryption_encrypt_player_data encryption_decrypt_player_data
+    encryption_hash_password encryption_verify_password
+    encryption_generate_salt
+    encryption_rotate_player_key encryption_rotate_master_key
+    encryption_should_rotate_keys encryption_update_key_rotation_interval
+    encryption_get_statistics)
+
+set(ENGINE_RS_NET_ENCRYPTION_C_REFERENCE_SOURCES
+    src/engine/network/security/encryption.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

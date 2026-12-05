@@ -25,6 +25,7 @@ engine_net_prediction = { path = "../engine_net_prediction" }
 engine_net_rpc = { path = "../engine_net_rpc" }
 engine_net_tcp = { path = "../engine_net_tcp" }
 engine_net_protocol = { path = "../engine_net_protocol" }
+engine_net_encryption = { path = "../engine_net_encryption" }
 
 [lints]
 workspace = true
