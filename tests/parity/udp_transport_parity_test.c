@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -407,6 +408,27 @@ static void endpoint(char *out, size_t cap, int side, int kind, int target) {
 }
 
 static uint8_t g_data[70000];
+
+static int queued_bytes(int fd) {
+  int n = 0;
+  ioctl(fd, FIONREAD, &n);
+  return n;
+}
+
+/* macOS can finish loopback delivery after sendto returns, so datagrams
+ * from different senders could land in a different order on each side:
+ * wait until the target's queue has grown (Linux delivers before sendto
+ * returns). */
+static void await_delivery(int fd, int before, int max_ms) {
+#ifdef __APPLE__
+  for (int t = 0; t < max_ms && queued_bytes(fd) <= before; t++)
+    usleep(1000);
+#else
+  (void)fd;
+  (void)before;
+  (void)max_ms;
+#endif
+}
 static uint8_t g_got[2][70000];
 
 static void send_step(bool to_address) {
@@ -430,6 +452,7 @@ static void send_step(bool to_address) {
     g_data[i] = (uint8_t)rnd();
   bool null_data = below(25) == 0;
   bool sc = false, sr = false;
+  int g_before[2] = {0, 0};
   bool target_open = g_s[0][to] && g_bound[0][to] && g_s[1][to];
   bool delivers;
   if (to_address) {
@@ -448,6 +471,10 @@ static void send_step(bool to_address) {
     ar.addr.sin_port = htons((u16)pr);
     delivers = target_open && ac.addr.sin_family == AF_INET &&
                ac.addr.sin_addr.s_addr == htonl(0x7f000001u);
+    if (g_s[0][to] && g_s[1][to]) {
+      g_before[0] = queued_bytes(g_s[0][to]->socket);
+      g_before[1] = queued_bytes(g_s[1][to]->socket);
+    }
     bool null_address = below(30) == 0;
     if (null_address)
       delivers = false;
@@ -468,12 +495,20 @@ static void send_step(bool to_address) {
         delivers = true;
         to = t;
       }
+    if (g_s[0][to] && g_s[1][to]) {
+      g_before[0] = queued_bytes(g_s[0][to]->socket);
+      g_before[1] = queued_bytes(g_s[1][to]->socket);
+    }
     g_op = "send";
     BOTH(sc = c_ref_udp_socket_send(g_s[0][from], null_data ? NULL : g_data,
                                     size),
          sr = udp_socket_send(g_s[1][from], null_data ? NULL : g_data, size));
   }
   same_u64(sc, sr, "send result");
+  if (sc && sr && to >= 0 && g_s[0][to] && g_s[1][to])
+    for (int side = 0; side < 2; side++)
+      await_delivery(g_s[side][to]->socket, g_before[side],
+                     delivers ? 1000 : 20);
   learn_ports(from);
   if (sc && sr && delivers)
     g_pending[to]++;
