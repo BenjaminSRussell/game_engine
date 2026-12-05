@@ -21,6 +21,7 @@ engine_ecs = { path = "../engine_ecs" }
 engine_math = { path = "../engine_math" }
 engine_net = { path = "../engine_net" }
 engine_net_transport = { path = "../engine_net_transport" }
+engine_net_prediction = { path = "../engine_net_prediction" }
 
 [lints]
 workspace = true
