@@ -681,8 +681,9 @@ static void packet_step(void) {
   }
   case 27: {
     g_op = "params_init";
-    BOTH(c_ref_rpc_params_init(below(20) ? pc : NULL),
-         rpc_params_init(below(20) ? pr : NULL));
+    bool null = below(20) == 0;
+    BOTH(c_ref_rpc_params_init(null ? NULL : pc),
+         rpc_params_init(null ? NULL : pr));
     break;
   }
   case 28: {
