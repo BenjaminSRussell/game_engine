@@ -78,3 +78,6 @@ jobs:
 
     - name: Launch engine_headless (30 frames)
       run: ./build/engine_headless 30
+
+    - name: Launch BlockGameApp headless (120 frames)
+      run: ./build/BlockGameApp --headless --frames 120

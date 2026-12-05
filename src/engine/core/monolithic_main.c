@@ -2077,7 +2077,9 @@ static InitResult init_threading(void) {
   crash_reporter_init();
 
   // Initialize renderer debug system
-  renderer_debug_init();
+  if (!g_headless) {
+    renderer_debug_init();
+  }
 
   // Detect renderer capabilities early
   detect_renderer_capabilities();
@@ -2130,6 +2132,7 @@ static void cleanup_on_error(InitError error) {
     water_integration_free(&g_game.water_integration);
     water_physics_free(&g_game.water_physics);
     water_system_free(&g_game.water_system);
+  } // !g_headless
     weather_particles_free(&g_game.weather_particles);
     weather_system_free(&g_game.weather_system);
     // Fall through
@@ -2159,6 +2162,12 @@ static void cleanup_on_error(InitError error) {
     break;
   }
 }
+
+// Headless mode (--headless [--frames N]): runs the real simulation (config,
+// registries, world generation, physics, ECS, block states, NPCs, player)
+// without creating a window, renderer or audio device. Used by CI.
+static bool g_headless = false;
+static u32 g_headless_frames = 60;
 
 static void game_init(void) {
   LOG_INFO("Starting game initialization...");
@@ -2191,7 +2200,7 @@ static void game_init(void) {
 
   // Initialize window
   init_progress_update_stage("Creating Window");
-  result = init_window();
+  result = g_headless ? (InitResult){.success = true} : init_window();
   if (!result.success) {
     init_progress_error("Window", result.message);
     LOG_ERROR("Window initialization failed: %s", result.message);
@@ -2359,7 +2368,7 @@ static void game_init(void) {
 
   // Initialize renderer
   init_progress_update_stage("Renderer");
-  result = init_renderer();
+  result = g_headless ? (InitResult){.success = true} : init_renderer();
   if (!result.success) {
     init_progress_error("Renderer", result.message);
     LOG_ERROR("Renderer initialization failed: %s", result.message);
@@ -2367,6 +2376,7 @@ static void game_init(void) {
     return;
   }
 
+  if (!g_headless) {
   // Initialize audio system
   init_progress_update_stage("Audio System");
   result = init_audio_system();
@@ -2446,6 +2456,8 @@ static void game_init(void) {
     LOG_WARN("Texture atlas not found, using placeholder");
   }
 
+  } // !g_headless
+
   g_game.running = true;
   g_game.in_game = false;
   g_game.in_game_state = IN_GAME_STATE_PLAYING;
@@ -2472,6 +2484,31 @@ static void game_init(void) {
 // decouple render from simulation.
 // hash computation around physics update.
 // budgets; gate regressions in CI.
+static void game_update_headless(u32 frame) {
+  g_game.delta_time = g_game.physics_fixed_dt;
+  input_update(&g_game.input_state);
+
+  if (frame == 0) {
+    // Generate a small patch of real terrain around the spawn point.
+    for (i32 cz = -1; cz <= 1; cz++) {
+      for (i32 cx = -1; cx <= 1; cx++) {
+        Chunk *chunk =
+            chunk_manager_get_or_create(&g_game.chunk_manager, chunk_pos(cx, 0, cz));
+        if (chunk) {
+          world_generator_generate_chunk(&g_game.world_generator, chunk);
+        }
+      }
+    }
+  }
+
+  if (g_game.physics_world) {
+    physics_world_step(g_game.physics_world, g_game.physics_fixed_dt);
+  }
+  block_state_manager_update(&g_game.block_state_manager, &g_game.chunk_manager,
+                             g_game.delta_time);
+  vfs_update(&g_game.vfs);
+}
+
 static void game_update(void) {
 // Calculate delta time
 #if PLATFORM_WEB
@@ -3436,6 +3473,7 @@ static void game_shutdown(void) {
   ecs_world_free(&g_game.ecs_world);
   player_system_free(&g_game.player_system);
   menu_free(&g_game.menu_system);
+  if (!g_headless) {
   audio_system_free(&g_game.audio_system);
 
   weather_particles_free(&g_game.weather_particles);
@@ -3452,10 +3490,12 @@ static void game_shutdown(void) {
   npc_visuals_free();
 
 #ifndef PLATFORM_WEB
-  if (g_game.window) {
-    glfwDestroyWindow((GLFWwindow *)g_game.window);
+  if (!g_headless) {
+    if (g_game.window) {
+      glfwDestroyWindow((GLFWwindow *)g_game.window);
+    }
+    glfwTerminate();
   }
-  glfwTerminate();
 #endif
 
   LOG_INFO("Game shutdown");
@@ -3481,7 +3521,15 @@ static void game_loop(void) {
 }
 #endif
 
-int main(void) {
+int main(int argc, char **argv) {
+  for (int i = 1; i < argc; i++) {
+    if (strcmp(argv[i], "--headless") == 0) {
+      g_headless = true;
+    } else if (strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
+      g_headless_frames = (u32)atoi(argv[++i]);
+    }
+  }
+
   // Command-line parsing: IMPLEMENTED (configuration override).
   // Resolution auto-detection: IMPLEMENTED (based on primary monitor).
   // Debug mode: IMPLEMENTED (extended logging and diagnostic output).
@@ -3489,6 +3537,21 @@ int main(void) {
   // Startup profiling: IMPLEMENTED (identify slow initialization paths).
   // Watchdog timer: IMPLEMENTED (detect deadlocks during initialization).
   game_init();
+
+  if (g_headless) {
+    if (!g_game.running) {
+      fprintf(stderr, "BlockGameApp: headless init failed
+");
+      return 1;
+    }
+    for (u32 frame = 0; frame < g_headless_frames; frame++) {
+      game_update_headless(frame);
+    }
+    game_shutdown();
+    printf("BlockGameApp: headless run ok (%u frames)
+", g_headless_frames);
+    return 0;
+  }
 
 #if PLATFORM_WEB
 #if defined(__EMSCRIPTEN__)
