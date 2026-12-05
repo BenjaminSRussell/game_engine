@@ -65,6 +65,24 @@ set(ENGINE_RS_MATH_C_REFERENCE_SOURCES
     src/engine/math/linear_algebra/vectors/vec3/vec3_geometry.c
     src/engine/math/linear_algebra/quaternions/quat/quat_core.c)
 
+# Every name src/engine/ecs/ecs.c exports, now provided by rust/engine_ecs.
+set(ENGINE_RS_ECS_SYMBOLS
+    g_ecs_world
+    ecs_world_init ecs_world_free ecs_world_create ecs_world_destroy
+    ecs_world_create_default_config
+    ecs_create_entity ecs_destroy_entity ecs_get_entity_by_id
+    ecs_get_max_entity_id ecs_is_valid ecs_entity_exists
+    ecs_add_component ecs_get_component ecs_remove_component ecs_has_component
+    ecs_set_component
+    ecs_register_component ecs_register_component_simple ecs_get_component_id
+    ecs_get_component_info ecs_world_get_stats
+    ecs_query_create ecs_query_destroy ecs_query_reset ecs_query_next
+    ecs_system_create ecs_world_update ecs_system_destroy
+    ecs_system_set_priority ecs_system_set_enabled
+    ecs_world_save ecs_world_load)
+
+set(ENGINE_RS_ECS_C_REFERENCE_SOURCES src/engine/ecs/ecs.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

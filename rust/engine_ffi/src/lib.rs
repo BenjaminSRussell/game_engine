@@ -4,4 +4,5 @@
 //! headers already declare. Re-exporting them here makes them part of this
 //! static library. Add a line per module as modules move to Rust.
 
+pub use engine_ecs as ecs;
 pub use engine_math::ffi as math;

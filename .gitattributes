@@ -1,1 +1,2 @@
 rust/engine_math/tests/golden/*.txt text eol=lf
+rust/engine_ecs/tests/golden/*.bin binary
