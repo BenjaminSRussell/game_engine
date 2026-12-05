@@ -22,6 +22,12 @@
  * agree to within 1e-2 relative to max(1, |c|, |rust|), and the test prints
  * how many were not bit-identical.
  *
+ * `math_parity_test --dump FILE` also writes the first GOLDEN_CASES cases of
+ * every function (inputs and C outputs as hex bit patterns, one case per
+ * line) to FILE. That file is committed as
+ * rust/engine_math/tests/golden/math_c_reference.txt, and `cargo test`
+ * replays it against the Rust port on machines without a C compiler.
+ *
  * Inputs: 20000 cases per function from a fixed-seed generator, spread over
  * ordinary values, unit-range values, tiny and huge magnitudes, special
  * values (+-0, +-inf, NaN, denormals, FLT_MAX, threshold constants), and
@@ -94,6 +100,9 @@ Quat c_ref_quat_look_rotation(Vec3 direction, Vec3 up);
 /* ---- input generation ---- */
 
 #define CASES 20000
+#define GOLDEN_CASES 100
+
+static FILE *dump_file;
 
 static uint64_t rng_state = 0x9E3779B97F4A7C15ull;
 
@@ -315,6 +324,15 @@ static void check(Stat *s, const float *c, const float *r, int n) {
       ok = 0;
   }
   s->cases++;
+  if (dump_file && s->cases <= GOLDEN_CASES) {
+    fprintf(dump_file, "%s", s->name);
+    for (int i = 0; i < nin; i++)
+      fprintf(dump_file, "%c%08x", i ? ',' : ' ', bits(in_buf[i]));
+    fprintf(dump_file, " ->");
+    for (int i = 0; i < n; i++)
+      fprintf(dump_file, "%c%08x", i ? ',' : ' ', bits(c[i]));
+    fputc('\n', dump_file);
+  }
   if (!same)
     s->not_identical++;
 #if PARITY_STRICT
@@ -657,7 +675,17 @@ static void quat_suite(void) {
   }
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  if (argc == 3 && strcmp(argv[1], "--dump") == 0) {
+    dump_file = fopen(argv[2], "w");
+    if (!dump_file) {
+      perror(argv[2]);
+      return 2;
+    }
+  } else if (argc != 1) {
+    fprintf(stderr, "usage: %s [--dump FILE]\n", argv[0]);
+    return 2;
+  }
   pick_kind(0);
   mat4_suite();
   vec3_suite();
@@ -680,6 +708,8 @@ int main(void) {
                        : "as-built (C default flags, 1e-2 relative tolerance)",
          nstats);
 
+  if (dump_file)
+    fclose(dump_file);
   if (nstats != 39) {
     printf("FAIL: expected 39 functions, ran %d\n", nstats);
     return 1;

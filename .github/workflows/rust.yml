@@ -83,6 +83,20 @@ jobs:
         cmake --build build --config Debug --target $targets
     - name: Parity report (strict, bit-identical)
       run: ./build/test_math_parity_strict
+    - name: Golden vectors from the C reference (Linux)
+      # rust/engine_math/tests/golden.rs replays these on machines without a
+      # C compiler. Fails if the committed copy is stale; the fresh file is
+      # uploaded as an artifact either way.
+      if: runner.os == 'Linux'
+      run: |
+        ./build/test_math_parity_strict --dump build/math_c_reference.txt > /dev/null
+        diff -q build/math_c_reference.txt rust/engine_math/tests/golden/math_c_reference.txt
+    - name: Upload golden vectors
+      if: always() && runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: math_c_reference
+        path: build/math_c_reference.txt
     - name: Parity report (as-built compiler flags)
       run: ./build/test_math_parity_asbuilt
     - name: Ported C tests against Rust

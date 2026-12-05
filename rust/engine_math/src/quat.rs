@@ -150,15 +150,15 @@ impl Quat {
         let (wx, wy, wz) = (w * x2, w * y2, w * z2);
 
         m.m[0][0] = 1.0 - (yy + zz);
-        m.m[1][0] = xy + wz;
-        m.m[2][0] = xz - wy;
+        m.m[0][1] = xy + wz;
+        m.m[0][2] = xz - wy;
 
-        m.m[0][1] = xy - wz;
+        m.m[1][0] = xy - wz;
         m.m[1][1] = 1.0 - (xx + zz);
-        m.m[2][1] = yz + wx;
+        m.m[1][2] = yz + wx;
 
-        m.m[0][2] = xz + wy;
-        m.m[1][2] = yz - wx;
+        m.m[2][0] = xz + wy;
+        m.m[2][1] = yz - wx;
         m.m[2][2] = 1.0 - (xx + yy);
         m
     }
@@ -315,9 +315,9 @@ mod tests {
         let q = Quat::from_axis_angle(Vec3::new(0.0, 0.0, 1.0), FRAC_PI_2);
         let v = q.rotate_vec3(Vec3::new(1.0, 0.0, 0.0));
         assert!(v.is_equal(Vec3::new(0.0, 1.0, 0.0), 1e-4));
-        // quat_to_mat4 fills the matrix as m<row><col> while Mat4 fields are
-        // m<col><row>, so it yields the transpose of the rotation that
-        // mat4_mul_vec4 applies. The port keeps that.
+        // As in C, quat_to_mat4 yields the transpose of the rotation that
+        // mat4_mul_vec4 applies (it treats the named field m<a><b> as row a,
+        // column b). The port keeps that.
         let m = q.to_mat4();
         let mv = m.transpose().mul_vec3(Vec3::new(1.0, 0.0, 0.0), 0.0);
         assert!(mv.is_equal(v, 1e-4));

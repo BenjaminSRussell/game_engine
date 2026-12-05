@@ -5,9 +5,10 @@ use crate::vec3::{Vec3, Vec4};
 
 /// A 4x4 matrix, stored column-major like the C `Mat4`.
 ///
-/// `m[c][r]` is column `c`, row `r`; the C field `m<c><r>` (for example
-/// `m30`, the x translation) is the same element. A point transforms as
-/// `x' = m[0][0]*x + m[1][0]*y + m[2][0]*z + m[3][0]*w`.
+/// `m` overlays the C `f32 m[4][4]`. The C named fields come first in the
+/// union, in the order `m00, m10, m20, m30, m01, ...`, so the C field
+/// `m<a><b>` is `m[b][a]`: the x translation `m30` is `m[0][3]`. A vector
+/// transforms as `x' = m[0][0]*x + m[0][1]*y + m[0][2]*z + m[0][3]*w`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Mat4 {
     /// Elements, `m[column][row]`.
@@ -76,10 +77,10 @@ impl Mat4 {
     pub fn mul_vec4(self, v: Vec4) -> Vec4 {
         let m = &self.m;
         Vec4::new(
-            m[0][0] * v.x + m[1][0] * v.y + m[2][0] * v.z + m[3][0] * v.w,
-            m[0][1] * v.x + m[1][1] * v.y + m[2][1] * v.z + m[3][1] * v.w,
-            m[0][2] * v.x + m[1][2] * v.y + m[2][2] * v.z + m[3][2] * v.w,
-            m[0][3] * v.x + m[1][3] * v.y + m[2][3] * v.z + m[3][3] * v.w,
+            m[0][0] * v.x + m[0][1] * v.y + m[0][2] * v.z + m[0][3] * v.w,
+            m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z + m[1][3] * v.w,
+            m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z + m[2][3] * v.w,
+            m[3][0] * v.x + m[3][1] * v.y + m[3][2] * v.z + m[3][3] * v.w,
         )
     }
 
@@ -159,9 +160,9 @@ impl Mat4 {
     #[must_use]
     pub fn translate(v: Vec3) -> Self {
         let mut m = Self::IDENTITY;
-        m.m[3][0] = v.x;
-        m.m[3][1] = v.y;
-        m.m[3][2] = v.z;
+        m.m[0][3] = v.x;
+        m.m[1][3] = v.y;
+        m.m[2][3] = v.z;
         m
     }
 
@@ -193,15 +194,15 @@ impl Mat4 {
         let z = axis.z / len;
 
         m.m[0][0] = x * x * omc + c;
-        m.m[0][1] = y * x * omc + z * s;
-        m.m[0][2] = z * x * omc - y * s;
+        m.m[1][0] = y * x * omc + z * s;
+        m.m[2][0] = z * x * omc - y * s;
 
-        m.m[1][0] = x * y * omc - z * s;
+        m.m[0][1] = x * y * omc - z * s;
         m.m[1][1] = y * y * omc + c;
-        m.m[1][2] = z * y * omc + x * s;
+        m.m[2][1] = z * y * omc + x * s;
 
-        m.m[2][0] = x * z * omc + y * s;
-        m.m[2][1] = y * z * omc - x * s;
+        m.m[0][2] = x * z * omc + y * s;
+        m.m[1][2] = y * z * omc - x * s;
         m.m[2][2] = z * z * omc + c;
         m
     }
@@ -213,8 +214,8 @@ impl Mat4 {
         let (c, s) = (angle.cos(), angle.sin());
         let mut r = Self::IDENTITY;
         r.m[1][1] = c;
-        r.m[1][2] = -s;
-        r.m[2][1] = s;
+        r.m[2][1] = -s;
+        r.m[1][2] = s;
         r.m[2][2] = c;
         r
     }
@@ -225,8 +226,8 @@ impl Mat4 {
         let (c, s) = (angle.cos(), angle.sin());
         let mut r = Self::IDENTITY;
         r.m[0][0] = c;
-        r.m[0][2] = s;
-        r.m[2][0] = -s;
+        r.m[2][0] = s;
+        r.m[0][2] = -s;
         r.m[2][2] = c;
         r
     }
@@ -237,8 +238,8 @@ impl Mat4 {
         let (c, s) = (angle.cos(), angle.sin());
         let mut r = Self::IDENTITY;
         r.m[0][0] = c;
-        r.m[0][1] = -s;
-        r.m[1][0] = s;
+        r.m[1][0] = -s;
+        r.m[0][1] = s;
         r.m[1][1] = c;
         r
     }
@@ -250,9 +251,9 @@ impl Mat4 {
         m.m[0][0] = 2.0 / (right - left);
         m.m[1][1] = 2.0 / (top - bottom);
         m.m[2][2] = -2.0 / (far_z - near_z);
-        m.m[3][0] = -(right + left) / (right - left);
-        m.m[3][1] = -(top + bottom) / (top - bottom);
-        m.m[3][2] = -(far_z + near_z) / (far_z - near_z);
+        m.m[0][3] = -(right + left) / (right - left);
+        m.m[1][3] = -(top + bottom) / (top - bottom);
+        m.m[2][3] = -(far_z + near_z) / (far_z - near_z);
         m.m[3][3] = 1.0;
         m
     }
@@ -266,17 +267,17 @@ impl Mat4 {
 
         let mut r = Self::IDENTITY;
         r.m[0][0] = s.x;
-        r.m[1][0] = s.y;
-        r.m[2][0] = s.z;
-        r.m[0][1] = u.x;
+        r.m[0][1] = s.y;
+        r.m[0][2] = s.z;
+        r.m[1][0] = u.x;
         r.m[1][1] = u.y;
-        r.m[2][1] = u.z;
-        r.m[0][2] = -f.x;
-        r.m[1][2] = -f.y;
+        r.m[1][2] = u.z;
+        r.m[2][0] = -f.x;
+        r.m[2][1] = -f.y;
         r.m[2][2] = -f.z;
-        r.m[3][0] = -s.dot(eye);
-        r.m[3][1] = -u.dot(eye);
-        r.m[3][2] = f.dot(eye);
+        r.m[0][3] = -s.dot(eye);
+        r.m[1][3] = -u.dot(eye);
+        r.m[2][3] = f.dot(eye);
         r
     }
 
@@ -290,8 +291,8 @@ impl Mat4 {
         r.m[0][0] = 1.0 / (aspect * tan_half_fov);
         r.m[1][1] = 1.0 / tan_half_fov;
         r.m[2][2] = (near + far) / range;
-        r.m[2][3] = -1.0;
-        r.m[3][2] = (2.0 * near * far) / range;
+        r.m[3][2] = -1.0;
+        r.m[2][3] = (2.0 * near * far) / range;
         r
     }
 }
@@ -416,7 +417,7 @@ mod tests {
         assert!(near(o.m[0][0], 0.5) && near(o.m[1][1], 1.0) && o.m[3][3] == 1.0);
         let p = Mat4::perspective(FRAC_PI_2, 1.0, 1.0, 10.0);
         assert!(near(p.m[0][0], 1.0) && near(p.m[1][1], 1.0));
-        assert_eq!(p.m[2][3], -1.0);
+        assert_eq!(p.m[3][2], -1.0); // C field m23
         // Near plane maps to NDC z = -1, far plane to +1.
         let n = p.mul_vec3(Vec3::new(0.0, 0.0, -1.0), 1.0);
         let f = p.mul_vec3(Vec3::new(0.0, 0.0, -10.0), 1.0);
