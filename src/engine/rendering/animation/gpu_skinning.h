@@ -7,8 +7,7 @@
 #define GPU_SKINNING_H
 
 #include "core/math/types.h"
-#include "rendering/core/buffer.h"
-#include "rendering/core/texture.h"
+#include "rendering/animation/gpu_skinning_backend.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -58,17 +57,17 @@ typedef struct GPUSkinningMesh {
   u32 index_count;
 
   // Output data (skinned)
-  BufferID output_vertex_buffer;
-  BufferID output_index_buffer;
+  GPUSkinBuffer output_vertex_buffer;
+  GPUSkinBuffer output_index_buffer;
 
   // Bone information
   u32 bone_count;
   u32 bone_offset; // Offset in global bone array
 
   // GPU resources
-  BufferID vertex_buffer;
-  BufferID index_buffer;
-  BufferID bone_buffer;
+  GPUSkinBuffer vertex_buffer;
+  GPUSkinBuffer index_buffer;
+  GPUSkinBuffer bone_buffer;
 
   bool is_dirty;
 } GPUSkinningMesh;
@@ -81,7 +80,7 @@ typedef struct GPUSkeleton {
   u32 parent_indices[GPU_SKINNING_MAX_BONES];
 
   // GPU resources
-  BufferID bone_buffer;
+  GPUSkinBuffer bone_buffer;
   TextureID bone_texture; // For compute shader access
 
   bool is_dirty;
@@ -100,10 +99,10 @@ typedef struct GPUAnimationInstance {
 
   // GPU resources
   u32 instance_id;
-  BufferID instance_buffer;
+  GPUSkinBuffer instance_buffer;
 
   // Output
-  BufferID skinned_vertices;
+  GPUSkinBuffer skinned_vertices;
 } GPUAnimationInstance;
 
 // GPU skinning system context
@@ -121,7 +120,7 @@ typedef struct GPUSkinningContext {
   u32 instance_count;
 
   // Global bone buffer (for all skeletons)
-  BufferID global_bone_buffer;
+  GPUSkinBuffer global_bone_buffer;
   TextureID global_bone_texture;
 
   // Statistics
@@ -212,10 +211,10 @@ void gpu_skinning_process_all(void);
 void gpu_skinning_process_instance(GPUAnimationInstance *instance);
 
 // Get skinned vertex buffer for rendering
-BufferID gpu_skinning_get_vertex_buffer(GPUAnimationInstance *instance);
+GPUSkinBuffer gpu_skinning_get_vertex_buffer(GPUAnimationInstance *instance);
 
 // Get skinned index buffer for rendering
-BufferID gpu_skinning_get_index_buffer(GPUAnimationInstance *instance);
+GPUSkinBuffer gpu_skinning_get_index_buffer(GPUAnimationInstance *instance);
 
 // ============================================================================
 // BATCH PROCESSING

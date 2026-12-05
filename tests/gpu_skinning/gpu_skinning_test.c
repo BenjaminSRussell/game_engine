@@ -1,8 +1,8 @@
 // Unit tests for src/engine/rendering/animation/gpu_skinning.c.
 //
 // The unit is compiled directly, not linked against Engine. Its GPU backend
-// calls resolve to the stand-ins defined below, and its headers resolve to
-// tests/gpu_skinning/stubs (see tests/registry/test_gpu_skinning.cmake).
+// calls go through the GPUSkinningBackend table, which this test fills with the
+// fakes below; only logger/allocator headers resolve to tests/gpu_skinning/stubs.
 
 #include "rendering/animation/gpu_skinning.h"
 
@@ -28,55 +28,55 @@ static int g_failures = 0;
 // Stand-ins for the GPU backend that gpu_skinning.c calls.
 // ---------------------------------------------------------------------------
 
-static BufferID g_next_buffer_id = 1;
+static GPUSkinBuffer g_next_buffer_id = 1;
 static TextureID g_next_texture_id = 1;
 static u32 g_next_shader_id = 1;
 
-BufferID buffer_create(const BufferDesc *desc) {
+static GPUSkinBuffer fake_buffer_create(const GPUSkinBufferDesc *desc) {
   (void)desc;
   return g_next_buffer_id++;
 }
 
-void buffer_destroy(BufferID buffer) { (void)buffer; }
+static void fake_buffer_destroy(GPUSkinBuffer buffer) { (void)buffer; }
 
-void buffer_upload_data(BufferID buffer, const void *data, usize size) {
+static void fake_buffer_upload_data(GPUSkinBuffer buffer, const void *data, usize size) {
   (void)buffer;
   (void)data;
   (void)size;
 }
 
-void buffer_bind_compute(BufferID buffer, u32 binding) {
+static void fake_buffer_bind_compute(GPUSkinBuffer buffer, u32 binding) {
   (void)buffer;
   (void)binding;
 }
 
-void buffer_bind_image_compute(BufferID buffer, u32 binding) {
+static void fake_buffer_bind_image_compute(GPUSkinBuffer buffer, u32 binding) {
   (void)buffer;
   (void)binding;
 }
 
-TextureID texture_create(const TextureDesc *desc) {
+static TextureID fake_texture_create(const GPUSkinTextureDesc *desc) {
   (void)desc;
   return g_next_texture_id++;
 }
 
-void texture_destroy(TextureID texture) { (void)texture; }
+static void fake_texture_destroy(TextureID texture) { (void)texture; }
 
-void texture_bind_compute(TextureID texture, u32 binding) {
+static void fake_texture_bind_compute(TextureID texture, u32 binding) {
   (void)texture;
   (void)binding;
 }
 
-u32 shader_load_compute(const char *path) {
+static u32 fake_shader_load_compute(const char *path) {
   (void)path;
   return g_next_shader_id++;
 }
 
-void shader_destroy(u32 shader) { (void)shader; }
+static void fake_shader_destroy(u32 shader) { (void)shader; }
 
-void shader_bind_compute(u32 shader) { (void)shader; }
+static void fake_shader_bind_compute(u32 shader) { (void)shader; }
 
-void shader_set_uniform_compute(u32 shader, const char *name, const void *data,
+static void fake_shader_set_uniform_compute(u32 shader, const char *name, const void *data,
                                 usize size) {
   (void)shader;
   (void)name;
@@ -84,7 +84,7 @@ void shader_set_uniform_compute(u32 shader, const char *name, const void *data,
   (void)size;
 }
 
-void shader_dispatch_compute(u32 shader, u32 groups_x, u32 groups_y,
+static void fake_shader_dispatch_compute(u32 shader, u32 groups_x, u32 groups_y,
                              u32 groups_z) {
   (void)shader;
   (void)groups_x;
@@ -92,7 +92,24 @@ void shader_dispatch_compute(u32 shader, u32 groups_x, u32 groups_y,
   (void)groups_z;
 }
 
-void shader_memory_barrier_compute(void) {}
+static void fake_shader_memory_barrier_compute(void) {}
+
+static const GPUSkinningBackend g_fake_backend = {
+    .shader_load_compute = fake_shader_load_compute,
+    .shader_destroy = fake_shader_destroy,
+    .shader_bind_compute = fake_shader_bind_compute,
+    .shader_set_uniform_compute = fake_shader_set_uniform_compute,
+    .shader_dispatch_compute = fake_shader_dispatch_compute,
+    .shader_memory_barrier_compute = fake_shader_memory_barrier_compute,
+    .buffer_create = fake_buffer_create,
+    .buffer_destroy = fake_buffer_destroy,
+    .buffer_upload_data = fake_buffer_upload_data,
+    .buffer_bind_compute = fake_buffer_bind_compute,
+    .buffer_bind_image_compute = fake_buffer_bind_image_compute,
+    .texture_create = fake_texture_create,
+    .texture_destroy = fake_texture_destroy,
+    .texture_bind_compute = fake_texture_bind_compute,
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -283,6 +300,7 @@ static void test_instance_clamps_time_and_handles_playback(void) {
 }
 
 int main(void) {
+  gpu_skinning_set_backend(&g_fake_backend);
   test_matrix_to_skinning_matrix_copies_top_three_rows();
   test_update_skeleton_refreshes_skinning_matrices();
   test_update_skeleton_ignores_null_arguments();
