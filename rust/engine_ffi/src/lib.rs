@@ -12,6 +12,7 @@ pub use engine_net_connection as net_connection;
 pub use engine_net_content as net_content;
 pub use engine_net_encryption as net_encryption;
 pub use engine_net_lobby as net_lobby;
+pub use engine_net_perf as net_perf;
 pub use engine_net_prediction as net_prediction;
 pub use engine_net_protocol as net_protocol;
 pub use engine_net_replication as net_replication;

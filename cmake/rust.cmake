@@ -346,6 +346,29 @@ set(ENGINE_RS_NET_SNAPSHOTS_SYMBOLS
 set(ENGINE_RS_NET_SNAPSHOTS_C_REFERENCE_SOURCES
     src/engine/network/network_replication.c)
 
+# src/engine/network/server_performance_tracker.c, now provided by
+# rust/engine_net_perf (tracker.rs).
+set(ENGINE_RS_NET_PERF_SYMBOLS
+    platform_get_cpu_usage platform_get_memory_usage
+    platform_get_network_stats platform_get_process_time
+    server_perf_tracker_init server_perf_tracker_shutdown
+    server_perf_tracker_start server_perf_tracker_stop
+    server_perf_tracker_update server_perf_submit_metrics
+    server_perf_collect_cpu_metrics server_perf_collect_memory_metrics
+    server_perf_collect_network_metrics server_perf_collect_server_metrics
+    server_perf_is_healthy server_perf_get_worst_alert_level
+    server_perf_get_active_alert_count server_perf_get_current_metrics
+    server_perf_get_metrics_at_time server_perf_get_average_metrics
+    server_perf_get_average_cpu_usage server_perf_get_average_memory_usage
+    server_perf_get_average_latency server_perf_set_thresholds
+    server_perf_get_default_thresholds server_perf_get_alerts
+    server_perf_clear_alerts server_perf_set_update_interval
+    server_perf_set_callbacks server_perf_print_metrics
+    server_perf_print_summary server_perf_export_to_csv)
+
+set(ENGINE_RS_NET_PERF_C_REFERENCE_SOURCES
+    src/engine/network/server_performance_tracker.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

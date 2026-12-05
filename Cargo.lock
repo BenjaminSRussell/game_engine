@@ -18,6 +18,7 @@ dependencies = [
  "engine_net_content",
  "engine_net_encryption",
  "engine_net_lobby",
+ "engine_net_perf",
  "engine_net_prediction",
  "engine_net_protocol",
  "engine_net_replication",
@@ -63,6 +64,13 @@ version = "0.1.0"
 [[package]]
 name = "engine_net_lobby"
 version = "0.1.0"
+
+[[package]]
+name = "engine_net_perf"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "engine_net_prediction"

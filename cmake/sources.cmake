@@ -556,7 +556,7 @@ set(_ENGINE_RS_PORTED_NETWORK
     protocol/network_protocol security/encryption security/authentication
     matchmaking/lobby_system replication/net_replication
     content_sharing_system socket transport/udp_socket connection_manager
-    state_sync network_replication
+    state_sync network_replication server_performance_tracker
     prediction/net_prediction_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
