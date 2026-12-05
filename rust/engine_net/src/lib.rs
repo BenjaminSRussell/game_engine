@@ -3,4 +3,5 @@
 //! names; `rust/engine_ffi` links them into `libengine_rs`.
 
 pub mod delta_compression;
+pub mod entity_replication;
 mod libc;
