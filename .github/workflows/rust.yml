@@ -1,0 +1,103 @@
+name: Rust
+
+# The Rust port of the engine (Cargo.toml, rust/) and its parity tests against
+# the original C. Runs on Linux and macOS for every PR that touches Rust, the
+# C sources it replaced, or the parity tests.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust/**'
+      - 'cmake/rust.cmake'
+      - 'cmake/sources.cmake'
+      - 'CMakeLists.txt'
+      - 'tests/parity/**'
+      - 'tests/registry/**'
+      - 'src/engine/math/**'
+      - 'src/engine/include/math/**'
+      - 'src/engine/include/core/math/**'
+      - '.github/workflows/rust.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cargo:
+    name: cargo (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        components: clippy, rustfmt
+    - name: fmt
+      run: cargo fmt --all --check
+    - name: clippy
+      run: cargo clippy --locked --all-targets -- -D warnings
+    - name: test
+      run: cargo test --locked
+    - name: Install cargo-audit
+      if: runner.os == 'Linux'
+      uses: taiki-e/install-action@cargo-audit
+    - name: audit
+      if: runner.os == 'Linux'
+      run: cargo audit
+
+  parity:
+    name: C/Rust parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
+    - name: Install Dependencies (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential cmake zlib1g-dev pkg-config
+    - name: Configure CMake
+      run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_EDITOR=OFF
+    - name: Build the Rust-backed tests
+      # Only the targets that link libengine_rs: on macOS the full Engine
+      # target does not compile on main yet (gpu_skinning.c, renderer.c,
+      # bloom_compute.c), which is unrelated to the Rust port.
+      run: |
+        targets=$(cd build && ctest -N -L rust | sed -n 's/^ *Test *#[0-9]*: //p')
+        echo "Rust-backed tests: $targets"
+        cmake --build build --config Debug --target $targets
+    - name: Parity report (strict, bit-identical)
+      run: ./build/test_math_parity_strict
+    - name: Golden vectors from the C reference (Linux)
+      # rust/engine_math/tests/golden.rs replays these on machines without a
+      # C compiler. Fails if the committed copy is stale; the fresh file is
+      # uploaded as an artifact either way.
+      if: runner.os == 'Linux'
+      run: |
+        ./build/test_math_parity_strict --dump build/math_c_reference.txt > /dev/null
+        diff -q build/math_c_reference.txt rust/engine_math/tests/golden/math_c_reference.txt
+    - name: Upload golden vectors
+      if: always() && runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: math_c_reference
+        path: build/math_c_reference.txt
+    - name: Parity report (as-built compiler flags)
+      run: ./build/test_math_parity_asbuilt
+    - name: Ported C tests against Rust
+      run: cd build && ctest -L rust --output-on-failure
