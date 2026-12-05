@@ -211,6 +211,48 @@ static uint16_t port_of_fd(int fd) {
   return ntohs(addr.sin6_port); /* same offset as sin_port */
 }
 
+/* macOS only: true if some other socket on the machine (another process
+ * included) holds `port` in the address family `fd` does not use. Such a
+ * socket can take loopback datagrams meant for `fd`. That happens once in a
+ * few CI runs, when a system daemon happens to hold the port. Linux's
+ * dual-stack binding rules out the overlap, so there it is always false. */
+static bool port_held_in_other_family(int fd, uint16_t port) {
+#ifdef __APPLE__
+  struct sockaddr_storage mine;
+  socklen_t len = sizeof mine;
+  memset(&mine, 0, sizeof mine);
+  if (port == 0 || getsockname(fd, (struct sockaddr *)&mine, &len) != 0)
+    return false;
+  int probe;
+  bool held;
+  if (mine.ss_family == AF_INET6) {
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons(port);
+    probe = socket(AF_INET, SOCK_DGRAM, 0);
+    held = probe >= 0 && bind(probe, (struct sockaddr *)&a, sizeof a) != 0;
+  } else {
+    struct sockaddr_in6 a;
+    int one = 1;
+    memset(&a, 0, sizeof a);
+    a.sin6_family = AF_INET6;
+    a.sin6_port = htons(port);
+    probe = socket(AF_INET6, SOCK_DGRAM, 0);
+    if (probe >= 0)
+      setsockopt(probe, IPPROTO_IPV6, IPV6_V6ONLY, &one, sizeof one);
+    held = probe >= 0 && bind(probe, (struct sockaddr *)&a, sizeof a) != 0;
+  }
+  if (probe >= 0)
+    close(probe);
+  return held;
+#else
+  (void)fd;
+  (void)port;
+  return false;
+#endif
+}
+
 static int slot_of_port(int side, uint16_t port) {
   for (int i = 0; i < SLOTS; i++)
     if (g_s[side][i] && g_bound[side][i] == port)
@@ -506,6 +548,9 @@ static void step(void) {
           if (!(j == i && other == side) && g_s[other][j] &&
               g_bound[side][i] && g_bound[other][j] == g_bound[side][i])
             clash = true;
+    if ((sc && port_held_in_other_family(fd_of(sc), g_bound[0][i])) ||
+        (sr && port_held_in_other_family(fd_of(sr), g_bound[1][i])))
+      clash = true;
     trace("create slot %d type %d ports C %u R %u%s", i, (int)type,
           g_bound[0][i], g_bound[1][i], clash ? " (clash)" : "");
     if (clash) {
