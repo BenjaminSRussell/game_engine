@@ -538,6 +538,10 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/rendering/renderer_factory\\.c$")
 # Exclude broken asset_loader (contains syntax errors)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/asset_loader\\.c$")
 
+# ecs.c moved to Rust (rust/engine_ecs, linked through engine_rs). The C file
+# stays as the reference for tests/parity/ecs_parity_test.c.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
+
 # Cinematic subsystems (currently broken)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematic/.*\\.c$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematics/.*\\.c$")
