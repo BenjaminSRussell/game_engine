@@ -14,7 +14,9 @@
  * Time is the driver's: it defines clock_gettime, so both sides read the
  * same clock. After every call the driver compares the return value and
  * every output byte (snapshots, interpolated and predicted states,
- * compressed buffers, statistics); floats are compared bit for bit.
+ * compressed buffers, statistics). Floats are compared bit for bit, except
+ * that in interpolated and predicted states any NaN matches any NaN (which
+ * NaN an operation on two NaNs returns depends on the compiler).
  */
 
 #include "network/state_sync.h"
@@ -125,6 +127,30 @@ static void same_bytes(const void *c, const void *r, size_t n,
     if (g_fail <= 30)
       fprintf(stderr, "  first difference at byte %zu of %zu\n", i, n);
   }
+}
+
+/* Like same_bytes for structs of floats, except that a NaN matches any NaN.
+ * When both operands of an add or multiply are NaN, x86 returns the first
+ * one, and gcc and LLVM may order commutative operands differently. So
+ * which NaN (sign and payload) comes out is up to the compiler, and IEEE 754
+ * does not specify it either. Seen as C 0xFFC00000 vs Rust 0x7FC00000. */
+static bool is_nan_bits(uint32_t w) {
+  return (w & 0x7F800000u) == 0x7F800000u && (w & 0x007FFFFFu) != 0;
+}
+
+static void same_float_bytes(const void *c, const void *r, size_t n,
+                             const char *what) {
+  uint8_t a[256], b[256];
+  memcpy(a, c, n);
+  memcpy(b, r, n);
+  for (size_t i = 0; i + 4 <= n; i += 4) {
+    uint32_t wa, wb;
+    memcpy(&wa, a + i, 4);
+    memcpy(&wb, b + i, 4);
+    if (is_nan_bits(wa) && is_nan_bits(wb))
+      memcpy(b + i, a + i, 4);
+  }
+  same_bytes(a, b, n, what);
 }
 
 /* ---- the clock: both sides read the driver's ---- */
@@ -502,7 +528,7 @@ static void op_query(void) {
     rr = state_sync_get_interpolated_state(g->s[1], id, t,
                                            null_out ? NULL : &r);
     same_u64((unsigned)rc, (unsigned)rr, "interpolate");
-    same_bytes(&c, &r, sizeof c, "interpolated state");
+    same_float_bytes(&c, &r, sizeof c, "interpolated state");
   } else {
     Vec3 c, r;
     memset(&c, 0x6b, sizeof c);
@@ -511,7 +537,7 @@ static void op_query(void) {
     rc = c_ref_state_sync_predict_state(g->s[0], id, t, null_out ? NULL : &c);
     rr = state_sync_predict_state(g->s[1], id, t, null_out ? NULL : &r);
     same_u64((unsigned)rc, (unsigned)rr, "predict");
-    same_bytes(&c, &r, sizeof c, "predicted position");
+    same_float_bytes(&c, &r, sizeof c, "predicted position");
   }
 }
 
