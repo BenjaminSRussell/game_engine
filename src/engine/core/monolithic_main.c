@@ -3539,16 +3539,14 @@ int main(int argc, char **argv) {
 
   if (g_headless) {
     if (!g_game.running) {
-      fprintf(stderr, "BlockGameApp: headless init failed
-");
+      fprintf(stderr, "BlockGameApp: headless init failed\n");
       return 1;
     }
     for (u32 frame = 0; frame < g_headless_frames; frame++) {
       game_update_headless(frame);
     }
     game_shutdown();
-    printf("BlockGameApp: headless run ok (%u frames)
-", g_headless_frames);
+    printf("BlockGameApp: headless run ok (%u frames)\n", g_headless_frames);
     return 0;
   }
 
