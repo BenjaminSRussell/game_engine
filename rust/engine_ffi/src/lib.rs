@@ -5,9 +5,9 @@
 //! static library. Add a line per module as modules move to Rust.
 
 pub use engine_ecs as ecs;
+pub use engine_gameplay_abilities as gameplay_abilities;
 pub use engine_gameplay_combat as gameplay_combat;
 pub use engine_gameplay_combat_system as gameplay_combat_system;
-pub use engine_gameplay_abilities as gameplay_abilities;
 pub use engine_gameplay_crafting as gameplay_crafting;
 pub use engine_gameplay_damage as gameplay_damage;
 pub use engine_gameplay_food as gameplay_food;
