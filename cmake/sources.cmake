@@ -565,7 +565,9 @@ endforeach()
 # Gameplay modules moved to Rust (rust/engine_gameplay_*, linked through
 # engine_rs). The C files stay as the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_GAMEPLAY
-    combat/status_effects)
+    combat/status_effects
+    combat/hitbox
+    combat/projectile)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()

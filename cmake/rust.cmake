@@ -384,6 +384,28 @@ set(ENGINE_RS_GAMEPLAY_STATUS_SYMBOLS
 set(ENGINE_RS_GAMEPLAY_STATUS_C_REFERENCE_SOURCES
     src/engine/gameplay/combat/status_effects.c)
 
+# src/engine/gameplay/combat/hitbox.c and projectile.c, now provided by
+# rust/engine_gameplay_combat (hitbox.rs, projectile.rs).
+set(ENGINE_RS_GAMEPLAY_COMBAT_SYMBOLS
+    hitbox_system_init hitbox_system_shutdown hitbox_system_update
+    hitbox_create_temporary hitbox_create_sphere hitbox_create_box
+    hitbox_create_capsule hitbox_activate hitbox_deactivate hitbox_set_active
+    hitbox_system_raycast hitbox_system_query_sphere
+    hitbox_timer_create timer_update timer_reset timer_set_duration
+    timer_get_progress timer_is_expired timer_destroy
+    projectile_system_init projectile_system_shutdown projectile_system_update
+    projectile_spawn projectile_create projectile_create_arrow
+    projectile_create_fireball projectile_create_homing projectile_set_homing
+    projectile_set_gravity projectile_set_drag projectile_set_behavior
+    projectile_set_penetration projectile_set_explosion projectile_set_light
+    projectile_get_active projectile_get_position projectile_get_velocity
+    projectile_get_age projectile_get_statistics projectile_debug_render
+    projectile_is_initialized)
+
+set(ENGINE_RS_GAMEPLAY_COMBAT_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/hitbox.c
+    src/engine/gameplay/combat/projectile.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
