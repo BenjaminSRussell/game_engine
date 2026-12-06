@@ -369,6 +369,21 @@ set(ENGINE_RS_NET_PERF_SYMBOLS
 set(ENGINE_RS_NET_PERF_C_REFERENCE_SOURCES
     src/engine/network/server_performance_tracker.c)
 
+# src/engine/gameplay/combat/status_effects.c, now provided by
+# rust/engine_gameplay_status (status.rs).
+set(ENGINE_RS_GAMEPLAY_STATUS_SYMBOLS
+    status_sys_init status_sys_shutdown status_sys_update
+    status_sys_apply_effect status_sys_apply_effect_with_source
+    status_sys_remove_effect status_sys_clear_all_effects
+    status_sys_has_effect status_sys_get_effect_magnitude
+    status_sys_get_effect_remaining_time status_sys_get_effect_stack_count
+    status_sys_get_active_effects status_sys_get_statistics
+    status_sys_debug_print_entity status_sys_debug_print_all
+    status_sys_is_initialized)
+
+set(ENGINE_RS_GAMEPLAY_STATUS_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/status_effects.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

@@ -11,6 +11,7 @@ name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
  "engine_ecs",
+ "engine_gameplay_status",
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
@@ -30,6 +31,10 @@ dependencies = [
  "engine_net_transport",
  "engine_net_udp",
 ]
+
+[[package]]
+name = "engine_gameplay_status"
+version = "0.1.0"
 
 [[package]]
 name = "engine_math"

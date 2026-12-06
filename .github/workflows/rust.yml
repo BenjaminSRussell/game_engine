@@ -42,6 +42,7 @@ on:
       - 'tests/state_sync_test.c'
       - 'tests/network_replication_test.c'
       - 'tests/server_performance_tracker_test.c'
+      - 'tests/unit/gameplay/status_effects_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -173,5 +174,7 @@ jobs:
       run: ./build/test_network_replication_parity
     - name: Server performance tracker parity report
       run: ./build/test_server_perf_tracker_parity
+    - name: Status effects parity report
+      run: ./build/test_status_effects_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
