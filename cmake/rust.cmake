@@ -477,6 +477,15 @@ set(ENGINE_RS_FOOD_SYSTEM_SYMBOLS
 set(ENGINE_RS_FOOD_SYSTEM_C_REFERENCE_SOURCES
     src/engine/gameplay/food_system.c)
 
+# src/engine/gameplay/combat/player_combat.c, now provided by
+# rust/engine_gameplay_player_combat. The ECS it reads is the Rust engine_ecs
+# on both sides; combat_create_melee_attack is still C and the driver records it.
+set(ENGINE_RS_PLAYER_COMBAT_SYMBOLS
+    player_attack_entity)
+
+set(ENGINE_RS_PLAYER_COMBAT_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/player_combat.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

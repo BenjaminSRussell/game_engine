@@ -17,6 +17,7 @@ dependencies = [
  "engine_gameplay_food",
  "engine_gameplay_health",
  "engine_gameplay_item",
+ "engine_gameplay_player_combat",
  "engine_gameplay_spell",
  "engine_gameplay_status",
  "engine_math",
@@ -73,6 +74,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_item"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_player_combat"
 version = "0.1.0"
 
 [[package]]
