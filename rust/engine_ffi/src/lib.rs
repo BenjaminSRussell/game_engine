@@ -12,6 +12,7 @@ pub use engine_gameplay_crafting as gameplay_crafting;
 pub use engine_gameplay_damage as gameplay_damage;
 pub use engine_gameplay_food as gameplay_food;
 pub use engine_gameplay_health as gameplay_health;
+pub use engine_gameplay_inventory as gameplay_inventory;
 pub use engine_gameplay_item as gameplay_item;
 pub use engine_gameplay_player_combat as gameplay_player_combat;
 pub use engine_gameplay_spell as gameplay_spell;
