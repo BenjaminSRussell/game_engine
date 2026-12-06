@@ -850,7 +850,59 @@ static void do_op(int s, const Op *o, Out *out) {
   }
 }
 
+/* Prints every field of a component, for diagnosing a mismatch. */
+static void dump_hex(const char *tag, const void *p, size_t n) {
+  fprintf(stderr, "%s", tag);
+  for (size_t i = 0; i < n; i++)
+    fprintf(stderr, "%02x", ((const unsigned char *)p)[i]);
+  fprintf(stderr, "\n");
+}
+
+static void dump_proj(const char *tag, const ProjectileComponent *p) {
+  fprintf(stderr,
+          "%s vel=(%a,%a,%a) speed=%a max=%a life=%a age=%a gravity=%a drag=%a "
+          "beh=%d pen=%u cur=%u radius=%a terrain=%d dmg=%a dtype=%d kb=%a "
+          "trail=%a light=%d lcol=(%a,%a,%a) expl=(%a,%a,%d) last=(%a,%a,%a) "
+          "collided=%d homing=%d hstr=%a hdelay=%a\n",
+          tag, (double)p->velocity.x, (double)p->velocity.y,
+          (double)p->velocity.z, (double)p->speed, (double)p->max_speed,
+          (double)p->lifetime, (double)p->age, (double)p->gravity_scale,
+          (double)p->drag, (int)p->behavior, p->penetration_count,
+          p->current_penetrations, (double)p->collision_radius,
+          (int)p->check_terrain, (double)p->damage, (int)p->damage_type,
+          (double)p->knockback, (double)p->trail_length, (int)p->emit_light,
+          (double)p->light_color.x, (double)p->light_color.y,
+          (double)p->light_color.z, (double)p->explosion_radius,
+          (double)p->explosion_damage, (int)p->explosion_falloff,
+          (double)p->last_position.x, (double)p->last_position.y,
+          (double)p->last_position.z, (int)p->has_collided,
+          (int)p->is_homing, (double)p->homing_strength,
+          (double)p->homing_delay);
+  dump_hex(" last_hit_entity=", &p->last_hit_entity, sizeof p->last_hit_entity);
+  dump_hex(" homing_target=", &p->homing_target, sizeof p->homing_target);
+  dump_hex(" source=", &p->source, sizeof p->source);
+}
+
+static void dump_hb(const char *tag, const HitboxComponent *h) {
+  fprintf(stderr, "%s shape=%d off=(%a,%a,%a) team=%u active=%d trig=%d dmul=%a "
+                  "wpos=(%a,%a,%a) last=%a\n",
+          tag, (int)h->shape, (double)h->offset.x, (double)h->offset.y,
+          (double)h->offset.z, h->team_id, (int)h->active, (int)h->is_trigger,
+          (double)h->damage_multiplier, (double)h->world_position.x,
+          (double)h->world_position.y, (double)h->world_position.z,
+          (double)h->last_update_time);
+  dump_hex(" data=", &h->data, sizeof h->data);
+}
+
 static void compare_out(const Out *a, const Out *b) {
+  if (g_fail < 6 && !same_proj(&a->pc, &b->pc)) {
+    dump_proj("C  pc:", &a->pc);
+    dump_proj("R  pc:", &b->pc);
+  }
+  if (g_fail < 6 && !same_hitbox(&a->hb, &b->hb)) {
+    dump_hb("C  hb:", &a->hb);
+    dump_hb("R  hb:", &b->hb);
+  }
   check(a->b == b->b, "bool result");
   check(a->n == b->n, "count result");
   check(a->u1 == b->u1 && a->u2 == b->u2, "integer outputs");
