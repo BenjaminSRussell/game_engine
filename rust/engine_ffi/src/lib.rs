@@ -8,6 +8,7 @@ pub use engine_ecs as ecs;
 pub use engine_gameplay_combat as gameplay_combat;
 pub use engine_gameplay_damage as gameplay_damage;
 pub use engine_gameplay_health as gameplay_health;
+pub use engine_gameplay_item as gameplay_item;
 pub use engine_gameplay_spell as gameplay_spell;
 pub use engine_gameplay_status as gameplay_status;
 pub use engine_math::ffi as math;
