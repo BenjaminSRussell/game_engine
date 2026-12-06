@@ -417,6 +417,17 @@ set(ENGINE_RS_GAMEPLAY_HEALTH_SYMBOLS
 set(ENGINE_RS_GAMEPLAY_HEALTH_C_REFERENCE_SOURCES
     src/engine/gameplay/combat/health.c)
 
+# src/engine/gameplay/combat/damage_system.c, now provided by
+# rust/engine_gameplay_damage (damage.rs).
+set(ENGINE_RS_GAMEPLAY_DAMAGE_SYMBOLS
+    damage_system_init damage_system_shutdown damage_event_create
+    damage_event_emit damage_event_emit_simple damage_system_process_events
+    damage_system_clear_events damage_calculate_final damage_type_to_string
+    damage_can_crit)
+
+set(ENGINE_RS_GAMEPLAY_DAMAGE_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/damage_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

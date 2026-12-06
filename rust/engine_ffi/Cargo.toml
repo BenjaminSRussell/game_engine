@@ -39,6 +39,7 @@ engine_net_perf = { path = "../engine_net_perf" }
 engine_gameplay_status = { path = "../engine_gameplay_status" }
 engine_gameplay_combat = { path = "../engine_gameplay_combat" }
 engine_gameplay_health = { path = "../engine_gameplay_health" }
+engine_gameplay_damage = { path = "../engine_gameplay_damage" }
 
 [lints]
 workspace = true
