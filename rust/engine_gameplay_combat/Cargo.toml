@@ -1,0 +1,18 @@
+[package]
+name = "engine_gameplay_combat"
+description = "Hitboxes and projectiles (src/engine/gameplay/combat/hitbox.c, projectile.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_ecs = { path = "../engine_ecs" }
+engine_gameplay_status = { path = "../engine_gameplay_status" }
+
+[lints]
+workspace = true
