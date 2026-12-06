@@ -58,6 +58,9 @@ on:
       - 'tests/parity/item_db_parity_test.c'
       - 'tests/registry/test_item_db_parity.cmake'
       - 'rust/engine_gameplay_item/**'
+      - 'tests/parity/crafting_parity_test.c'
+      - 'tests/registry/test_crafting_parity.cmake'
+      - 'rust/engine_gameplay_crafting/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -201,5 +204,7 @@ jobs:
       run: ./build/test_spell_system_parity
     - name: Item database parity
       run: ./build/test_item_db_parity
+    - name: Crafting parity
+      run: ./build/test_crafting_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure

@@ -12,6 +12,7 @@ version = "0.1.0"
 dependencies = [
  "engine_ecs",
  "engine_gameplay_combat",
+ "engine_gameplay_crafting",
  "engine_gameplay_damage",
  "engine_gameplay_health",
  "engine_gameplay_item",
@@ -44,6 +45,10 @@ dependencies = [
  "engine_ecs",
  "engine_gameplay_status",
 ]
+
+[[package]]
+name = "engine_gameplay_crafting"
+version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_damage"
