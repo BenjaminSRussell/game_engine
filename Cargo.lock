@@ -14,6 +14,7 @@ dependencies = [
  "engine_gameplay_combat",
  "engine_gameplay_crafting",
  "engine_gameplay_damage",
+ "engine_gameplay_food",
  "engine_gameplay_health",
  "engine_gameplay_item",
  "engine_gameplay_spell",
@@ -56,6 +57,14 @@ version = "0.1.0"
 dependencies = [
  "engine_ecs",
  "engine_gameplay_health",
+]
+
+[[package]]
+name = "engine_gameplay_food"
+version = "0.1.0"
+dependencies = [
+ "engine_gameplay_crafting",
+ "engine_gameplay_item",
 ]
 
 [[package]]

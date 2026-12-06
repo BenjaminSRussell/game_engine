@@ -464,6 +464,19 @@ set(ENGINE_RS_CRAFTING_SYMBOLS
 set(ENGINE_RS_CRAFTING_C_REFERENCE_SOURCES
     src/engine/gameplay/crafting_system.c)
 
+# src/engine/gameplay/food_system.c, now provided by rust/engine_gameplay_food
+# (food.rs). It calls the item database and the crafting table, which are the
+# Rust ports on both sides; the driver runs the two sides in separate phases.
+set(ENGINE_RS_FOOD_SYSTEM_SYMBOLS
+    food_system_init food_system_shutdown food_add_item food_add_nutrient
+    food_set_preparation food_set_buff food_consume_item food_cook_item
+    food_set_cooking_result food_register_furnace_recipes food_set_cooking_recipe
+    food_update_player food_set_activity_level food_set_metabolism food_is_spoiled
+    food_get_nutrition_level food_get_nutrition_status food_get_item food_get_all_items)
+
+set(ENGINE_RS_FOOD_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/gameplay/food_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
