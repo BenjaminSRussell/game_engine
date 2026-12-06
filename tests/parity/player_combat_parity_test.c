@@ -17,6 +17,7 @@
  * calls (count and argument hash) and the log lines (count and text).
  */
 
+#include "include/core/memory/unified_memory_allocator.h"
 #include "include/core/utils.h"
 #include "include/core/logger.h"
 #include "include/ecs/ecs.h"
