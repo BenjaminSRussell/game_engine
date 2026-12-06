@@ -3,8 +3,12 @@
 //! bit. Note: `vec3_scale` in C multiplies component by component, so it is
 //! `cmul` here; `vec3_mul` is the scalar multiply, `mul`.
 
-/// `Vec3` (`math/linear_algebra/vectors/vec3/vec3_types.h`), same layout.
-#[repr(C)]
+/// `Vec3`: the C `vec3` (`core/math/types.h`), which is
+/// `union ALIGN(16) { struct { f32 x, y, z, _w; }; f32 e[4]; ... }`. It is 16
+/// bytes and 16-aligned, and every struct that embeds one (such as
+/// `ProjectileComponent` and `HitboxComponent`) takes that layout from it. The
+/// fourth lane is padding and is always zero here.
+#[repr(C, align(16))]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Vec3 {
     /// X.
@@ -13,19 +17,18 @@ pub struct Vec3 {
     pub y: f32,
     /// Z.
     pub z: f32,
+    /// Padding lane (`_w` in C). Never read.
+    #[allow(dead_code, reason = "padding so the layout matches the C vec3")]
+    _w: f32,
 }
 
 /// `vec3_zero()`.
-pub const ZERO: Vec3 = Vec3 {
-    x: 0.0,
-    y: 0.0,
-    z: 0.0,
-};
+pub const ZERO: Vec3 = v(0.0, 0.0, 0.0);
 
 /// `vec3(x, y, z)`.
 #[must_use]
 pub const fn v(x: f32, y: f32, z: f32) -> Vec3 {
-    Vec3 { x, y, z }
+    Vec3 { x, y, z, _w: 0.0 }
 }
 
 /// `vec3_add`.
