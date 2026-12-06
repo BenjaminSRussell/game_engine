@@ -406,6 +406,17 @@ set(ENGINE_RS_GAMEPLAY_COMBAT_C_REFERENCE_SOURCES
     src/engine/gameplay/combat/hitbox.c
     src/engine/gameplay/combat/projectile.c)
 
+# src/engine/gameplay/combat/health.c, now provided by
+# rust/engine_gameplay_health (health.rs).
+set(ENGINE_RS_GAMEPLAY_HEALTH_SYMBOLS
+    health_system_init health_system_shutdown health_create_component
+    health_destroy_component health_apply_damage health_apply_healing
+    health_update health_get_percentage health_is_alive
+    health_is_at_full_health health_revive)
+
+set(ENGINE_RS_GAMEPLAY_HEALTH_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/health.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
