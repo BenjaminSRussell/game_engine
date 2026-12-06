@@ -236,7 +236,11 @@ fn apply_effect_logic(effect: &mut Instance, entity_id: u64, delta_time: f32) {
         return;
     }
 
-    if effect.tick_timer < EFFECT_UPDATE_INTERVAL {
+    // Tick only when the timer is at least the interval, as the C code does.
+    // A NaN timer must not tick: `tick_timer < INTERVAL` is false for NaN, so
+    // an early return on that test would let NaN through.
+    let due = effect.tick_timer >= EFFECT_UPDATE_INTERVAL;
+    if !due {
         return;
     }
     effect.tick_timer = 0.0;
