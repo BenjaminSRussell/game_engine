@@ -41,8 +41,8 @@ impl Entity {
     }
 }
 
-/// `Vec3` (`math/core/types.h`).
-#[repr(C)]
+/// `Vec3` (`core/math/types.h`): 16 bytes, with a padding lane.
+#[repr(C, align(16))]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Vec3 {
     /// X.
@@ -51,14 +51,22 @@ pub struct Vec3 {
     pub y: f32,
     /// Z.
     pub z: f32,
+    /// Padding lane (`_w` in C). Never read.
+    _w: f32,
 }
 
 impl Vec3 {
+    /// A vector from its components.
+    pub const fn new(x: f32, y: f32, z: f32) -> Self {
+        Self { x, y, z, _w: 0.0 }
+    }
+
     /// `vec3_zero()`.
     pub const ZERO: Self = Self {
         x: 0.0,
         y: 0.0,
         z: 0.0,
+        _w: 0.0,
     };
 }
 
@@ -68,6 +76,7 @@ fn vec3_sub(a: Vec3, b: Vec3) -> Vec3 {
         x: a.x - b.x,
         y: a.y - b.y,
         z: a.z - b.z,
+        _w: 0.0,
     }
 }
 
@@ -93,6 +102,7 @@ fn vec3_div(v: Vec3, s: f32) -> Vec3 {
         x: v.x * inv,
         y: v.y * inv,
         z: v.z * inv,
+        _w: 0.0,
     }
 }
 

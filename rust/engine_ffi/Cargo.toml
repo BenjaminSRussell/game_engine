@@ -45,6 +45,7 @@ engine_gameplay_item = { path = "../engine_gameplay_item" }
 engine_gameplay_crafting = { path = "../engine_gameplay_crafting" }
 engine_gameplay_food = { path = "../engine_gameplay_food" }
 engine_gameplay_player_combat = { path = "../engine_gameplay_player_combat" }
+engine_gameplay_combat_system = { path = "../engine_gameplay_combat_system" }
 
 [lints]
 workspace = true

@@ -1,0 +1,33 @@
+//! Combat system glue (`src/engine/gameplay/combat_system_impl.c`), ported to
+//! Rust. Every exported function keeps its C name and ABI. The hitbox,
+//! projectile, damage and status subsystems are the Rust ports they call into.
+//!
+//! The crate calls the C unified logger, which is stubbed for `cargo test`.
+
+#![allow(
+    clippy::missing_safety_doc,
+    reason = "every export mirrors a C function; the C header is the contract"
+)]
+
+mod c;
+pub mod combat_system;
+#[cfg(test)]
+mod tests;
+
+/// The logger, for `cargo test`. The dependency crates use the same symbol.
+#[cfg(test)]
+mod test_stubs {
+    use core::ffi::{c_char, c_int};
+
+    /// Non-variadic stand-in: the logged text is not checked by unit tests.
+    #[unsafe(no_mangle)]
+    extern "C" fn unified_logger_log(
+        _level: c_int,
+        _category: c_int,
+        _file: *const c_char,
+        _line: c_int,
+        _function: *const c_char,
+        _format: *const c_char,
+    ) {
+    }
+}

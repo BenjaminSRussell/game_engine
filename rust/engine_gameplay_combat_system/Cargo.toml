@@ -1,0 +1,20 @@
+[package]
+name = "engine_gameplay_combat_system"
+description = "Combat system glue: melee, projectile, ability and area attacks, combos and area effects, ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_ecs = { path = "../engine_ecs" }
+engine_gameplay_combat = { path = "../engine_gameplay_combat" }
+engine_gameplay_damage = { path = "../engine_gameplay_damage" }
+engine_gameplay_status = { path = "../engine_gameplay_status" }
+
+[lints]
+workspace = true
