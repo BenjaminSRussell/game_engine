@@ -22,6 +22,7 @@
 #include "include/core/logger.h"
 #include "include/ecs/ecs.h"
 #include "include/ecs/component_ids.h"
+#include "include/ecs/components/health.h"
 #include "include/ecs/components/transform.h"
 #include "include/gameplay/combat/combat_system.h"
 #include "include/gameplay/combat/combat_components.h"
