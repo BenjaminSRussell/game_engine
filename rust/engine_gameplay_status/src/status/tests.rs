@@ -85,6 +85,20 @@ fn burning_and_poison_queue_damage_until_they_expire() {
 }
 
 #[test]
+fn nan_time_step_never_ticks_damage() {
+    // C ticks only when the tick timer is >= the interval, so a NaN timer
+    // (from a NaN delta time) must not queue damage.
+    let _g = serial();
+    reset();
+    status_sys_apply_effect_with_source(TARGET_ID, EFFECT_BURNING, 1.0, 1.0, 0x0100_0007);
+    status_sys_update(f32::NAN);
+    assert!(
+        stubs().damage.is_empty(),
+        "a NaN time step must not tick the effect"
+    );
+}
+
+#[test]
 fn healing_queues_heal_events() {
     let _g = serial();
     reset();
