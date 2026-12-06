@@ -243,7 +243,7 @@ static Op gen_op(void) {
   o.item.name = NAMES[rnd((uint32_t)N_NAMES)];
   o.item.description = DESCRIPTIONS[rnd(3)];
   o.item.icon_path = rnd(2) ? NULL : "icon.png";
-  o.item.item_type = rnd(8);
+  o.item.type = (ItemType)rnd(8);
   o.item.rarity = rnd(6);
   o.item.flags = rnd(256);
   o.item.max_stack_size = rnd(6);
@@ -388,7 +388,7 @@ static bool str_eq(const char *a, const char *b) {
 static bool item_same(const Item *a, const Item *b) {
   return a->id == b->id && str_eq(a->name, b->name) &&
          str_eq(a->description, b->description) &&
-         str_eq(a->icon_path, b->icon_path) && a->item_type == b->item_type &&
+         str_eq(a->icon_path, b->icon_path) && a->type == b->type &&
          a->rarity == b->rarity && a->flags == b->flags &&
          a->max_stack_size == b->max_stack_size &&
          memcmp(&a->weight, &b->weight, sizeof a->weight) == 0 &&
