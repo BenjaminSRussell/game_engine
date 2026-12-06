@@ -191,7 +191,7 @@ static Op gen_op(void) {
            NAMES[rnd((uint32_t)(sizeof NAMES / sizeof NAMES[0]))]);
   snprintf(o.spell.description, sizeof o.spell.description, "desc %u",
            rnd(50));
-  o.spell.spell_type = rnd(6);
+  o.spell.type = (SpellType)rnd(6);
   o.spell.primary_element = rnd(12);
   o.spell.mana_cost = (f32)rnd(100) / 4.0f;
   o.spell.cooldown = (f32)rnd(50) / 10.0f;
