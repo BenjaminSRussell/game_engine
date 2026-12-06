@@ -438,6 +438,19 @@ set(ENGINE_RS_GAMEPLAY_SPELL_SYMBOLS
 set(ENGINE_RS_GAMEPLAY_SPELL_C_REFERENCE_SOURCES
     src/engine/gameplay/magic/spell_system.c)
 
+# src/engine/gameplay/inventory/item_db.c, now provided by
+# rust/engine_gameplay_item (item.rs). inventory/item.c is in no build.
+set(ENGINE_RS_INVENTORY_ITEM_DB_SYMBOLS
+    item_database_init item_database_shutdown item_database_register
+    item_database_load_from_json item_database_get item_database_get_by_name
+    item_database_get_max_stack item_database_get_weight item_database_get_value
+    item_database_get_items_by_type item_database_get_items_by_rarity
+    item_database_get_count item_database_exists item_create_stack
+    item_create_stack_by_name item_stack_clone item_database_register_defaults)
+
+set(ENGINE_RS_INVENTORY_ITEM_DB_C_REFERENCE_SOURCES
+    src/engine/gameplay/inventory/item_db.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
