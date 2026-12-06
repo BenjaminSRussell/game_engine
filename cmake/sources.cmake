@@ -575,7 +575,8 @@ set(_ENGINE_RS_PORTED_GAMEPLAY
     crafting_system
     food_system
     combat/player_combat
-    combat_system_impl)
+    combat_system_impl
+    gameplay_abilities)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()
