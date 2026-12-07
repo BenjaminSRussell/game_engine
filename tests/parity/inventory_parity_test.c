@@ -425,7 +425,8 @@ static uint64_t hash_container(uint64_t h, const Container *box) {
   h = fnv(h, &box->capacity, sizeof box->capacity);
   h = fnv(h, &box->max_weight, sizeof box->max_weight);
   h = fnv(h, &box->current_weight, sizeof box->current_weight);
-  h = fnv(h, &box->owner.id, sizeof box->owner.id);
+  uint32_t owner = box->owner.id; /* a bit-field: copy it out before hashing */
+  h = fnv(h, &owner, sizeof owner);
   for (uint32_t i = 0; i < box->capacity; i++) {
     const ItemStack *it = &box->slots[i];
     h = fnv(h, &it->item_id, sizeof it->item_id);
