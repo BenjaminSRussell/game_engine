@@ -555,6 +555,20 @@ set(ENGINE_RS_DIALOGUE_SYMBOLS
 set(ENGINE_RS_DIALOGUE_C_REFERENCE_SOURCES
     src/engine/gameplay/dialogue_system.c)
 
+# src/engine/gameplay/replay_system.c, now provided by rust/engine_gameplay_replay.
+# The session is process-wide and both sides use the same replay file, so the
+# parity driver runs the C phase and the Rust phase in turn on cleared state.
+set(ENGINE_RS_REPLAY_SYMBOLS
+    replay_init replay_shutdown replay_start_recording replay_stop_recording
+    replay_start_playback replay_stop_playback replay_is_recording replay_is_playing
+    replay_add_frame replay_add_event replay_add_input_event replay_add_position_event
+    replay_add_rotation_event replay_update replay_process_event replay_save replay_load
+    replay_get_info replay_get_frame_count replay_get_event_count replay_get_duration
+    replay_seek_to_frame replay_seek_to_time)
+
+set(ENGINE_RS_REPLAY_C_REFERENCE_SOURCES
+    src/engine/gameplay/replay_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
