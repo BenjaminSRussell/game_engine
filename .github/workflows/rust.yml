@@ -73,6 +73,9 @@ on:
       - 'tests/parity/gameplay_abilities_parity_test.c'
       - 'tests/registry/test_gameplay_abilities_parity.cmake'
       - 'rust/engine_gameplay_abilities/**'
+      - 'tests/parity/inventory_parity_test.c'
+      - 'tests/registry/test_inventory_parity.cmake'
+      - 'rust/engine_gameplay_inventory/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -226,5 +229,7 @@ jobs:
       run: ./build/test_combat_system_parity
     - name: Gameplay abilities parity
       run: ./build/test_gameplay_abilities_parity
+    - name: Inventory parity
+      run: ./build/test_inventory_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
