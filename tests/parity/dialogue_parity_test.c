@@ -163,8 +163,12 @@ void unified_logger_log(LogLevel level, LogCategory category, const char *file,
 
 /* ---- per-operation result hash ---- */
 static uint64_t g_res;
+static uint64_t g_last;
 
-static void mix(uint64_t v) { g_res = fnv(g_res, &v, sizeof v); }
+static void mix(uint64_t v) {
+  g_last = v;
+  g_res = fnv(g_res, &v, sizeof v);
+}
 
 static void mix_bytes(const void *p, size_t n) {
   mix((uint64_t)n);
@@ -212,6 +216,8 @@ typedef struct {
   uint64_t logs;
   uint64_t log_hash;
   uint64_t file;
+  uint32_t kind;
+  uint64_t last;
 } Rec;
 
 static Rec g_recs[2][OPS];
@@ -242,6 +248,7 @@ static void run_phase(const DialogueApi *api, uint32_t seed, Rec *recs) {
     uint64_t file_hash = FNV_BASIS;
 
     uint32_t kind = rnd() % 100;
+    g_last = 0;
     if (kind < 5) { /* create */
       uint32_t r = rnd();
       const char *id = (r % 7 == 0) ? LONG_NAME : NAMES[r % 4];
@@ -322,6 +329,8 @@ static void run_phase(const DialogueApi *api, uint32_t seed, Rec *recs) {
     recs[op].logs = g_log_count;
     recs[op].log_hash = g_log_hash;
     recs[op].file = file_hash;
+    recs[op].kind = kind;
+    recs[op].last = g_last;
   }
 }
 
@@ -347,6 +356,10 @@ int main(void) {
     for (int op = 0; op < OPS; op++) {
       Rec *c = &g_recs[0][op];
       Rec *r = &g_recs[1][op];
+      if (c->result != r->result && g_fail < 20)
+        printf("  kind %u: C last=%llx, Rust last=%llx
+", c->kind,
+               (unsigned long long)c->last, (unsigned long long)r->last);
       check(c->result == r->result, seed, op, "results", c->result, r->result);
       check(c->logs == r->logs, seed, op, "log line count", c->logs, r->logs);
       check(c->log_hash == r->log_hash, seed, op, "log text", c->log_hash, r->log_hash);
