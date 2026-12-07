@@ -333,6 +333,33 @@ static uint64_t hash_cell(uint32_t k, const void *p) {
     h = fnv(h, &a->duration, sizeof a->duration);
     return fnv(h, &a->radius, sizeof a->radius);
   }
+  if (k == DAMAGE_COMPONENT_ID) {
+    /* Hashed by field: the struct has padding after its bool fields. */
+    const DamageComponent *d = p;
+    uint32_t src = d->source_entity.id; /* a bit-field: copy it out first */
+    h = fnv(h, &d->base_damage, sizeof d->base_damage);
+    h = fnv(h, &d->damage_type, sizeof d->damage_type);
+    h = fnv(h, &d->damage_flags, sizeof d->damage_flags);
+    h = fnv(h, &src, sizeof src);
+    h = fnv(h, &d->critical_chance, sizeof d->critical_chance);
+    h = fnv(h, &d->critical_multiplier, sizeof d->critical_multiplier);
+    h = fnv(h, &d->armor_penetration, sizeof d->armor_penetration);
+    h = fnv(h, &d->knockback_force, sizeof d->knockback_force);
+    h = fnv(h, &d->is_dot, sizeof d->is_dot);
+    h = fnv(h, &d->dot_duration, sizeof d->dot_duration);
+    return fnv(h, &d->dot_interval, sizeof d->dot_interval);
+  }
+  if (k == ABILITY_COMPONENT_ID) {
+    const AbilityComponent *a = p;
+    uint32_t caster = a->caster_entity.id; /* a bit-field: copy it out first */
+    h = fnv(h, &a->ability_id, sizeof a->ability_id);
+    h = fnv(h, &caster, sizeof caster);
+    h = fnv(h, &a->current_cooldown, sizeof a->current_cooldown);
+    h = fnv(h, &a->is_channeling, sizeof a->is_channeling);
+    return fnv(h, &a->channel_time, sizeof a->channel_time);
+  }
+  if (k == PROJECTILE_COMPONENT_ID)
+    return 0; /* not hashed yet: its padding makes raw bytes unreliable */
   return fnv(h, p, g_cell_size[k]);
 }
 
