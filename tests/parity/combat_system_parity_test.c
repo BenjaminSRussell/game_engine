@@ -467,24 +467,21 @@ static void report_divergence(uint32_t step) {
   const Op *o = &g_ops[step];
   fprintf(stderr,
           "DIVERGE seed %u step %u op %s a=%u b=%u c=%u f=%g g=%g h=%g "
-          "tracked C %u Rust %u
-",
+          "tracked C %u Rust %u\n",
           g_seed, step, op_name(o->kind), o->a, o->b, o->c, o->f, o->g, o->h,
           c->ntracked, r->ntracked);
   int shown = 0;
   for (uint32_t i = 0; i < c->ntracked && i < r->ntracked && shown < 8; i++)
     for (uint32_t k = 0; k <= NCOMP && shown < 8; k++)
       if (c->cells[i][k] != r->cells[i][k]) {
-        fprintf(stderr, "  entity %u cell %u (%s): C %016llx Rust %016llx
-", i, k,
+        fprintf(stderr, "  entity %u cell %u (%s): C %016llx Rust %016llx\n", i, k,
                 k == NCOMP ? "alive" : COMPONENT_NAMES[k],
                 (unsigned long long)c->cells[i][k],
                 (unsigned long long)r->cells[i][k]);
         shown++;
       }
   if (c->logs != r->logs || c->log_hash != r->log_hash)
-    fprintf(stderr, "  logs C %llu Rust %llu
-", (unsigned long long)c->logs,
+    fprintf(stderr, "  logs C %llu Rust %llu\n", (unsigned long long)c->logs,
             (unsigned long long)r->logs);
 }
 
