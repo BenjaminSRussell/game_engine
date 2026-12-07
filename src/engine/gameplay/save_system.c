@@ -39,6 +39,8 @@ static time_t save_now(void) {
   return g_save_clock ? g_save_clock() : time(NULL);
 }
 
+u32 save_get_slot_count(void);
+
 bool save_init(void) {
   memset(g_save_slots, 0, sizeof(g_save_slots));
 
