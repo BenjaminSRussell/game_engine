@@ -51,6 +51,7 @@ engine_gameplay_inventory = { path = "../engine_gameplay_inventory" }
 engine_gameplay_save = { path = "../engine_gameplay_save" }
 engine_gameplay_dialogue = { path = "../engine_gameplay_dialogue" }
 engine_gameplay_replay = { path = "../engine_gameplay_replay" }
+engine_gameplay_cinematics = { path = "../engine_gameplay_cinematics" }
 
 [lints]
 workspace = true

@@ -88,6 +88,10 @@ on:
       - 'tests/registry/test_replay_parity.cmake'
       - 'rust/engine_gameplay_replay/**'
       - 'src/engine/gameplay/replay_system.c'
+      - 'tests/parity/cinematics_parity_test.c'
+      - 'tests/registry/test_cinematics_parity.cmake'
+      - 'rust/engine_gameplay_cinematics/**'
+      - 'src/engine/gameplay/cinematics.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -249,5 +253,7 @@ jobs:
       run: ./build/test_dialogue_parity
     - name: Replay parity
       run: ./build/test_replay_parity
+    - name: Cinematics parity
+      run: ./build/test_cinematics_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
