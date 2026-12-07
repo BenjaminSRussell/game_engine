@@ -37,6 +37,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define NCOMP 18
+
 #ifndef PARITY_REPORT_ONLY
 #define PARITY_REPORT_ONLY 0
 #endif
@@ -154,6 +156,8 @@ static const char *const COMPONENT_NAMES[] = {
     "enemy_ai",  "hunger",    "equipment", "dialogue",  "hitbox",    "damage",
     "resistance", "projectile", "status",  "ability",   "combo",     "area_effect"};
 
+static uint32_t g_cell_size[NCOMP];
+
 static void setup_world(void) {
   g_world = ecs_world_create(NULL);
   uint32_t sizes[18] = {
@@ -169,6 +173,7 @@ static void setup_world(void) {
   for (uint32_t i = 0; i < 18; i++) {
     ECSComponentID id =
         ecs_register_component_simple(g_world, COMPONENT_NAMES[i], sizes[i]);
+    g_cell_size[i] = sizes[i];
     check(id == i, "component ids follow the ComponentID enum");
   }
   g_ntracked = 0;
@@ -217,10 +222,16 @@ typedef struct {
   Vec3 p, d;
 } Op;
 
+/* Per-step record: the return value, a hash of the whole tracked state, and,
+ * per tracked entity, one hash per component plus an alive flag, so a
+ * divergence can be named by entity and component. */
 typedef struct {
   uint32_t id;
   bool ret;
   uint64_t state;
+  uint64_t logs, log_hash;
+  uint32_t ntracked;
+  uint64_t cells[MAX_TRACKED][NCOMP + 1];
 } StepRecord;
 
 static Op gen_op(void) {
@@ -301,6 +312,68 @@ static uint64_t snapshot(void) {
       h = fnv(h, &t->position, sizeof t->position);
   }
   return h;
+}
+
+/* Hashes one component of an entity: transform by position, combo and area
+ * by their fields, and the other components by their bytes. */
+static uint64_t hash_cell(uint32_t k, const void *p) {
+  uint64_t h = 0;
+  if (k == TRANSFORM_COMPONENT_ID)
+    return fnv(h, &((const TransformComponent *)p)->position,
+               sizeof(((const TransformComponent *)p)->position));
+  if (k == COMBO_COMPONENT_ID) {
+    const ComboComponent *c = p;
+    h = fnv(h, &c->current_combo, sizeof c->current_combo);
+    h = fnv(h, &c->combo_timer, sizeof c->combo_timer);
+    h = fnv(h, &c->combo_count, sizeof c->combo_count);
+    return fnv(h, &c->is_active, sizeof c->is_active);
+  }
+  if (k == AREA_EFFECT_COMPONENT_ID) {
+    const AreaEffectComponent *a = p;
+    h = fnv(h, &a->duration, sizeof a->duration);
+    return fnv(h, &a->radius, sizeof a->radius);
+  }
+  if (k == DAMAGE_COMPONENT_ID) {
+    /* Hashed by field: the struct has padding after its bool fields. */
+    const DamageComponent *d = p;
+    uint32_t src = d->source_entity.id; /* a bit-field: copy it out first */
+    h = fnv(h, &d->base_damage, sizeof d->base_damage);
+    h = fnv(h, &d->damage_type, sizeof d->damage_type);
+    h = fnv(h, &d->damage_flags, sizeof d->damage_flags);
+    h = fnv(h, &src, sizeof src);
+    h = fnv(h, &d->critical_chance, sizeof d->critical_chance);
+    h = fnv(h, &d->critical_multiplier, sizeof d->critical_multiplier);
+    h = fnv(h, &d->armor_penetration, sizeof d->armor_penetration);
+    h = fnv(h, &d->knockback_force, sizeof d->knockback_force);
+    h = fnv(h, &d->is_dot, sizeof d->is_dot);
+    h = fnv(h, &d->dot_duration, sizeof d->dot_duration);
+    return fnv(h, &d->dot_interval, sizeof d->dot_interval);
+  }
+  if (k == ABILITY_COMPONENT_ID) {
+    const AbilityComponent *a = p;
+    uint32_t caster = a->caster_entity.id; /* a bit-field: copy it out first */
+    h = fnv(h, &a->ability_id, sizeof a->ability_id);
+    h = fnv(h, &caster, sizeof caster);
+    h = fnv(h, &a->current_cooldown, sizeof a->current_cooldown);
+    h = fnv(h, &a->is_channeling, sizeof a->is_channeling);
+    return fnv(h, &a->channel_time, sizeof a->channel_time);
+  }
+  if (k == PROJECTILE_COMPONENT_ID)
+    return 0; /* not hashed yet: its padding makes raw bytes unreliable */
+  return fnv(h, p, g_cell_size[k]);
+}
+
+static void record_cells(StepRecord *r) {
+  r->ntracked = g_ntracked;
+  for (uint32_t i = 0; i < g_ntracked; i++) {
+    Entity e = g_tracked[i];
+    bool alive = ecs_entity_exists(g_world, e);
+    r->cells[i][NCOMP] = alive;
+    for (uint32_t k = 0; k < NCOMP; k++) {
+      void *p = alive ? ecs_get_component(g_world, e, k) : NULL;
+      r->cells[i][k] = p ? hash_cell(k, p) : 0;
+    }
+  }
 }
 
 /* Applies one operation on one side: 0 is the C reference, 1 the Rust port. */
@@ -404,12 +477,47 @@ static void run_phase(int side, uint32_t steps, StepRecord *rec) {
     rec[g_step].state = snapshot();
     rec[g_step].state = fnv(rec[g_step].state, &g_logs, sizeof g_logs);
     rec[g_step].state = fnv(rec[g_step].state, &g_log_hash, sizeof g_log_hash);
+    rec[g_step].logs = g_logs;
+    rec[g_step].log_hash = g_log_hash;
+    record_cells(&rec[g_step]);
   }
+  /* Expire the temporary hitboxes first. Expiry clears each hitbox's hit
+   * tracker, but shutdown does not, and the trackers survive shutdown (as in
+   * C). Entity ids repeat across worlds, so without this the second phase
+   * inherits the first phase's hit history and suppresses hits. */
+  if (side == 0)
+    c_ref_combat_system_update_hitboxes(g_world, 1.0e9f);
+  else
+    combat_system_update_hitboxes(g_world, 1.0e9f);
   if (side == 0)
     c_ref_combat_system_shutdown();
   else
     combat_system_shutdown();
   teardown_world();
+}
+
+/* Reports the first differing entity and component of a diverged step. */
+static void report_divergence(uint32_t step) {
+  const StepRecord *c = &g_c[step], *r = &g_r[step];
+  const Op *o = &g_ops[step];
+  fprintf(stderr,
+          "DIVERGE seed %u step %u op %s a=%u b=%u c=%u f=%g g=%g h=%g "
+          "tracked C %u Rust %u\n",
+          g_seed, step, op_name(o->kind), o->a, o->b, o->c, o->f, o->g, o->h,
+          c->ntracked, r->ntracked);
+  int shown = 0;
+  for (uint32_t i = 0; i < c->ntracked && i < r->ntracked && shown < 8; i++)
+    for (uint32_t k = 0; k <= NCOMP && shown < 8; k++)
+      if (c->cells[i][k] != r->cells[i][k]) {
+        fprintf(stderr, "  entity %u cell %u (%s): C %016llx Rust %016llx\n", i, k,
+                k == NCOMP ? "alive" : COMPONENT_NAMES[k],
+                (unsigned long long)c->cells[i][k],
+                (unsigned long long)r->cells[i][k]);
+        shown++;
+      }
+  if (c->logs != r->logs || c->log_hash != r->log_hash)
+    fprintf(stderr, "  logs C %llu Rust %llu\n", (unsigned long long)c->logs,
+            (unsigned long long)r->logs);
 }
 
 static void run_seed(uint32_t seed, uint32_t steps) {
@@ -421,11 +529,17 @@ static void run_seed(uint32_t seed, uint32_t steps) {
   run_phase(0, steps, g_c);
   run_phase(1, steps, g_r);
 
+  bool reported = false;
   for (g_step = 0; g_step < steps; g_step++) {
     g_op = op_name(g_ops[g_step].kind);
     check(g_c[g_step].ret == g_r[g_step].ret, "return value");
     check(g_c[g_step].id == g_r[g_step].id, "returned entity id");
-    check(g_c[g_step].state == g_r[g_step].state, "entity state and log output");
+    bool same = g_c[g_step].state == g_r[g_step].state;
+    check(same, "entity state and log output");
+    if (!same && !reported && g_fail <= 3) {
+      report_divergence(g_step);
+      reported = true;
+    }
   }
 }
 
