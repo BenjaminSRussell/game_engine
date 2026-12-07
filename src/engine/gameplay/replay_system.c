@@ -63,6 +63,12 @@ typedef struct {
 
 static ReplaySession g_current_replay = {0};
 
+// Forward declarations: replay_shutdown and replay_update call these before
+// their definitions.
+void replay_stop_recording(void);
+void replay_stop_playback(void);
+void replay_process_event(ReplayEvent *event);
+
 bool replay_init(void) {
   memset(&g_current_replay, 0, sizeof(g_current_replay));
   
