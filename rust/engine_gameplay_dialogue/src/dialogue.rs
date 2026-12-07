@@ -583,7 +583,8 @@ pub unsafe extern "C" fn dialogue_get_session_info(out_info: *mut c_char, max_le
                     ", Node: {}/{}, Participant: {}",
                     st.session.current_node + 1,
                     tree.nodes.len(),
-                    st.session.participant_entity
+                    // C prints the u32 with %d, so values >= 2^31 are negative.
+                    st.session.participant_entity as i32
                 )
                 .as_bytes(),
             );
