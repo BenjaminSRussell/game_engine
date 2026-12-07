@@ -16,6 +16,7 @@ pub use engine_gameplay_health as gameplay_health;
 pub use engine_gameplay_inventory as gameplay_inventory;
 pub use engine_gameplay_item as gameplay_item;
 pub use engine_gameplay_player_combat as gameplay_player_combat;
+pub use engine_gameplay_replay as gameplay_replay;
 pub use engine_gameplay_save as gameplay_save;
 pub use engine_gameplay_spell as gameplay_spell;
 pub use engine_gameplay_status as gameplay_status;
