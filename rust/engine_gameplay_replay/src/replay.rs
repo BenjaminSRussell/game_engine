@@ -255,7 +255,7 @@ fn process(event: &Event) {
                 value
             );
         }
-        1 => {
+        3 => {
             let (x, y, z) = f32s(d);
             clog!(
                 DEBUG,
@@ -266,7 +266,7 @@ fn process(event: &Event) {
                 f64::from(z)
             );
         }
-        2 => {
+        4 => {
             let (pitch, yaw, roll) = f32s(d);
             clog!(
                 DEBUG,
@@ -277,8 +277,8 @@ fn process(event: &Event) {
                 f64::from(roll)
             );
         }
-        3 => clog!(DEBUG, c"Replay entity spawn: %d", entity),
-        4 => clog!(DEBUG, c"Replay entity destroy: %d", entity),
+        1 => clog!(DEBUG, c"Replay entity spawn: %d", entity),
+        2 => clog!(DEBUG, c"Replay entity destroy: %d", entity),
         5 => clog!(DEBUG, c"Replay state change: entity %d", entity),
         6 => clog!(DEBUG, c"Replay custom event: entity %d", entity),
         other => clog!(
@@ -493,7 +493,7 @@ pub extern "C" fn replay_add_position_event(entity_id: u32, x: f32, y: f32, z: f
     data[0..4].copy_from_slice(&x.to_ne_bytes());
     data[4..8].copy_from_slice(&y.to_ne_bytes());
     data[8..12].copy_from_slice(&z.to_ne_bytes());
-    add_bytes(1, entity_id, &data);
+    add_bytes(3, entity_id, &data);
 }
 
 /// Adds a rotation event.
@@ -503,7 +503,7 @@ pub extern "C" fn replay_add_rotation_event(entity_id: u32, pitch: f32, yaw: f32
     data[0..4].copy_from_slice(&pitch.to_ne_bytes());
     data[4..8].copy_from_slice(&yaw.to_ne_bytes());
     data[8..12].copy_from_slice(&roll.to_ne_bytes());
-    add_bytes(2, entity_id, &data);
+    add_bytes(4, entity_id, &data);
 }
 
 /// Adds an event from a byte slice, as the typed helpers do.
