@@ -578,7 +578,8 @@ set(_ENGINE_RS_PORTED_GAMEPLAY
     combat_system_impl
     gameplay_abilities
     inventory_system
-    save_system)
+    save_system
+    dialogue_system)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()

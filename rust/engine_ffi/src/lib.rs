@@ -10,6 +10,7 @@ pub use engine_gameplay_combat as gameplay_combat;
 pub use engine_gameplay_combat_system as gameplay_combat_system;
 pub use engine_gameplay_crafting as gameplay_crafting;
 pub use engine_gameplay_damage as gameplay_damage;
+pub use engine_gameplay_dialogue as gameplay_dialogue;
 pub use engine_gameplay_food as gameplay_food;
 pub use engine_gameplay_health as gameplay_health;
 pub use engine_gameplay_inventory as gameplay_inventory;
