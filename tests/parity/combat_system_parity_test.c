@@ -481,6 +481,14 @@ static void run_phase(int side, uint32_t steps, StepRecord *rec) {
     rec[g_step].log_hash = g_log_hash;
     record_cells(&rec[g_step]);
   }
+  /* Expire the temporary hitboxes first. Expiry clears each hitbox's hit
+   * tracker, but shutdown does not, and the trackers survive shutdown (as in
+   * C). Entity ids repeat across worlds, so without this the second phase
+   * inherits the first phase's hit history and suppresses hits. */
+  if (side == 0)
+    c_ref_combat_system_update_hitboxes(g_world, 1.0e9f);
+  else
+    combat_system_update_hitboxes(g_world, 1.0e9f);
   if (side == 0)
     c_ref_combat_system_shutdown();
   else
