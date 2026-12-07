@@ -357,8 +357,7 @@ int main(void) {
       Rec *c = &g_recs[0][op];
       Rec *r = &g_recs[1][op];
       if (c->result != r->result && g_fail < 20)
-        printf("  kind %u: C last=%llx, Rust last=%llx
-", c->kind,
+        printf("  kind %u: C last=%llx, Rust last=%llx\n", c->kind,
                (unsigned long long)c->last, (unsigned long long)r->last);
       check(c->result == r->result, seed, op, "results", c->result, r->result);
       check(c->logs == r->logs, seed, op, "log line count", c->logs, r->logs);
