@@ -28,11 +28,23 @@ typedef struct {
 static SaveSlot g_save_slots[MAX_SAVE_SLOTS];
 static u8 g_save_buffer[SAVE_BUFFER_SIZE];
 
+// Clock used for save timestamps. Defaults to time(NULL); tests inject a
+// fixed clock so C and Rust produce identical headers.
+typedef time_t (*SaveClockFn)(void);
+static SaveClockFn g_save_clock = NULL;
+
+void save_set_clock(SaveClockFn clock_fn) { g_save_clock = clock_fn; }
+
+static time_t save_now(void) {
+  return g_save_clock ? g_save_clock() : time(NULL);
+}
+
 bool save_init(void) {
   memset(g_save_slots, 0, sizeof(g_save_slots));
-  
+
   // Scan for existing save files
   for (u32 i = 0; i < MAX_SAVE_SLOTS; i++) {
+    snprintf(g_save_slots[i].filename, sizeof(g_save_slots[i].filename),
              "save_slot_%d.sav", i);
     
     FILE *file = fopen(g_save_slots[i].filename, "rb");
@@ -114,7 +126,7 @@ bool save_game(u32 slot, const void *data, u32 size) {
   SaveHeader header = {0};
   memcpy(header.magic, SAVE_MAGIC, 8);
   header.version = SAVE_VERSION;
-  header.timestamp = time(NULL);
+  header.timestamp = save_now();
   header.checksum = checksum;
   header.uncompressed_size = size;
   header.compressed_size = size; // No compression for now
