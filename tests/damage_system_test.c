@@ -306,8 +306,7 @@ static void test_generation_zero_target(void) {
     damage_system_process_events(&world, 1.0);
     expect(near(health.health, 38.0f), "generation-zero target reaches live health");
     damage_system_shutdown();
-    printf("generation zero target ok
-");
+    printf("generation zero target ok\n");
 }
 
 int main(void) {
