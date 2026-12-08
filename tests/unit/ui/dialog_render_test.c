@@ -103,7 +103,10 @@ static const DialogDrawBackend kRecorder = {record_fill, record_text, NULL};
   } while (0)
 
 static int rect_eq(Rect a, Rect b) { return memcmp(&a, &b, sizeof a) == 0; }
-static int vec2_eq(Vec2 a, Vec2 b) { return memcmp(&a, &b, sizeof a) == 0; }
+/* Compare the x and y components. vec2 is a 16-byte union whose bytes past
+ * the two floats are unspecified, so memcmp over the whole union can differ
+ * for equal vectors. */
+static int vec2_eq(Vec2 a, Vec2 b) { return a.x == b.x && a.y == b.y; }
 static int vec4_eq(Vec4 a, Vec4 b) { return memcmp(&a, &b, sizeof a) == 0; }
 
 /* Dialog at (100, 50). Alert type: non-modal, so no modal stack is touched. */
