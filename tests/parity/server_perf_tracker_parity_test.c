@@ -161,6 +161,13 @@ static void trace_call(Record *r, const char *name) {
     snprintf(r->trace + n, sizeof r->trace - n, "%s;", name);
 }
 
+/* Same, with the argument value that is hashed. */
+static void trace_arg(Record *r, const char *name, unsigned long long v) {
+  size_t n = strlen(r->trace);
+  if (n < sizeof r->trace)
+    snprintf(r->trace + n, sizeof r->trace - n, "%s(%llu);", name, v);
+}
+
 static uint64_t fnv(uint64_t h, const void *p, size_t n) {
   const uint8_t *b = p;
   for (size_t i = 0; i < n; i++)
@@ -289,7 +296,7 @@ int sysctlbyname(const char *name, void *oldp, size_t *oldlenp, void *newp,
                  size_t newlen) {
   if (name && strcmp(name, "hw.ncpu") == 0 && newp == NULL) {
     Record *rec = &g_rec[g_side];
-    trace_call(rec, "sysctl");
+    trace_arg(rec, "sysctl", oldlenp ? (unsigned long long)*oldlenp : 0ull);
     rec->sys_hash = fnv(rec->sys_hash, "ncpu", 4);
     rec->sys_hash = fnv(rec->sys_hash, oldlenp, sizeof *oldlenp);
     if (g_fake.ncpu_rc != 0)
@@ -310,7 +317,7 @@ kern_return_t host_processor_info(host_t host, processor_flavor_t flavor,
                                   mach_msg_type_number_t *out_processor_infoCnt) {
   (void)host;
   Record *rec = &g_rec[g_side];
-  trace_call(rec, "proc_info");
+  trace_arg(rec, "proc_info", (unsigned long long)flavor);
   rec->sys_hash = fnv(rec->sys_hash, "proc", 4);
   rec->sys_hash = fnv(rec->sys_hash, &flavor, sizeof flavor);
   if (g_fake.proc_rc != KERN_SUCCESS)
@@ -325,7 +332,7 @@ kern_return_t vm_deallocate(vm_map_t target_task, vm_address_t address,
                             vm_size_t size) {
   if (address == (vm_address_t)g_proc_buffer) {
     Record *rec = &g_rec[g_side];
-    trace_call(rec, "dealloc");
+    trace_arg(rec, "dealloc", (unsigned long long)size);
     rec->sys_hash = fnv(rec->sys_hash, "free", 4);
     rec->sys_hash = fnv(rec->sys_hash, &size, sizeof size);
     return KERN_SUCCESS;
@@ -341,7 +348,7 @@ kern_return_t host_statistics64(host_t host_priv, host_flavor_t flavor,
                                 mach_msg_type_number_t *host_info64_outCnt) {
   (void)host_priv;
   Record *rec = &g_rec[g_side];
-  trace_call(rec, "stat64");
+  trace_arg(rec, "stat64", (unsigned long long)flavor * 1000ull + (host_info64_outCnt ? (unsigned long long)*host_info64_outCnt : 0ull));
   rec->sys_hash = fnv(rec->sys_hash, "stat", 4);
   rec->sys_hash = fnv(rec->sys_hash, &flavor, sizeof flavor);
   rec->sys_hash = fnv(rec->sys_hash, host_info64_outCnt,
