@@ -102,7 +102,7 @@ RGResourceHandle tonemap_add_to_graph(RenderGraph *rg,
   RGTextureDesc output_desc = {
       .width = 0, // Inherit from context/input if supported by RG
       .height = 0,
-      .format = TEXTURE_FORMAT_RGBA8,
+      .format = TEX_FORMAT_RGBA8,
       .usage = TEXTURE_USAGE_STORAGE | TEXTURE_USAGE_SAMPLED,
       .name = "Tonemapped Output"};
   RGResourceHandle output = rg_create_texture(rg, &output_desc);
