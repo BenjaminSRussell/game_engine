@@ -392,9 +392,7 @@ static void compare_records(void) {
   same_u64(g_rec[0].callbacks, g_rec[1].callbacks, "callbacks");
   same_u64(g_rec[0].cb_hash, g_rec[1].cb_hash, "callback arguments");
   if (g_rec[0].sys_hash != g_rec[1].sys_hash && g_fail < 30)
-    fprintf(stderr, "  C calls: %s
-  Rust calls: %s
-", g_rec[0].trace, g_rec[1].trace);
+    fprintf(stderr, "  C calls: %s\n  Rust calls: %s\n", g_rec[0].trace, g_rec[1].trace);
   same_u64(g_rec[0].sys_hash, g_rec[1].sys_hash, "platform calls");
   g_checks++;
   if (g_rec[0].log_hash != g_rec[1].log_hash) {
