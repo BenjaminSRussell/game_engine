@@ -151,8 +151,15 @@ typedef struct {
   uint64_t log_hash, cb_hash, sys_hash;
   uint32_t logs, clock_reads, callbacks;
   char first_log[200];
+  char trace[256]; /* platform calls in order, for diagnosis */
 } Record;
 static Record g_rec[2];
+
+static void trace_call(Record *r, const char *name) {
+  size_t n = strlen(r->trace);
+  if (n < sizeof r->trace)
+    snprintf(r->trace + n, sizeof r->trace - n, "%s;", name);
+}
 
 static uint64_t fnv(uint64_t h, const void *p, size_t n) {
   const uint8_t *b = p;
@@ -282,6 +289,7 @@ int sysctlbyname(const char *name, void *oldp, size_t *oldlenp, void *newp,
                  size_t newlen) {
   if (name && strcmp(name, "hw.ncpu") == 0 && newp == NULL) {
     Record *rec = &g_rec[g_side];
+    trace_call(rec, "sysctl");
     rec->sys_hash = fnv(rec->sys_hash, "ncpu", 4);
     rec->sys_hash = fnv(rec->sys_hash, oldlenp, sizeof *oldlenp);
     if (g_fake.ncpu_rc != 0)
@@ -302,6 +310,7 @@ kern_return_t host_processor_info(host_t host, processor_flavor_t flavor,
                                   mach_msg_type_number_t *out_processor_infoCnt) {
   (void)host;
   Record *rec = &g_rec[g_side];
+  trace_call(rec, "proc_info");
   rec->sys_hash = fnv(rec->sys_hash, "proc", 4);
   rec->sys_hash = fnv(rec->sys_hash, &flavor, sizeof flavor);
   if (g_fake.proc_rc != KERN_SUCCESS)
@@ -316,6 +325,7 @@ kern_return_t vm_deallocate(vm_map_t target_task, vm_address_t address,
                             vm_size_t size) {
   if (address == (vm_address_t)g_proc_buffer) {
     Record *rec = &g_rec[g_side];
+    trace_call(rec, "dealloc");
     rec->sys_hash = fnv(rec->sys_hash, "free", 4);
     rec->sys_hash = fnv(rec->sys_hash, &size, sizeof size);
     return KERN_SUCCESS;
@@ -331,6 +341,7 @@ kern_return_t host_statistics64(host_t host_priv, host_flavor_t flavor,
                                 mach_msg_type_number_t *host_info64_outCnt) {
   (void)host_priv;
   Record *rec = &g_rec[g_side];
+  trace_call(rec, "stat64");
   rec->sys_hash = fnv(rec->sys_hash, "stat", 4);
   rec->sys_hash = fnv(rec->sys_hash, &flavor, sizeof flavor);
   rec->sys_hash = fnv(rec->sys_hash, host_info64_outCnt,
@@ -351,6 +362,7 @@ kern_return_t host_statistics64(host_t host_priv, host_flavor_t flavor,
 kern_return_t host_page_size(host_t host, vm_size_t *out_page_size) {
   (void)host;
   Record *rec = &g_rec[g_side];
+  trace_call(rec, "page_size");
   rec->sys_hash = fnv(rec->sys_hash, "page", 4);
   *out_page_size = g_fake.page_size;
   return KERN_SUCCESS;
@@ -379,6 +391,10 @@ static void compare_records(void) {
   same_u64(g_rec[0].logs, g_rec[1].logs, "log lines");
   same_u64(g_rec[0].callbacks, g_rec[1].callbacks, "callbacks");
   same_u64(g_rec[0].cb_hash, g_rec[1].cb_hash, "callback arguments");
+  if (g_rec[0].sys_hash != g_rec[1].sys_hash && g_fail < 30)
+    fprintf(stderr, "  C calls: %s
+  Rust calls: %s
+", g_rec[0].trace, g_rec[1].trace);
   same_u64(g_rec[0].sys_hash, g_rec[1].sys_hash, "platform calls");
   g_checks++;
   if (g_rec[0].log_hash != g_rec[1].log_hash) {
