@@ -73,7 +73,7 @@ typedef enum {
   TEX_FORMAT_BC5,
   TEX_FORMAT_BC7,
   TEX_FORMAT_ASTC_6x6,
-} TextureFormat;
+} RenderTextureFormat;
 
 typedef enum {
   TEX_FILTER_NEAREST,
@@ -97,7 +97,7 @@ typedef struct {
   u32 depth;
   u32 mip_levels;
   u32 array_layers;
-  TextureFormat format;
+  RenderTextureFormat format;
   TextureFilter filter;
   TextureWrap wrap_u;
   TextureWrap wrap_v;
