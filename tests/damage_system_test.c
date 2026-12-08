@@ -91,6 +91,17 @@ void ecs_destroy_entity(World *world, Entity entity) {
     g_destroyed = entity;
 }
 
+/* Mirrors ecs.c: a live id maps to its live handle, 0 or out of range maps to null. */
+Entity ecs_get_entity_by_id(World *world, u32 id) {
+    Entity entity;
+    (void)world;
+    entity.id = id;
+    entity.generation = (id != 0 && id < MAX_ID) ? 1 : 0;
+    if (entity.generation == 0)
+        entity.id = 0;
+    return entity;
+}
+
 static DamageEvent event_of(Entity source, Entity target, f32 amount, DamageType type) {
     DamageEvent event;
     memset(&event, 0, sizeof(event));
@@ -271,10 +282,39 @@ static void test_queue_and_apply(void) {
     printf("queue and apply ok\n");
 }
 
+/* Status effects emit events with generation 0; the system must resolve them. */
+static void test_generation_zero_target(void) {
+    static World world;
+    Entity source = make_entity(1);
+    Entity target = make_entity(2);
+    HealthComponent health;
+    DamageEvent *event;
+
+    damage_system_shutdown();
+    damage_system_process_events(&world, 1.0);
+    reset_world();
+    memset(&health, 0, sizeof(health));
+    health.health = 50.0f;
+    health.max_health = 50.0f;
+    g_health[target.id] = &health;
+
+    damage_system_init(4);
+    event = damage_event_create(source, target, 12.0f, DAMAGE_TYPE_PHYSICAL);
+    expect(event != NULL, "create generation-zero event");
+    event->target.generation = 0;
+    damage_event_emit(event);
+    damage_system_process_events(&world, 1.0);
+    expect(near(health.health, 38.0f), "generation-zero target reaches live health");
+    damage_system_shutdown();
+    printf("generation zero target ok
+");
+}
+
 int main(void) {
     test_calculate();
     test_helpers();
     test_queue_and_apply();
+    test_generation_zero_target();
     printf("damage_system_test: ok\n");
     return 0;
 }
