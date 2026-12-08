@@ -110,7 +110,7 @@ static bool generate_node_code(MaterialNode* node, char* code_buffer, size_t buf
             }
             break;
 
-        case NODE_TYPE_TEXTURE_SAMPLE:
+        case NODE_TYPE_TEXTURE_SAMPLE: {
             // Check if UV input is connected, otherwise use default UVs
             char uv_input[64];
             if (node->input_count > 0 && node->inputs[0].connected_node) {
@@ -123,6 +123,7 @@ static bool generate_node_code(MaterialNode* node, char* code_buffer, size_t buf
             snprintf(line, sizeof(line), "    vec4 node_%u_out_0 = texture(u_texture_%u, %s);\n", 
                     node->node_id, node->node_id, uv_input);
             break;
+        }
 
         case NODE_TYPE_MULTIPLY:
              // Simplified type inference (assumes vec3 for now)
