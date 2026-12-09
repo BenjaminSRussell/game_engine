@@ -345,13 +345,21 @@ bool tcp_address_from_string(TCPAddress *address, const char *address_str) {
   address->addr.sin_port = htons(port);
 
   if (inet_pton(AF_INET, host, &address->addr.sin_addr) != 1) {
-    struct hostent *host_entry = gethostbyname(host);
-    if (!host_entry || !host_entry->h_addr_list[0]) {
+    /* getaddrinfo instead of gethostbyname: on macOS, gethostbyname's
+     * h_addr_list is not aligned for a char* load (UBSan). */
+    struct addrinfo hints;
+    struct addrinfo *result = NULL;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    if (getaddrinfo(host, NULL, &hints, &result) != 0 || !result) {
       LOG_ERROR("Failed to resolve host: %s", host);
       return false;
     }
-    memcpy(&address->addr.sin_addr, host_entry->h_addr_list[0],
+    memcpy(&address->addr.sin_addr,
+           &((const struct sockaddr_in *)result->ai_addr)->sin_addr,
            sizeof(struct in_addr));
+    freeaddrinfo(result);
   }
 
   strncpy(address->address, host, sizeof(address->address) - 1);
