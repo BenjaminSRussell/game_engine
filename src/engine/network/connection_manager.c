@@ -532,6 +532,13 @@ static int receive_packets_on_socket(Connection* conn) {
             continue;  /* Invalid packet */
         }
 
+        /* The payload must be exactly the declared size. Copying the datagram's
+         * real length into a packet_size-byte buffer overflows the heap when the
+         * header declares less than the datagram carries. */
+        if (bytes - PACKET_HEADER_SIZE != packet_size) {
+            continue;
+        }
+
         /* Extract packet data (received as separate message) */
         pkt.data = malloc(packet_size);
         if (!pkt.data) {
