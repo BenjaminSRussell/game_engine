@@ -72,9 +72,10 @@ static void test_address_helpers(void) {
   expect(addr.addr.sin_addr.s_addr == htonl(0x7f000001u), "sockaddr addr");
 
   /* Host names resolve through getaddrinfo (was gethostbyname). */
-  expect(tcp_address_from_string(&addr, "localhost:9000"), "parse localhost");
-  expect(addr.port == 9000, "localhost port");
-  expect(addr.addr.sin_addr.s_addr == htonl(0x7f000001u), "localhost resolves to loopback");
+  TCPAddress host_addr;
+  expect(tcp_address_from_string(&host_addr, "localhost:9000"), "parse localhost");
+  expect(host_addr.port == 9000, "localhost port");
+  expect(host_addr.addr.sin_addr.s_addr == htonl(0x7f000001u), "localhost resolves to loopback");
 
   expect(tcp_address_to_string(&addr, buffer, sizeof(buffer)), "format");
   expect(strcmp(buffer, "127.0.0.1:8080") == 0, "formatted text");
