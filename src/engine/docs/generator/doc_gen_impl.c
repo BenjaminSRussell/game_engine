@@ -23,6 +23,9 @@
 #include <sys/stat.h>
 #include <time.h>
 #endif
+#ifdef __linux__
+#include <sys/inotify.h>
+#endif
 
 /* =================================================================================================
  *                                    TYPES
@@ -341,6 +344,8 @@ void generate_function_markdown(FILE *f, const DocFunction *func) {
   if (func->comment.param_count > 0) {
     fprintf(f, "**Parameters:**\n\n");
     for (uint32_t i = 0; i < func->comment.param_count; i++) {
+      fprintf(f, "- `%s`: %s
+", func->comment.params[i],
               func->comment.param_desc[i]);
     }
     fprintf(f, "\n");
@@ -661,8 +666,8 @@ bool doc_generator_watch_changes(const char *directory) {
   }
 
   CloseHandle(dir_handle);
-#else
-  // Linux/macOS implementation using inotify
+#elif defined(__linux__)
+  // Linux implementation using inotify (inotify does not exist on macOS)
   int inotify_fd = inotify_init();
   if (inotify_fd < 0) {
     return false;
@@ -704,6 +709,11 @@ bool doc_generator_watch_changes(const char *directory) {
   }
 
   close(inotify_fd);
+#else
+  (void)directory;
+  fprintf(stderr, "doc watch: file watching is not supported on this platform
+");
+  return false;
 #endif
   return true;
 }
