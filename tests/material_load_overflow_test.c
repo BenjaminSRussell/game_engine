@@ -6,14 +6,15 @@
  * which must stay zero when the file does not set them.
  */
 
+#include "core/logging/unified_logger.h"
 #include "materials/customization_loader.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-void unified_logger_log(int level, int category, const char *file, int line,
-                        const char *function, const char *format, ...) {
+void unified_logger_log(LogLevel level, LogCategory category, const char *file,
+                        int line, const char *function, const char *format, ...) {
     (void)level;
     (void)category;
     (void)file;
@@ -22,6 +23,25 @@ void unified_logger_log(int level, int category, const char *file, int line,
     (void)format;
 }
 
+/* Mirrors the Material layout in customization_loader.c (private there). */
+typedef struct {
+    float x, y, z;
+} MirrorVec3;
+
+typedef struct {
+    int id;
+    char name[64];
+    MirrorVec3 albedo;
+    MirrorVec3 normal;
+    MirrorVec3 metallic;
+    MirrorVec3 roughness;
+    MirrorVec3 emissive;
+    float transparency;
+    int texture_id;
+    int shader_id;
+    int loaded;
+} MirrorMaterial;
+
 static void fail(const char *msg) {
     fprintf(stderr, "FAIL: %s\n", msg);
     exit(1);
@@ -29,10 +49,10 @@ static void fail(const char *msg) {
 
 int main(void) {
     char name[201];
-    FILE *f;
     char line[320];
+    FILE *f;
     int loaded;
-    const void *got;
+    const MirrorMaterial *m;
 
     material_customization_init();
 
@@ -50,20 +70,17 @@ int main(void) {
     if (loaded != 1)
         fail("expected one material to load");
 
-    got = material_get(0);
-    if (!got)
+    m = (const MirrorMaterial *)material_get(0);
+    if (!m)
         fail("loaded material not found by id 0");
 
     /* The file sets neither texture nor shader, so both stay zero. */
-    {
-        const Material *m = (const Material *)got;
-        if (m->texture_id != 0)
-            fail("name overflow wrote texture_id");
-        if (m->shader_id != 0)
-            fail("name overflow wrote shader_id");
-        if (m->name[sizeof m->name - 1] != '\0')
-            fail("name is not terminated inside its field");
-    }
+    if (m->texture_id != 0)
+        fail("name overflow wrote texture_id");
+    if (m->shader_id != 0)
+        fail("name overflow wrote shader_id");
+    if (m->name[sizeof m->name - 1] != '\0')
+        fail("name is not terminated inside its field");
 
     material_customization_shutdown();
     remove("mat_long.txt");
