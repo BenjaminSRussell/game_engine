@@ -26,6 +26,8 @@ typedef struct {
 } SaveSlot;
 
 static SaveSlot g_save_slots[MAX_SAVE_SLOTS];
+
+u32 save_get_slot_count(void);
 static u8 g_save_buffer[SAVE_BUFFER_SIZE];
 
 bool save_init(void) {
@@ -33,6 +35,7 @@ bool save_init(void) {
   
   // Scan for existing save files
   for (u32 i = 0; i < MAX_SAVE_SLOTS; i++) {
+    snprintf(g_save_slots[i].filename, sizeof(g_save_slots[i].filename),
              "save_slot_%d.sav", i);
     
     FILE *file = fopen(g_save_slots[i].filename, "rb");
