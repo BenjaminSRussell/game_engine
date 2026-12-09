@@ -10,3 +10,4 @@ target_include_directories(test_physics_replay_corrupt PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 add_test(NAME test_physics_replay_corrupt COMMAND test_physics_replay_corrupt)
+set_tests_properties(test_physics_replay_corrupt PROPERTIES TIMEOUT 60)
