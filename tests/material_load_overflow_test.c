@@ -53,6 +53,9 @@ int main(void) {
     FILE *f;
     int loaded;
     const MirrorMaterial *m;
+    const MirrorMaterial *all;
+    int before;
+    int count = 0;
 
     material_customization_init();
 
@@ -66,13 +69,16 @@ int main(void) {
     fputs(line, f);
     fclose(f);
 
+    before = material_get_count();
     loaded = material_load_from_file("mat_long.txt");
     if (loaded != 1)
         fail("expected one material to load");
+    if (material_get_count() != before + 1)
+        fail("material count did not grow by one");
 
-    m = (const MirrorMaterial *)material_get(0);
-    if (!m)
-        fail("loaded material not found by id 0");
+    /* Defaults come first, so the loaded material is the last one. */
+    all = (const MirrorMaterial *)material_get_all(&count);
+    m = &all[count - 1];
 
     /* The file sets neither texture nor shader, so both stay zero. */
     if (m->texture_id != 0)
