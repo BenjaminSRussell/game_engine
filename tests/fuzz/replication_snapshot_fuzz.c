@@ -11,11 +11,23 @@
 
 #include "include/network/network_replication.h"
 #include "include/network/packet.h"
+#include "include/core/logging/unified_logger.h"
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+void unified_logger_log(LogLevel level, LogCategory category, const char *file,
+                        int line, const char *function, const char *format, ...) {
+    (void)level; (void)category; (void)file; (void)line; (void)function; (void)format;
+}
+
+/* No clients: the decoder then takes its client-ack path only for the client role. */
+int network_server_get_clients(uint32_t *out_client_ids, size_t max_count) {
+    (void)out_client_ids; (void)max_count;
+    return 0;
+}
 
 /* Send stubs the decoder may call on an accepted snapshot (client ack path). */
 int network_client_send(PacketType type, const void *data, size_t size) {
