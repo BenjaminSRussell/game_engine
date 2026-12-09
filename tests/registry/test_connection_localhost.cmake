@@ -1,7 +1,6 @@
-# Loopback client against a scripted peer: bad datagrams and disconnect.
+# Loopback receive path (white-box: the test includes connection_manager.c).
 add_executable(test_connection_localhost
     tests/connection_localhost_test.c
-    src/engine/network/connection_manager.c
 )
 target_include_directories(test_connection_localhost PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
