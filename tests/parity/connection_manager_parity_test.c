@@ -264,11 +264,25 @@ static int lowest_free_fd(void) {
   return s;
 }
 
+/* Loopback endpoints get fixed ports, handed out in order from a range below
+ * the ephemeral ports, instead of the OS's choice. The OS picks each side's
+ * ports separately and reuses them at different times, so a datagram's source
+ * port could name a different endpoint on each side. The driver makes these
+ * calls in the same order on both sides, so fixed ports keep the mapping
+ * identical. If a fixed port is taken, the bind falls back to an ephemeral one. */
+#define PARITY_PORT_BASE 10000
+#define PARITY_PORT_SPAN 20000
+static uint32_t g_port_next;
+
 static bool bind_loopback(int fd) {
   struct sockaddr_in a;
   memset(&a, 0, sizeof a);
   a.sin_family = AF_INET;
   a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  a.sin_port = htons((uint16_t)(PARITY_PORT_BASE + g_port_next++ % PARITY_PORT_SPAN));
+  if (bind(fd, (struct sockaddr *)&a, sizeof a) == 0)
+    return true;
+  a.sin_port = 0;
   return bind(fd, (struct sockaddr *)&a, sizeof a) == 0;
 }
 
