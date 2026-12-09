@@ -344,8 +344,7 @@ void generate_function_markdown(FILE *f, const DocFunction *func) {
   if (func->comment.param_count > 0) {
     fprintf(f, "**Parameters:**\n\n");
     for (uint32_t i = 0; i < func->comment.param_count; i++) {
-      fprintf(f, "- `%s`: %s
-", func->comment.params[i],
+      fprintf(f, "- `%s`: %s\n", func->comment.params[i],
               func->comment.param_desc[i]);
     }
     fprintf(f, "\n");
@@ -711,8 +710,7 @@ bool doc_generator_watch_changes(const char *directory) {
   close(inotify_fd);
 #else
   (void)directory;
-  fprintf(stderr, "doc watch: file watching is not supported on this platform
-");
+  fprintf(stderr, "doc watch: file watching is not supported on this platform\n");
   return false;
 #endif
   return true;
