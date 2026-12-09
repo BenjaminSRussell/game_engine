@@ -29,7 +29,7 @@ typedef struct {
     uint32_t timestamp;
 } body_state_t;
 
-typedef struct {
+typedef struct replay_frame_t {
     uint32_t frame_number;
     uint32_t timestamp;
     uint32_t body_count;
