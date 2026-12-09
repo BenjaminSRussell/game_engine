@@ -44,6 +44,13 @@ int network_server_send_to_client(uint32_t client_id, PacketType type, const voi
     return 0;
 }
 
+int network_server_broadcast(PacketType type, const void *data, size_t size) {
+    (void)type;
+    (void)data;
+    (void)size;
+    return 0;
+}
+
 static volatile uint32_t handled;
 
 static void handler_a(uint32_t s, uint32_t r, void *data, uint32_t size) {
