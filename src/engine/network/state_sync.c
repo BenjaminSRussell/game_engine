@@ -574,6 +574,15 @@ int state_sync_delta_decompress(
         return -1;
     }
 
+    /* The payload must hold exactly entity_count EntityStates. apply_snapshot
+     * reads state_count entries from the decoded buffer, so a mismatch would read
+     * past the end of it. */
+    if (compressed->size % sizeof(EntityState) != 0 ||
+        compressed->size / sizeof(EntityState) != compressed->entity_count) {
+        *snapshot = NULL;
+        return -4;
+    }
+
     *snapshot = (StateSnapshot*)malloc(sizeof(StateSnapshot));
     if (!*snapshot) {
         return -2;
