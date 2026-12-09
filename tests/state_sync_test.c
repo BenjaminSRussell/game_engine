@@ -354,8 +354,31 @@ static void test_scale_survives_snapshot(void) {
     state_sync_destroy(sync);
 }
 
+/* A delta whose entity_count does not match its payload must be rejected. Before
+ * the fix, the decoded snapshot claimed five states over an eight-byte buffer. */
+static void test_delta_size_mismatch(void) {
+    StateSynchronizer *sync = state_sync_create(4);
+    uint8_t data[8] = {0};
+    DeltaCompressed bad;
+    StateSnapshot *decoded = (StateSnapshot *)1;
+
+    if (!sync) {
+        fail("create for delta mismatch");
+    }
+    bad.data = data;
+    bad.size = sizeof data;
+    bad.entity_count = 5;
+    expect_int("delta with entity_count beyond payload rejected",
+               state_sync_delta_decompress(sync, &bad, &decoded) != 0, 1);
+    if (decoded != NULL) {
+        fail("rejected delta produced a snapshot");
+    }
+    state_sync_destroy(sync);
+}
+
 int main(void) {
     test_null_and_capacity();
+    test_delta_size_mismatch();
     test_snapshot_apply_and_delta();
     test_interpolation_and_prediction();
     test_scale_survives_snapshot();
