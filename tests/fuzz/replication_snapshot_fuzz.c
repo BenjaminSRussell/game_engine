@@ -92,6 +92,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    unsigned long accepted = 0;
     for (unsigned long it = 0; it < iters; it++) {
         uint32_t size;
         uint32_t mode = rng() % 5;
@@ -112,7 +113,8 @@ int main(int argc, char **argv) {
                 put_u16(buf + sizeof(PacketHeader) + 3 + 28, (uint16_t)(rng() | 0x40));
             }
         }
-        network_replication_process_snapshot(buf, size);
+        if (network_replication_process_snapshot(buf, size))
+            accepted++;
     }
 
     network_replication_shutdown();
