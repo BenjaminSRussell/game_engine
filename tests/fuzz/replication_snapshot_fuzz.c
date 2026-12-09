@@ -118,6 +118,6 @@ int main(int argc, char **argv) {
     }
 
     network_replication_shutdown();
-    printf("replication snapshot fuzz: seed %lu, %lu iterations, no crash\n", seed, iters);
+    printf("replication snapshot fuzz: seed %lu, %lu iterations, %lu accepted, no crash\n", seed, iters, accepted);
     return 0;
 }
