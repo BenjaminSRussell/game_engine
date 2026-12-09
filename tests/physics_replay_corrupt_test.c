@@ -6,7 +6,7 @@
  * corrupt.
  */
 
-#include "physics/replay/deterministic_replay.h"
+#include "deterministic_replay.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,7 +17,8 @@ static void fail(const char *msg) {
     exit(1);
 }
 
-#define MAGIC 0x52454C41u
+#define MAGIC 0x52454C41u /* REPLAY_MAGIC_NUMBER in deterministic_replay.c */
+#define REPLAY_VERSION_FILE 1 /* REPLAY_VERSION in deterministic_replay.c */
 
 /* Writes a file: header (frame_count), then frame 0 with the given body count
  * and checksum, and no body data. */
@@ -30,7 +31,7 @@ static void write_file(const char *path, uint32_t frame_count, uint32_t body_cou
         fail("open file");
     memset(&header, 0, sizeof header);
     header.magic_number = MAGIC;
-    header.version = REPLAY_VERSION;
+    header.version = REPLAY_VERSION_FILE;
     header.header_size = sizeof header;
     header.frame_count = frame_count;
     header.body_count = 1;
