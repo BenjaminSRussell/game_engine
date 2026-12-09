@@ -10,6 +10,8 @@
 
 #include "include/network/rpc_system.h"
 #include "include/network/packet.h"
+#include "include/core/logging/unified_logger.h"
+#include <stddef.h>
 
 #include <stdint.h>
 #include <stdio.h>
@@ -27,14 +29,14 @@ void unified_logger_log(LogLevel level, LogCategory category, const char *file,
 }
 
 /* Network send stubs: the decoder replies through these. */
-int network_client_send(uint8_t type, const void *data, size_t size) {
+int network_client_send(PacketType type, const void *data, size_t size) {
     (void)type;
     (void)data;
     (void)size;
     return 0;
 }
 
-int network_server_send_to_client(uint32_t client_id, uint8_t type, const void *data, size_t size) {
+int network_server_send_to_client(uint32_t client_id, PacketType type, const void *data, size_t size) {
     (void)client_id;
     (void)type;
     (void)data;
