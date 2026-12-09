@@ -217,8 +217,7 @@ static void test_packet_header_unaligned(void) {
   Packet *packet = (Packet *)(raw + 2);
   uint8_t original[64];
 
-  printf("Testing packet header updates at a misaligned address...
-");
+  printf("Testing packet header updates at a misaligned address...\n");
   memset(original, 'B', sizeof(original));
   packet_init_write(packet, PACKET_TYPE_WORLD_UPDATE, 0);
   memcpy(&packet->buffer[packet->write_pos], original, sizeof(original));
@@ -231,8 +230,7 @@ static void test_packet_header_unaligned(void) {
   assert(packet_decompress(packet));
   assert((packet_get_header(packet).flags & NET_PACKET_FLAG_COMPRESSED) == 0);
   assert(memcmp(&packet->buffer[sizeof(PacketHeader)], original, sizeof(original)) == 0);
-  printf("  packet header updates at a misaligned address ok
-");
+  printf("  packet header updates at a misaligned address ok\n");
 }
 
 int main(void) {
