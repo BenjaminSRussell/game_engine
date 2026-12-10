@@ -904,7 +904,10 @@ pub unsafe extern "C" fn cinematic_get_info(out_info: *mut c_char, max_length: u
             None => b"No cinematic playing".to_vec(),
             Some(idx) => {
                 let seq = &st.sequences[idx];
-                let progress = progress_of(seq) * 100.0f32;
+                // C's cinematic_get_progress: 0 unless the sequence is playing.
+                // A stopped sequence with no shots would otherwise be 0/0 (NaN).
+                let fraction = if seq.is_playing { progress_of(seq) } else { 0.0f32 };
+                let progress = fraction * 100.0f32;
                 let mut out = b"Cinematic: ".to_vec();
                 out.extend_from_slice(buffer_bytes(&seq.name));
                 out.extend_from_slice(
