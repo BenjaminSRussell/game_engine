@@ -125,3 +125,13 @@ Re-labelled 2026-12-10 per the NETWORK.md rule (one fresh clone per proof run, S
 - [ ] Earlier iMac run in ~/work/game-engine-cin (6 passing tests): not a git repo, branch unidentified, not valid proof for PR #605.
 
 Still valid (isolated clones): PR #605 cargo test, ~/run/pr605.log on the iMac (fresh clone ~/work/pr605). Verify the SHA on its first line before relying on it.
+
+## Known base failures on every rust/* parity run (shared tests)
+
+These three parity tests fail on the iMac on every branch, because each branch's `ctest -R parity` includes them. A rerun is judged only on failures beyond this list.
+
+- test_server_perf_tracker_parity (macOS platform-call hash mismatch; fix/macos-perf-tracker-parity covers it)
+- test_tcp_socket_parity (macOS ECONNREFUSED text and errno mismatch)
+- test_udp_transport_parity (macOS loopback timing and stray ECONNREFUSED; fix/macos-socket-parity-settle, commit 9d32fac4, covers it, negative control pending)
+
+Evidence: isolated runs at 653c4eb (rust/gameplay-abilities) and ce08785 (rust/gameplay-cinematics base) both fail exactly these three plus test_cinematics_parity on the cinematics base.
