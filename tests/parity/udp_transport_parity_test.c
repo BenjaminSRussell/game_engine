@@ -19,6 +19,7 @@
  */
 
 #include "include/network/transport/udp_socket.h"
+#include "loopback_barrier.h"
 
 #include <errno.h>
 #include <poll.h>
@@ -207,8 +208,11 @@ void unified_logger_log(LogLevel level, LogCategory category, const char *file,
 static const char *g_err_text[2];
 static bool g_would_block[2];
 
+static void settle_kernel(void);
+
 #define BOTH(CALL_C, CALL_R)                                                   \
   do {                                                                         \
+    settle_kernel();                                                           \
     memset(g_log, 0, sizeof g_log);                                            \
     g_side = SIDE_C;                                                           \
     errno = 0;                                                                 \
@@ -325,6 +329,33 @@ static void address_step(void) {
 /* ---- part 2: sockets ---- */
 #define NS 4
 static UDPSocket *g_s[2][NS];
+
+/* Before every compared call: wait until loopback has processed what both
+ * sides sent (loopback_barrier.h), so a connected socket's port-unreachable
+ * error ("Connection refused") is pending on both sides or on neither.
+ *
+ * Then discard the pending error of every socket that is not connected, on
+ * both sides. macOS reports port-unreachable errors only to connected UDP
+ * sockets, except that an unconnected socket its first sendto bound to a
+ * port now and then gets one anyway: in a standalone test of 20000 pairs of
+ * such sockets sending to a closed loopback port, 39 sockets got
+ * ECONNREFUSED on their next call and the rest got nothing, at random
+ * (sockets bound by bind() and connected sockets never differed). So one
+ * side's unconnected socket would report "Connection refused" and the
+ * other's would not. Discarding makes both behave as macOS almost always
+ * does. Leaves errno as it found it. */
+static void settle_kernel(void) {
+  loopback_barrier();
+  int saved = errno;
+  for (int side = 0; side < 2; side++)
+    for (int i = 0; i < NS; i++)
+      if (g_s[side][i] && !g_s[side][i]->is_connected) {
+        int err;
+        socklen_t len = sizeof err;
+        getsockopt(g_s[side][i]->socket, SOL_SOCKET, SO_ERROR, &err, &len);
+      }
+  errno = saved;
+}
 static unsigned g_bound[2][NS]; /* the port the system gave each socket */
 static bool g_blocking[NS];     /* same on both sides */
 static uint32_t g_pending[NS];  /* datagrams queued, same on both sides */
@@ -763,6 +794,8 @@ int main(void) {
   }
 
   const uint32_t seeds = 40, steps = 1500;
+  /* The socket part settles loopback before every compared call. */
+  loopback_barrier_open();
   for (g_seed = 1; g_seed <= seeds; g_seed++) {
     g_rng = g_seed * 2246822519u + 77;
     g_op = "network_initialize";
