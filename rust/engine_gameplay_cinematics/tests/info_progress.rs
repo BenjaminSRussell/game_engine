@@ -33,17 +33,34 @@ fn info_text() -> String {
     String::from_utf8(buf[..end].to_vec()).expect("description is ASCII")
 }
 
+unsafe extern "C" {
+    fn snprintf(buf: *mut c_char, n: usize, format: *const c_char, ...) -> c_int;
+}
+
+/// The platform's own `printf("%.1f")` of `v`, the spelling the C reference uses.
+fn libc_fixed1(v: f64) -> String {
+    let mut buf = [0u8; 64];
+    // SAFETY: `buf` is writable for its length, the format is NUL-terminated,
+    // and `%.1f` takes one double.
+    let n = unsafe { snprintf(buf.as_mut_ptr().cast(), buf.len(), c"%.1f".as_ptr(), v) };
+    String::from_utf8_lossy(&buf[..n as usize]).into_owned()
+}
+
 #[test]
-fn stopped_sequence_without_shots_reports_zero_progress() {
+fn playing_sequence_with_zero_duration_prints_progress_as_the_platform_does() {
     assert!(engine_gameplay_cinematics::cinematic_init());
     let name = CString::new("intro").unwrap();
     // SAFETY: `name` is a valid NUL-terminated string for the call.
     let id = unsafe { engine_gameplay_cinematics::cinematic_create_sequence(name.as_ptr()) };
     assert!(engine_gameplay_cinematics::cinematic_play_sequence(id));
-    engine_gameplay_cinematics::cinematic_stop_sequence();
 
-    assert_eq!(
-        info_text(),
-        "Cinematic: intro, Shot 1/0, 0.0% complete, 0.00s/0.00s"
+    // No shots, so the total duration is 0 and progress is 0/0 (NaN). C prints
+    // it with the platform's printf; the Rust port must match that spelling.
+    let zero = std::hint::black_box(0.0f32);
+    let nan = zero / zero;
+    let expected = format!(
+        "Cinematic: intro, Shot 1/0, {}% complete, 0.00s/0.00s",
+        libc_fixed1(nan as f64)
     );
+    assert_eq!(info_text(), expected);
 }
