@@ -932,3 +932,7 @@ pub unsafe extern "C" fn cinematic_get_info(out_info: *mut c_char, max_length: u
     out[..n].copy_from_slice(&text[..n]);
     out[n] = 0;
 }
+
+#[cfg(test)]
+#[path = "lifecycle_tests.rs"]
+mod lifecycle_tests;
