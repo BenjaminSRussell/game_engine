@@ -162,6 +162,15 @@ fn zeroed_tracker() -> ServerPerformanceTracker {
 #[cfg(target_vendor = "apple")]
 #[allow(deprecated, reason = "libc's mach bindings point at the mach2 crate")]
 mod apple {
+    /// `HOST_VM_INFO64_COUNT` from `<mach/vm_statistics.h>`: the number of
+    /// `integer_t`s in `vm_statistics64_data_t`. It differs by architecture:
+    /// 38 on x86_64 (checked on the 2017 iMac) and 62 on arm64 (CI macOS runner,
+    /// where the C side passes 62).
+    #[cfg(target_arch = "aarch64")]
+    const HOST_VM_INFO64_COUNT: libc::mach_msg_type_number_t = 62;
+    #[cfg(not(target_arch = "aarch64"))]
+    const HOST_VM_INFO64_COUNT: libc::mach_msg_type_number_t = 38;
+
     use core::ffi::c_void;
     use core::ptr;
 
@@ -226,7 +235,9 @@ mod apple {
     pub(super) fn memory(total_mb: &mut u64, used_mb: &mut u64, available_mb: &mut u64) {
         // SAFETY: all-zero is a valid `vm_statistics64`.
         let mut stats: libc::vm_statistics64 = unsafe { core::mem::zeroed() };
-        let mut count = libc::HOST_VM_INFO64_COUNT;
+        // The C code passes the SDK macro. libc computes its own, larger value from
+        // its struct layout (104), so the count is fixed per architecture here.
+        let mut count: libc::mach_msg_type_number_t = HOST_VM_INFO64_COUNT;
         // SAFETY: `stats` holds `count` integers.
         let rc = unsafe {
             libc::host_statistics64(
