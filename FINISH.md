@@ -106,3 +106,10 @@ Item count: 71 open PRs.
 
 - Merge order above; sessions cannot merge (auto mode blocks gh pr merge).
 - Items above marked (owner) need a decision before they can close.
+
+## Updates (2026-12-10)
+
+- [ ] 12. 73 std-only unbuilt candidates (.c/.cpp whose includes are all <std>, not named in any build file). Exact set needs a CMake configure on the iMac (queued, configure-only). Owner.
+- [ ] 13. PR #605 (finish/gameplay-cinematics-tests, base rust/gameplay-cinematics): 6 lifecycle tests, PC-verified. Needs iMac run of engine_gameplay_cinematics (queued in imac-lock; log ~/run/cin_test.log on the iMac).
+- File watcher correction: every function in the file is an empty stub on all platforms, not only non-Linux.
+- Header-only: 921 headers in the tracked tree have no same-stem source (dealforge scan on finish/gameplay-cinematics-tests). The count of 14 is NOT reproduced; treat that item as unverified.
