@@ -331,25 +331,26 @@ static void address_step(void) {
 static UDPSocket *g_s[2][NS];
 
 /* Before every compared call: wait until loopback has processed what both
- * sides sent (loopback_barrier.h), so a connected socket's port-unreachable
- * error ("Connection refused") is pending on both sides or on neither.
+ * sides sent (loopback_barrier.h), then discard any pending socket error on
+ * every socket of both sides.
  *
- * Then discard the pending error of every socket that is not connected, on
- * both sides. macOS reports port-unreachable errors only to connected UDP
- * sockets, except that an unconnected socket its first sendto bound to a
- * port now and then gets one anyway: in a standalone test of 20000 pairs of
- * such sockets sending to a closed loopback port, 39 sockets got
- * ECONNREFUSED on their next call and the rest got nothing, at random
- * (sockets bound by bind() and connected sockets never differed). So one
- * side's unconnected socket would report "Connection refused" and the
- * other's would not. Discarding makes both behave as macOS almost always
- * does. Leaves errno as it found it. */
+ * Neither port calls connect() on its socket (udp_socket_connect only
+ * stores the address send() uses), and macOS and Linux report a datagram's
+ * port-unreachable error only to sockets connected in the kernel. Except
+ * that macOS now and then reports one to an unconnected socket that its
+ * first sendto bound to a port: in a standalone test of 20000 pairs of such
+ * sockets sending to a closed loopback port, 39 sockets got ECONNREFUSED on
+ * their next call and the rest got nothing, at random (sockets bound with
+ * bind() never got one). So one side would report "Connection refused" and
+ * the other would not. Discarding makes both behave as the kernel almost
+ * always does; no error either port causes itself is pending between calls.
+ * Leaves errno as it found it. */
 static void settle_kernel(void) {
   loopback_barrier();
   int saved = errno;
   for (int side = 0; side < 2; side++)
     for (int i = 0; i < NS; i++)
-      if (g_s[side][i] && !g_s[side][i]->is_connected) {
+      if (g_s[side][i]) {
         int err;
         socklen_t len = sizeof err;
         getsockopt(g_s[side][i]->socket, SOL_SOCKET, SO_ERROR, &err, &len);
@@ -810,6 +811,7 @@ int main(void) {
         destroy_slot(i);
     compare_sockets();
   }
+
   close(blocker);
   printf("udp transport parity: %u address cases, %u seeds x %u socket "
          "steps, %lu comparisons, %lu mismatches\n",
