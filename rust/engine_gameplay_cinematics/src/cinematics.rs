@@ -368,20 +368,22 @@ fn progress_of(seq: &CinematicSequence) -> f32 {
     seq.current_time / seq.total_duration
 }
 
-/// `printf("%.<prec>f")` for a double, with glibc's spelling of NaN and
-/// infinity (`nan`, `-nan`, `inf`, `-inf`).
+unsafe extern "C" {
+    fn snprintf(buf: *mut c_char, n: usize, format: *const c_char, ...) -> c_int;
+}
+
+/// `printf("%.<prec>f")` for a double, using the platform's own `snprintf`
+/// so the spelling of NaN and infinity matches the C side exactly (glibc
+/// prints `-nan` for a negative NaN, Apple's libc prints `nan`). `prec` is 1
+/// or 2 at every call site.
 fn c_fixed(v: f64, prec: usize) -> String {
-    if v.is_nan() {
-        return if v.is_sign_negative() {
-            "-nan".into()
-        } else {
-            "nan".into()
-        };
-    }
-    if v.is_infinite() {
-        return if v < 0.0 { "-inf".into() } else { "inf".into() };
-    }
-    format!("{v:.prec$}")
+    let fmt: &core::ffi::CStr = if prec == 1 { c"%.1f" } else { c"%.2f" };
+    let mut buf = [0u8; 64];
+    // SAFETY: `buf` is writable for `buf.len()` bytes, `fmt` is NUL-terminated,
+    // and `%f` takes one double, which `v` is.
+    let n = unsafe { snprintf(buf.as_mut_ptr().cast(), buf.len(), fmt.as_ptr(), v) };
+    let n = (n.max(0) as usize).min(buf.len() - 1);
+    String::from_utf8_lossy(&buf[..n]).into_owned()
 }
 
 /// Sets up the cinematic system: an empty table and no playing sequence.
