@@ -98,7 +98,7 @@ Item count: 71 open PRs.
 - [ ] 14 standard-header-only files not built, intentionally not PR'd (owner)
 - [ ] Rust gameplay-cinematics has 0 Rust tests (no parity test yet)
 - [ ] Rust golden tests exist only for engine_ecs and engine_math
-- [ ] Pi sanitizers: ASan cannot start on Pi kernel 6.18; UBSan only there. ASan coverage must come from the iMac.
+- [x] Pi sanitizers: ASan cannot start on Pi kernel 6.18; UBSan only there. ASan coverage must come from the iMac. Evidence: ASan CHECK failure at sanitizer_allocator_primary64.h:131 on the Pi (save corruption test, with and without setarch -R); UBSan rerun passes ("save system corrupt tests: ok"); note in ~/work/results.tsv on the Pi.
 - [ ] iMac parity run: restarted after a PATH fix; results pending
 - [ ] Pi Rust test for PR #604 (queued behind pi.lock); not yet run
 
