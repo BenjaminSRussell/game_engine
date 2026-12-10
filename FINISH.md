@@ -113,3 +113,15 @@ Item count: 71 open PRs.
 - [ ] 13. PR #605 (finish/gameplay-cinematics-tests, base rust/gameplay-cinematics): 6 lifecycle tests, PC-verified. Needs iMac run of engine_gameplay_cinematics (queued in imac-lock; log ~/run/cin_test.log on the iMac).
 - File watcher correction: every function in the file is an empty stub on all platforms, not only non-Linux.
 - Header-only: 921 headers in the tracked tree have no same-stem source (dealforge scan on finish/gameplay-cinematics-tests). The count of 14 is NOT reproduced; treat that item as unverified.
+
+## Results from shared directories: unverified (shared dir)
+
+Re-labelled 2026-12-10 per the NETWORK.md rule (one fresh clone per proof run, SHA on the first log line). These results came from a shared folder that a job switches branches in, so they may mix sources. Treat each as unverified until rerun in an isolated clone.
+
+- [ ] iMac parity driver, all rust/* branches: ~/run/parity_results.txt (driver ran in ~/work/parity). Includes the per-branch counts for rust/ecs, rust/gameplay-abilities (2 of 32), rust/gameplay-cinematics (4 of 37), and the other gameplay-* branches (2-4 failures each).
+- [ ] iMac cinematics ctest at ce087856: ~/run/cin_ctest.log (shared ~/work/parity; the four failing tests include the three shared socket tests, which are macOS loopback timing per e-plunder).
+- [ ] iMac cinematics ctest at f33b5ff9 (fix branch): ~/run/cin_fix_ctest.log (shared ~/work/parity). Superseded by the isolated run ~/run/cin_fix_iso.log.
+- [ ] Pi manifest sanitizer/fuzz results: ~/work/results.tsv on the Pi (runner checked out ~/work/game_engine in place).
+- [ ] Earlier iMac run in ~/work/game-engine-cin (6 passing tests): not a git repo, branch unidentified, not valid proof for PR #605.
+
+Still valid (isolated clones): PR #605 cargo test, ~/run/pr605.log on the iMac (fresh clone ~/work/pr605). Verify the SHA on its first line before relying on it.
