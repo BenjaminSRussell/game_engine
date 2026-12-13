@@ -1,0 +1,7 @@
+//! The C engine links this crate as `libengine_rs.a`.
+//!
+//! Each module crate defines its `extern "C"` functions under the names the C
+//! headers already declare. Re-exporting them here makes them part of this
+//! static library. Add a line per module as modules move to Rust.
+
+pub use engine_math::ffi as math;

@@ -1,0 +1,19 @@
+[package]
+name = "engine_ffi"
+description = "Static library that exports the engine's Rust modules to the C engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "engine_rs"
+path = "src/lib.rs"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+engine_math = { path = "../engine_math" }
+
+[lints]
+workspace = true

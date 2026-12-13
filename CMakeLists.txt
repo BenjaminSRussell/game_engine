@@ -111,6 +111,10 @@ if(UNIX AND NOT APPLE)
 endif()
 include(cmake/sources.cmake)
 
+# --- Rust ---
+# Modules ported to Rust build into libengine_rs (Cargo.toml, rust/).
+include(cmake/rust.cmake)
+
 
 # --- Vulkan ---
 # The Vulkan backend does not compile yet (stale renderer struct, conflicting
@@ -142,6 +146,7 @@ target_include_directories(Engine PUBLIC
     $<INSTALL_INTERFACE:include>
 )
 set_target_properties(Engine PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+target_link_libraries(Engine PUBLIC engine_rs)
 
 if(APPLE)
     add_definitions(-DMETAL_BUILD)
@@ -739,7 +744,6 @@ add_executable(test_ik_ccd
     tests/ik_ccd_test.c
     src/engine/animation/ik_system.c
     src/engine/animation/ik/fabrik_consolidated.c
-    src/engine/math/linear_algebra/quaternions/quat/quat_core.c
 )
 target_include_directories(test_ik_ccd PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine
@@ -747,8 +751,9 @@ target_include_directories(test_ik_ccd PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 target_compile_definitions(test_ik_ccd PRIVATE _GNU_SOURCE)
-target_link_libraries(test_ik_ccd PRIVATE m)
+target_link_libraries(test_ik_ccd PRIVATE engine_rs m)
 add_test(NAME test_ik_ccd COMMAND test_ik_ccd)
+set_tests_properties(test_ik_ccd PROPERTIES LABELS "rust")
 
 # FABRIK root pinning and persistent chains. Not add_engine_test: that macro
 # links Engine, which does not build on origin/main (missing GLFW, then
@@ -757,7 +762,6 @@ add_executable(test_ik_fabrik
     tests/ik_fabrik_test.c
     src/engine/animation/ik_system.c
     src/engine/animation/ik/fabrik_consolidated.c
-    src/engine/math/linear_algebra/quaternions/quat/quat_core.c
 )
 target_include_directories(test_ik_fabrik PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine
@@ -765,8 +769,9 @@ target_include_directories(test_ik_fabrik PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 target_compile_definitions(test_ik_fabrik PRIVATE _GNU_SOURCE)
-target_link_libraries(test_ik_fabrik PRIVATE m)
+target_link_libraries(test_ik_fabrik PRIVATE engine_rs m)
 add_test(NAME test_ik_fabrik COMMAND test_ik_fabrik)
+set_tests_properties(test_ik_fabrik PROPERTIES LABELS "rust")
 
 # Food cooking recipes. Not add_engine_test: that macro links Engine, which
 # does not build on origin/main (missing GLFW, then gpu_profiler.c).
@@ -985,20 +990,20 @@ target_include_directories(test_network_protocol PRIVATE
 )
 add_test(NAME test_network_protocol COMMAND test_network_protocol)
 
-# Quaternion core math in quat_core.c. Not add_engine_test: that macro links
-# Engine and tests/unit/test_framework_unified.c, which is missing. Engine
-# does not build on origin/main (missing GLFW, then gpu_profiler.c).
+# Quaternion core math, now the Rust port in libengine_rs (rust/engine_math).
+# Not add_engine_test: that macro links Engine and
+# tests/unit/test_framework_unified.c, which is missing.
 add_executable(test_quat_core
     tests/quat_core_test.c
-    src/engine/math/linear_algebra/quaternions/quat/quat_core.c
 )
 target_include_directories(test_quat_core PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src
 )
-target_link_libraries(test_quat_core PRIVATE m)
+target_link_libraries(test_quat_core PRIVATE engine_rs m)
 add_test(NAME test_quat_core COMMAND test_quat_core)
+set_tests_properties(test_quat_core PROPERTIES LABELS "rust")
 
 # Property replication, relevancy, and delta snapshots.
 # Not add_engine_test: that macro links Engine, which does not build

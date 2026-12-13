@@ -1,0 +1,28 @@
+# Cargo workspace for the Rust port of the engine.
+#
+# The engine moves to Rust one module at a time. Each module is a library
+# crate under rust/. rust/engine_ffi bundles them into one static library,
+# libengine_rs.a, which CMake links into the C `Engine` target (see
+# cmake/rust.cmake). One static library, not one per crate: two Rust static
+# libraries in the same binary would each carry a copy of std.
+[workspace]
+resolver = "3"
+members = ["rust/engine_math", "rust/engine_ffi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# The ports keep the C operation order on purpose so results match the C code
+# bit for bit. Rewriting `a * b + c` as `mul_add` or reordering sums would
+# change the rounding.
+suboptimal_flops = "allow"
