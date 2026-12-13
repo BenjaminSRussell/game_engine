@@ -28,6 +28,7 @@ engine_net_protocol = { path = "../engine_net_protocol" }
 engine_net_encryption = { path = "../engine_net_encryption" }
 engine_net_anticheat = { path = "../engine_net_anticheat" }
 engine_net_lobby = { path = "../engine_net_lobby" }
+engine_net_replication = { path = "../engine_net_replication" }
 
 [lints]
 workspace = true

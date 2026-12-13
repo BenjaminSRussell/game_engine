@@ -18,6 +18,7 @@ dependencies = [
  "engine_net_lobby",
  "engine_net_prediction",
  "engine_net_protocol",
+ "engine_net_replication",
  "engine_net_rpc",
  "engine_net_tcp",
  "engine_net_transport",
@@ -55,6 +56,10 @@ dependencies = [
 
 [[package]]
 name = "engine_net_protocol"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net_replication"
 version = "0.1.0"
 
 [[package]]

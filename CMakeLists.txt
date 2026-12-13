@@ -1016,17 +1016,20 @@ set_tests_properties(test_quat_core PROPERTIES LABELS "rust")
 
 # Property replication, relevancy, and delta snapshots.
 # Not add_engine_test: that macro links Engine, which does not build
-# (missing GLFW, then gpu_profiler.c). Compiles net_replication.c directly.
+# (missing GLFW, then gpu_profiler.c). net_replication.c moved to Rust
+# (rust/engine_net_replication), so this links engine_rs. The test stubs
+# the logger.
 add_executable(test_net_replication
     tests/net_replication_test.c
-    src/engine/network/replication/net_replication.c
 )
 target_include_directories(test_net_replication PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_net_replication PRIVATE engine_rs m)
 add_test(NAME test_net_replication COMMAND test_net_replication)
+set_tests_properties(test_net_replication PROPERTIES LABELS "rust")
 
 # ===========================================
 # G-Buffer & Deferred Rendering Tests
