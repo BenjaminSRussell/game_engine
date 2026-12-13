@@ -17,6 +17,8 @@
 
 mod c;
 mod dialogue;
+#[cfg(test)]
+mod golden_tests;
 pub use dialogue::*;
 
 /// The logger, for `cargo test`.
