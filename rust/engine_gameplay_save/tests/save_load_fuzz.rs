@@ -94,7 +94,12 @@ fn load_game_survives_corrupted_save_files() {
         let mut buf = vec![0u8; max_size as usize];
         let mut out_size = u32::MAX;
         let loaded = unsafe {
-            load_game(0, buf.as_mut_ptr().cast::<c_void>(), max_size, &mut out_size)
+            load_game(
+                0,
+                buf.as_mut_ptr().cast::<c_void>(),
+                max_size,
+                &mut out_size,
+            )
         };
         if loaded {
             accepted += 1;
