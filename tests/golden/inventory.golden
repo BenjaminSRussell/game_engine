@@ -1,0 +1,468 @@
+created
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 0
+  weight 00000000
+  is_full 0
+  is_empty 1
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+add_7x3 1
+add_7x3_slot 0
+add_7x1 1
+add_7x1_slot 1
+add_9x2 1
+add_9x2_slot 2
+after_adds
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 7
+  quantity 3
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 9
+  quantity 2
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+has_7x4 1
+has_7x5 0
+count_7 4
+find_9 2
+find_missing -1
+find_empty 3
+find_stackable_7 -1
+add_to_slot_3 1
+is_full 1
+add_when_full 0
+after_fill
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 4
+  weight 00000000
+  is_full 1
+  is_empty 0
+  slot_0
+  item_id 7
+  quantity 3
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 9
+  quantity 2
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 11
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+remove_slot2_q1 1
+removed_item
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+remove_by_id_7x2 1
+swap_0_3 1
+after_remove_swap
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 4
+  weight 00000000
+  is_full 1
+  is_empty 0
+  slot_0
+  item_id 11
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+transfer_0_to_d0 1
+after_transfer_src
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+after_transfer_dst
+  capacity 3
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 1
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 11
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+split_1_by1 0
+split_new_slot 99
+after_split
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+after_sort_type
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+after_sort_rarity
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+after_consolidate
+  capacity 4
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 3
+  weight 00000000
+  is_full 0
+  is_empty 0
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 7
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_3
+  item_id 9
+  quantity 1
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+d_after_clear
+  capacity 3
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 0
+  weight 00000000
+  is_full 0
+  is_empty 1
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+inv_main
+  capacity 3
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 0
+  weight 00000000
+  is_full 0
+  is_empty 1
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_2
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+inv_quick
+  capacity 2
+  max_weight 00000000
+  current_weight 00000000
+  used_slots 0
+  weight 00000000
+  is_full 0
+  is_empty 1
+  slot_0
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+  slot_1
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  instance_id 0
+  is_equipped 0
+inv_gold0 0
+inv_gold_after_add 25
+remove_gold_40 0
+remove_gold_10 1
+inv_gold_final 15
+end 0

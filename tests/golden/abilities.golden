@@ -1,0 +1,521 @@
+owner_stored 1
+after_attributes
+  attribute_count 3
+  mana.base 42480000
+  mana.current 42480000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 0
+  effect_count 0
+  on_activate_calls 0
+  on_end_calls 0
+get_mana 42480000
+get_missing 00000000
+get_truncated 3f800000
+get_untruncated 00000000
+set_over_max 42c80000
+set_under_min 00000000
+set_42_5 422a0000
+after_potion 42910000
+after_drain 00000000
+after_effects
+  attribute_count 3
+  mana.base 42480000
+  mana.current 42700000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 0
+  effect_count 2
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 0
+  on_end_calls 0
+after_grant
+  attribute_count 3
+  mana.base 42480000
+  mana.current 42700000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 0
+  Fireball.cooldown 00000000
+  Fireball.activations 0
+  Fireball.active_time 00000000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 0
+  Dash.active_time 00000000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 2
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 0
+  on_end_calls 0
+can_fireball 1
+activate_fireball 1
+after_fireball
+  attribute_count 3
+  mana.base 42480000
+  mana.current 420c0000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 3fc00000
+  Fireball.activations 1
+  Fireball.active_time 00000000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 0
+  Dash.active_time 00000000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 3
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Cooldown.start_time 00000000
+  Cooldown.time_remaining 3fc00000
+  Cooldown.stack_count 1
+  source_is_owner 1
+  on_activate_calls 1
+  on_end_calls 0
+can_fireball_cooling 0
+activate_fireball_cooling 0
+try_fireball_cooling 0
+activate_dash 1
+can_dash_active 0
+activate_dash_active 0
+try_dash_active 1
+can_locked 1
+activate_locked 0
+try_locked 0
+can_missing 0
+activate_missing 0
+try_missing 0
+after_activations
+  attribute_count 3
+  mana.base 42480000
+  mana.current 420c0000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 3fc00000
+  Fireball.activations 1
+  Fireball.active_time 00000000
+  Dash.active 1
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 00000000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 3
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Cooldown.start_time 00000000
+  Cooldown.time_remaining 3fc00000
+  Cooldown.stack_count 1
+  source_is_owner 1
+  on_activate_calls 3
+  on_end_calls 0
+after_update_0_5
+  attribute_count 3
+  mana.base 42480000
+  mana.current 420c0000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 3f800000
+  Fireball.activations 1
+  Fireball.active_time 3f000000
+  Dash.active 1
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3f000000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 3
+  Buff.start_time 00000000
+  Buff.time_remaining 40200000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Cooldown.start_time 00000000
+  Cooldown.time_remaining 3f800000
+  Cooldown.stack_count 1
+  source_is_owner 1
+  on_activate_calls 3
+  on_end_calls 0
+after_update_1_0
+  attribute_count 3
+  mana.base 42480000
+  mana.current 420c0000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 00000000
+  Fireball.activations 1
+  Fireball.active_time 3fc00000
+  Dash.active 1
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 2
+  Buff.start_time 00000000
+  Buff.time_remaining 3fc00000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 3
+  on_end_calls 0
+after_cancel
+  attribute_count 3
+  mana.base 42480000
+  mana.current 420c0000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 0
+  Fireball.cooldown 00000000
+  Fireball.activations 1
+  Fireball.active_time 3fc00000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 2
+  Buff.start_time 00000000
+  Buff.time_remaining 3fc00000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 3
+  on_end_calls 1
+stats_fireball 1
+  activation_count 1
+  total_active_time 3fc00000
+stats_dash 1
+  activation_count 2
+  total_active_time 3fc00000
+stats_missing 0
+stats_null_out 0
+can_fireball_poor 0
+activate_fireball_poor 0
+can_fireball_exact 1
+activate_fireball_exact 1
+after_exact_cost
+  attribute_count 3
+  mana.base 42480000
+  mana.current 00000000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 3fc00000
+  Fireball.activations 2
+  Fireball.active_time 3fc00000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 3
+  Buff.start_time 00000000
+  Buff.time_remaining 3fc00000
+  Buff.stack_count 1
+  source_is_owner 0
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Cooldown.start_time 00000000
+  Cooldown.time_remaining 3fc00000
+  Cooldown.stack_count 1
+  source_is_owner 1
+  on_activate_calls 4
+  on_end_calls 1
+after_update_2_0
+  attribute_count 3
+  mana.base 42480000
+  mana.current 00000000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 00000000
+  Fireball.activations 2
+  Fireball.active_time 40600000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 1
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 4
+  on_end_calls 1
+before_remove
+  attribute_count 3
+  mana.base 42480000
+  mana.current 00000000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 00000000
+  Fireball.activations 2
+  Fireball.active_time 40600000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 4
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 1
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Buff.start_time 00000000
+  Buff.time_remaining 40400000
+  Buff.stack_count 1
+  source_is_owner 1
+  on_activate_calls 4
+  on_end_calls 1
+after_remove_buff
+  attribute_count 3
+  mana.base 42480000
+  mana.current 00000000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 00000000
+  Fireball.activations 2
+  Fireball.active_time 40600000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 2
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  Aura.start_time 00000000
+  Aura.time_remaining 00000000
+  Aura.stack_count 1
+  source_is_owner 1
+  on_activate_calls 4
+  on_end_calls 1
+after_remove_aura
+  attribute_count 3
+  mana.base 42480000
+  mana.current 00000000
+  mana.min 00000000
+  mana.max 42c80000
+  stamina.base 41f00000
+  stamina.current 41f00000
+  stamina.min 00000000
+  stamina.max 41f00000
+  abcdefghijklmnopqrstuvwxyz01234.base 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.current 3f800000
+  abcdefghijklmnopqrstuvwxyz01234.min 00000000
+  abcdefghijklmnopqrstuvwxyz01234.max 40000000
+  ability_count 3
+  Fireball.active 1
+  Fireball.cooldown 00000000
+  Fireball.activations 2
+  Fireball.active_time 40600000
+  Dash.active 0
+  Dash.cooldown 00000000
+  Dash.activations 2
+  Dash.active_time 3fc00000
+  Locked.active 0
+  Locked.cooldown 00000000
+  Locked.activations 0
+  Locked.active_time 00000000
+  effect_count 0
+  on_activate_calls 4
+  on_end_calls 1
+has_tag 0
+has_tag_null_comp 0
+null_get 00000000
+null_name_get 00000000
+null_can 0
+null_name_can 0
+null_activate 0
+null_name_activate 0
+null_stats 0
+end 0
