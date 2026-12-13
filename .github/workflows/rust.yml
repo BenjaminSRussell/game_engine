@@ -20,6 +20,9 @@ on:
       - 'src/engine/math/**'
       - 'src/engine/include/math/**'
       - 'src/engine/include/core/math/**'
+      - 'src/engine/ecs/**'
+      - 'src/engine/include/ecs/**'
+      - 'tests/unit/ecs/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -99,5 +102,21 @@ jobs:
         path: build/math_c_reference.txt
     - name: Parity report (as-built compiler flags)
       run: ./build/test_math_parity_asbuilt
+    - name: ECS parity report
+      run: ./build/test_ecs_parity
+    - name: Golden save file from the C ECS (Linux)
+      # rust/engine_ecs/tests/golden.rs checks the Rust port writes and reads
+      # the same bytes. Fails if the committed copy is stale; the fresh file
+      # is uploaded as an artifact either way.
+      if: runner.os == 'Linux'
+      run: |
+        ./build/test_ecs_parity --dump-save build/ecs_world_c_reference.bin
+        cmp build/ecs_world_c_reference.bin rust/engine_ecs/tests/golden/ecs_world_c_reference.bin
+    - name: Upload golden save file
+      if: always() && runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ecs_world_c_reference
+        path: build/ecs_world_c_reference.bin
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
