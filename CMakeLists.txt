@@ -905,18 +905,20 @@ set_tests_properties(test_network_lobby PROPERTIES LABELS "rust")
 
 # Delta snapshots, ownership, relevancy, and snapshot ACKs.
 # Not add_engine_test: that macro links Engine, which does not build
-# (missing GLFW, then gpu_profiler.c). Compiles network_replication.c
-# directly and does not wrap RPC or entity-destroy payloads.
+# (missing GLFW, then gpu_profiler.c). network_replication.c moved to Rust
+# (rust/engine_net_snapshots), so this links engine_rs. The test stubs the
+# logger and the network manager's send functions.
 add_executable(test_network_replication
     tests/network_replication_test.c
-    src/engine/network/network_replication.c
 )
 target_include_directories(test_network_replication PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_network_replication PRIVATE engine_rs m)
 add_test(NAME test_network_replication COMMAND test_network_replication)
+set_tests_properties(test_network_replication PROPERTIES LABELS "rust")
 
 # IPv6 addresses, RLE, fragmentation, and a free RPC_ACK id.
 # Not add_engine_test: that macro links Engine, which does not build

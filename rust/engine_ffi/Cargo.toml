@@ -34,6 +34,7 @@ engine_net_socket = { path = "../engine_net_socket" }
 engine_net_udp = { path = "../engine_net_udp" }
 engine_net_connection = { path = "../engine_net_connection" }
 engine_net_state_sync = { path = "../engine_net_state_sync" }
+engine_net_snapshots = { path = "../engine_net_snapshots" }
 
 [lints]
 workspace = true

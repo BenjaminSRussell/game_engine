@@ -40,6 +40,7 @@ on:
       - 'tests/content_sharing_test.c'
       - 'tests/connection_manager_test.c'
       - 'tests/state_sync_test.c'
+      - 'tests/network_replication_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -167,5 +168,7 @@ jobs:
       run: ./build/test_connection_manager_parity
     - name: State sync parity report
       run: ./build/test_state_sync_parity
+    - name: Network replication (snapshots) parity report
+      run: ./build/test_network_replication_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
