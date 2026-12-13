@@ -455,7 +455,6 @@ endif()
 # every platform so Linux and macOS both build; fix and remove entries one by one.
 if(TRUE)
     foreach(_broken
-        rendering/animation/gpu_skinning
         rendering/post_processing/ssao_compute
         rendering/post_processing/bloom_compute
         rendering/post_processing/ssr_compute

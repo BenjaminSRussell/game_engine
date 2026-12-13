@@ -4,10 +4,84 @@
 // Provides high-performance vertex skinning using compute shaders
 
 #include "rendering/animation/gpu_skinning.h"
-#include "core/memory/unified_allocator.h"
 #include "core/logging/unified_logger.h"
+#include <float.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+// ============================================================================
+// GPU BACKEND SEAM (see gpu_skinning_backend.h)
+// ============================================================================
+
+static const GPUSkinningBackend *g_gs_backend = NULL;
+
+void gpu_skinning_set_backend(const GPUSkinningBackend *backend) {
+  g_gs_backend = backend;
+}
+
+#define GS_CALL(fn, ...)                                                       \
+  (g_gs_backend && g_gs_backend->fn ? g_gs_backend->fn(__VA_ARGS__) : 0)
+#define GS_CALL_VOID(fn, ...)                                                  \
+  do {                                                                         \
+    if (g_gs_backend && g_gs_backend->fn)                                      \
+      g_gs_backend->fn(__VA_ARGS__);                                           \
+  } while (0)
+
+static u32 gs_shader_load_compute(const char *path) {
+  return (u32)GS_CALL(shader_load_compute, path);
+}
+static void gs_shader_destroy(u32 s) { GS_CALL_VOID(shader_destroy, s); }
+static void gs_shader_bind_compute(u32 s) {
+  GS_CALL_VOID(shader_bind_compute, s);
+}
+static void gs_shader_set_uniform_compute(u32 s, const char *name,
+                                          const void *data, usize size) {
+  GS_CALL_VOID(shader_set_uniform_compute, s, name, data, size);
+}
+static void gs_shader_dispatch_compute(u32 s, u32 x, u32 y, u32 z) {
+  GS_CALL_VOID(shader_dispatch_compute, s, x, y, z);
+}
+static void gs_shader_memory_barrier_compute(void) {
+  GS_CALL_VOID(shader_memory_barrier_compute);
+}
+static GPUSkinBuffer gs_buffer_create(const GPUSkinBufferDesc *d) {
+  return (GPUSkinBuffer)GS_CALL(buffer_create, d);
+}
+static void gs_buffer_destroy(GPUSkinBuffer b) {
+  GS_CALL_VOID(buffer_destroy, b);
+}
+static void gs_buffer_upload_data(GPUSkinBuffer b, const void *data,
+                                  usize size) {
+  GS_CALL_VOID(buffer_upload_data, b, data, size);
+}
+static void gs_buffer_bind_compute(GPUSkinBuffer b, u32 binding) {
+  GS_CALL_VOID(buffer_bind_compute, b, binding);
+}
+static void gs_buffer_bind_image_compute(GPUSkinBuffer b, u32 binding) {
+  GS_CALL_VOID(buffer_bind_image_compute, b, binding);
+}
+static TextureID gs_texture_create(const GPUSkinTextureDesc *d) {
+  return (TextureID)GS_CALL(texture_create, d);
+}
+static void gs_texture_destroy(TextureID t) { GS_CALL_VOID(texture_destroy, t); }
+static void gs_texture_bind_compute(TextureID t, u32 binding) {
+  GS_CALL_VOID(texture_bind_compute, t, binding);
+}
+
+static mat4 skin_mat4_identity(void) {
+  mat4 result;
+  memset(&result, 0, sizeof(result));
+  result.m[0][0] = 1.0f;
+  result.m[1][1] = 1.0f;
+  result.m[2][2] = 1.0f;
+  result.m[3][3] = 1.0f;
+  return result;
+}
+
+static f32 skin_clamp(f32 value, f32 lo, f32 hi) {
+  return value < lo ? lo : (value > hi ? hi : value);
+}
 
 // ============================================================================
 // INTERNAL STATE
@@ -62,7 +136,7 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
 
   LOG_INFO_CAT(LOG_CAT_RENDERER, "Initializing GPU skinning system");
 
-  g_gpu_skinning_context = MALLOC_PERSISTENT(sizeof(GPUSkinningContext));
+  g_gpu_skinning_context = malloc(sizeof(GPUSkinningContext));
   if (!g_gpu_skinning_context) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate GPU skinning context");
     return false;
@@ -72,43 +146,43 @@ bool gpu_skinning_initialize(u32 max_meshes, u32 max_skeletons) {
 
   // Load compute shader
   g_gpu_skinning_context->skinning_compute_shader =
-      shader_load_compute("shaders/animation/gpu_skinning.comp");
+      gs_shader_load_compute("shaders/animation/gpu_skinning.comp");
   if (!g_gpu_skinning_context->skinning_compute_shader) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to load GPU skinning compute shader");
-    FREE(g_gpu_skinning_context);
+    free(g_gpu_skinning_context);
     g_gpu_skinning_context = NULL;
     return false;
   }
 
   // Create global bone buffer
-  BufferDesc bone_buffer_desc = {
+  GPUSkinBufferDesc bone_buffer_desc = {
       .size = GPU_SKINNING_MAX_BONES * max_skeletons * sizeof(GPUBoneTransform),
-      .usage = BUFFER_USAGE_STORAGE | BUFFER_USAGE_DYNAMIC,
-      .memory_type = MEMORY_TYPE_DEVICE_LOCAL};
+      .usage = GPUSKIN_BUFFER_STORAGE | GPUSKIN_BUFFER_DYNAMIC,
+      .memory_type = GPUSKIN_MEMORY_DEVICE_LOCAL};
 
-  g_gpu_skinning_context->global_bone_buffer = buffer_create(&bone_buffer_desc);
+  g_gpu_skinning_context->global_bone_buffer = gs_buffer_create(&bone_buffer_desc);
   if (!g_gpu_skinning_context->global_bone_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create global bone buffer");
-    shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
-    FREE(g_gpu_skinning_context);
+    gs_shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
+    free(g_gpu_skinning_context);
     g_gpu_skinning_context = NULL;
     return false;
   }
 
   // Create bone texture for compute shader access
-  TextureDesc bone_texture_desc = {
+  GPUSkinTextureDesc bone_texture_desc = {
       .width = GPU_SKINNING_MAX_BONES * 4, // 4 components per bone
       .height = max_skeletons,
-      .format = TEXTURE_FORMAT_RGBA32F,
-      .usage = TEXTURE_USAGE_STORAGE | TEXTURE_USAGE_SAMPLED};
+      .format = GPUSKIN_TEXTURE_RGBA32F,
+      .usage = GPUSKIN_TEXTURE_STORAGE | GPUSKIN_TEXTURE_SAMPLED};
 
   g_gpu_skinning_context->global_bone_texture =
-      texture_create(&bone_texture_desc);
+      gs_texture_create(&bone_texture_desc);
   if (!g_gpu_skinning_context->global_bone_texture) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create global bone texture");
-    buffer_destroy(g_gpu_skinning_context->global_bone_buffer);
-    shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
-    FREE(g_gpu_skinning_context);
+    gs_buffer_destroy(g_gpu_skinning_context->global_bone_buffer);
+    gs_shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
+    free(g_gpu_skinning_context);
     g_gpu_skinning_context = NULL;
     return false;
   }
@@ -129,10 +203,10 @@ void gpu_skinning_shutdown(void) {
   for (u32 i = 0; i < g_gpu_skinning_context->instance_count; i++) {
     GPUAnimationInstance *instance = &g_gpu_skinning_context->instances[i];
     if (instance->skinned_vertices) {
-      buffer_destroy(instance->skinned_vertices);
+      gs_buffer_destroy(instance->skinned_vertices);
     }
     if (instance->instance_buffer) {
-      buffer_destroy(instance->instance_buffer);
+      gs_buffer_destroy(instance->instance_buffer);
     }
   }
 
@@ -140,42 +214,42 @@ void gpu_skinning_shutdown(void) {
   for (u32 i = 0; i < g_gpu_skinning_context->mesh_count; i++) {
     GPUSkinningMesh *mesh = &g_gpu_skinning_context->meshes[i];
     if (mesh->vertex_buffer)
-      buffer_destroy(mesh->vertex_buffer);
+      gs_buffer_destroy(mesh->vertex_buffer);
     if (mesh->index_buffer)
-      buffer_destroy(mesh->index_buffer);
+      gs_buffer_destroy(mesh->index_buffer);
     if (mesh->output_vertex_buffer)
-      buffer_destroy(mesh->output_vertex_buffer);
+      gs_buffer_destroy(mesh->output_vertex_buffer);
     if (mesh->output_index_buffer)
-      buffer_destroy(mesh->output_index_buffer);
+      gs_buffer_destroy(mesh->output_index_buffer);
     if (mesh->bone_buffer)
-      buffer_destroy(mesh->bone_buffer);
+      gs_buffer_destroy(mesh->bone_buffer);
     if (mesh->vertices)
-      FREE(mesh->vertices);
+      free(mesh->vertices);
     if (mesh->indices)
-      FREE(mesh->indices);
+      free(mesh->indices);
   }
 
   // Destroy all skeletons
   for (u32 i = 0; i < g_gpu_skinning_context->skeleton_count; i++) {
     GPUSkeleton *skeleton = &g_gpu_skinning_context->skeletons[i];
     if (skeleton->bone_buffer)
-      buffer_destroy(skeleton->bone_buffer);
+      gs_buffer_destroy(skeleton->bone_buffer);
     if (skeleton->bone_texture)
-      texture_destroy(skeleton->bone_texture);
+      gs_texture_destroy(skeleton->bone_texture);
   }
 
   // Destroy global resources
   if (g_gpu_skinning_context->global_bone_buffer) {
-    buffer_destroy(g_gpu_skinning_context->global_bone_buffer);
+    gs_buffer_destroy(g_gpu_skinning_context->global_bone_buffer);
   }
   if (g_gpu_skinning_context->global_bone_texture) {
-    texture_destroy(g_gpu_skinning_context->global_bone_texture);
+    gs_texture_destroy(g_gpu_skinning_context->global_bone_texture);
   }
   if (g_gpu_skinning_context->skinning_compute_shader) {
-    shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
+    gs_shader_destroy(g_gpu_skinning_context->skinning_compute_shader);
   }
 
-  FREE(g_gpu_skinning_context);
+  free(g_gpu_skinning_context);
   g_gpu_skinning_context = NULL;
 
   LOG_INFO_CAT(LOG_CAT_RENDERER, "GPU skinning system shutdown complete");
@@ -217,19 +291,19 @@ GPUSkeleton *gpu_skinning_create_skeleton(const char *name, u32 bone_count) {
 
   // Initialize bones to identity
   for (u32 i = 0; i < bone_count; i++) {
-    skeleton->bones[i].transform = mat4_identity();
+    skeleton->bones[i].transform = skin_mat4_identity();
     skeleton->bones[i].skinning_matrix =
         matrix_to_skinning_matrix(&skeleton->bones[i].transform);
     skeleton->parent_indices[i] = i; // Self-parent by default
   }
 
   // Create bone buffer
-  BufferDesc bone_buffer_desc = {.size = bone_count * sizeof(GPUBoneTransform),
-                                 .usage = BUFFER_USAGE_STORAGE |
-                                          BUFFER_USAGE_DYNAMIC,
-                                 .memory_type = MEMORY_TYPE_DEVICE_LOCAL};
+  GPUSkinBufferDesc bone_buffer_desc = {.size = bone_count * sizeof(GPUBoneTransform),
+                                 .usage = GPUSKIN_BUFFER_STORAGE |
+                                          GPUSKIN_BUFFER_DYNAMIC,
+                                 .memory_type = GPUSKIN_MEMORY_DEVICE_LOCAL};
 
-  skeleton->bone_buffer = buffer_create(&bone_buffer_desc);
+  skeleton->bone_buffer = gs_buffer_create(&bone_buffer_desc);
   if (!skeleton->bone_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create skeleton bone buffer");
     g_gpu_skinning_context->skeleton_count--;
@@ -237,16 +311,16 @@ GPUSkeleton *gpu_skinning_create_skeleton(const char *name, u32 bone_count) {
   }
 
   // Create bone texture
-  TextureDesc bone_texture_desc = {
+  GPUSkinTextureDesc bone_texture_desc = {
       .width = GPU_SKINNING_MAX_BONES * 4, // 4 components per bone
       .height = 1,
-      .format = TEXTURE_FORMAT_RGBA32F,
-      .usage = TEXTURE_USAGE_STORAGE | TEXTURE_USAGE_SAMPLED};
+      .format = GPUSKIN_TEXTURE_RGBA32F,
+      .usage = GPUSKIN_TEXTURE_STORAGE | GPUSKIN_TEXTURE_SAMPLED};
 
-  skeleton->bone_texture = texture_create(&bone_texture_desc);
+  skeleton->bone_texture = gs_texture_create(&bone_texture_desc);
   if (!skeleton->bone_texture) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create skeleton bone texture");
-    buffer_destroy(skeleton->bone_buffer);
+    gs_buffer_destroy(skeleton->bone_buffer);
     g_gpu_skinning_context->skeleton_count--;
     return NULL;
   }
@@ -265,9 +339,9 @@ void gpu_skinning_destroy_skeleton(GPUSkeleton *skeleton) {
     if (&g_gpu_skinning_context->skeletons[i] == skeleton) {
       // Destroy resources
       if (skeleton->bone_buffer)
-        buffer_destroy(skeleton->bone_buffer);
+        gs_buffer_destroy(skeleton->bone_buffer);
       if (skeleton->bone_texture)
-        texture_destroy(skeleton->bone_texture);
+        gs_texture_destroy(skeleton->bone_texture);
 
       // Shift remaining skeletons
       for (u32 j = i; j < g_gpu_skinning_context->skeleton_count - 1; j++) {
@@ -336,7 +410,7 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   mesh->is_dirty = true;
 
   // Copy vertex data
-  mesh->vertices = MALLOC_PERSISTENT(vertex_count * sizeof(GPUSkinningVertex));
+  mesh->vertices = malloc(vertex_count * sizeof(GPUSkinningVertex));
   if (!mesh->vertices) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate mesh vertices");
     g_gpu_skinning_context->mesh_count--;
@@ -353,10 +427,10 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   }
 
   // Copy index data
-  mesh->indices = MALLOC_PERSISTENT(index_count * sizeof(u32));
+  mesh->indices = malloc(index_count * sizeof(u32));
   if (!mesh->indices) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to allocate mesh indices");
-    FREE(mesh->vertices);
+    free(mesh->vertices);
     g_gpu_skinning_context->mesh_count--;
     return NULL;
   }
@@ -364,56 +438,56 @@ GPUSkinningMesh *gpu_skinning_create_mesh(const GPUSkinningVertex *vertices,
   memcpy(mesh->indices, indices, index_count * sizeof(u32));
 
   // Create input vertex buffer
-  BufferDesc vertex_buffer_desc = {
+  GPUSkinBufferDesc vertex_buffer_desc = {
       .size = vertex_count * sizeof(GPUSkinningVertex),
-      .usage = BUFFER_USAGE_STORAGE | BUFFER_USAGE_VERTEX,
-      .memory_type = MEMORY_TYPE_DEVICE_LOCAL};
+      .usage = GPUSKIN_BUFFER_STORAGE | GPUSKIN_BUFFER_VERTEX,
+      .memory_type = GPUSKIN_MEMORY_DEVICE_LOCAL};
 
-  mesh->vertex_buffer = buffer_create(&vertex_buffer_desc);
+  mesh->vertex_buffer = gs_buffer_create(&vertex_buffer_desc);
   if (!mesh->vertex_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh vertex buffer");
-    FREE(mesh->vertices);
-    FREE(mesh->indices);
+    free(mesh->vertices);
+    free(mesh->indices);
     g_gpu_skinning_context->mesh_count--;
     return NULL;
   }
 
   // Create input index buffer
-  BufferDesc index_buffer_desc = {.size = index_count * sizeof(u32),
-                                  .usage = BUFFER_USAGE_INDEX,
-                                  .memory_type = MEMORY_TYPE_DEVICE_LOCAL};
+  GPUSkinBufferDesc index_buffer_desc = {.size = index_count * sizeof(u32),
+                                  .usage = GPUSKIN_BUFFER_INDEX,
+                                  .memory_type = GPUSKIN_MEMORY_DEVICE_LOCAL};
 
-  mesh->index_buffer = buffer_create(&index_buffer_desc);
+  mesh->index_buffer = gs_buffer_create(&index_buffer_desc);
   if (!mesh->index_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh index buffer");
-    buffer_destroy(mesh->vertex_buffer);
-    FREE(mesh->vertices);
-    FREE(mesh->indices);
+    gs_buffer_destroy(mesh->vertex_buffer);
+    free(mesh->vertices);
+    free(mesh->indices);
     g_gpu_skinning_context->mesh_count--;
     return NULL;
   }
 
   // Create output vertex buffer (skinned vertices)
-  BufferDesc output_vertex_desc = {
+  GPUSkinBufferDesc output_vertex_desc = {
       .size = vertex_count * sizeof(GPUSkinningVertex),
-      .usage = BUFFER_USAGE_STORAGE | BUFFER_USAGE_VERTEX,
-      .memory_type = MEMORY_TYPE_DEVICE_LOCAL};
+      .usage = GPUSKIN_BUFFER_STORAGE | GPUSKIN_BUFFER_VERTEX,
+      .memory_type = GPUSKIN_MEMORY_DEVICE_LOCAL};
 
-  mesh->output_vertex_buffer = buffer_create(&output_vertex_desc);
+  mesh->output_vertex_buffer = gs_buffer_create(&output_vertex_desc);
   if (!mesh->output_vertex_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create mesh output vertex buffer");
-    buffer_destroy(mesh->vertex_buffer);
-    buffer_destroy(mesh->index_buffer);
-    FREE(mesh->vertices);
-    FREE(mesh->indices);
+    gs_buffer_destroy(mesh->vertex_buffer);
+    gs_buffer_destroy(mesh->index_buffer);
+    free(mesh->vertices);
+    free(mesh->indices);
     g_gpu_skinning_context->mesh_count--;
     return NULL;
   }
 
   // Upload data to GPU
-  buffer_upload_data(mesh->vertex_buffer, mesh->vertices,
+  gs_buffer_upload_data(mesh->vertex_buffer, mesh->vertices,
                      vertex_count * sizeof(GPUSkinningVertex));
-  buffer_upload_data(mesh->index_buffer, mesh->indices,
+  gs_buffer_upload_data(mesh->index_buffer, mesh->indices,
                      index_count * sizeof(u32));
 
   LOG_INFO_CAT(LOG_CAT_RENDERER,
@@ -431,17 +505,17 @@ void gpu_skinning_destroy_mesh(GPUSkinningMesh *mesh) {
     if (&g_gpu_skinning_context->meshes[i] == mesh) {
       // Destroy resources
       if (mesh->vertex_buffer)
-        buffer_destroy(mesh->vertex_buffer);
+        gs_buffer_destroy(mesh->vertex_buffer);
       if (mesh->index_buffer)
-        buffer_destroy(mesh->index_buffer);
+        gs_buffer_destroy(mesh->index_buffer);
       if (mesh->output_vertex_buffer)
-        buffer_destroy(mesh->output_vertex_buffer);
+        gs_buffer_destroy(mesh->output_vertex_buffer);
       if (mesh->bone_buffer)
-        buffer_destroy(mesh->bone_buffer);
+        gs_buffer_destroy(mesh->bone_buffer);
       if (mesh->vertices)
-        FREE(mesh->vertices);
+        free(mesh->vertices);
       if (mesh->indices)
-        FREE(mesh->indices);
+        free(mesh->indices);
 
       // Shift remaining meshes
       for (u32 j = i; j < g_gpu_skinning_context->mesh_count - 1; j++) {
@@ -472,7 +546,7 @@ void gpu_skinning_update_mesh_vertices(GPUSkinningMesh *mesh,
   }
 
   // Upload to GPU
-  buffer_upload_data(mesh->vertex_buffer, mesh->vertices,
+  gs_buffer_upload_data(mesh->vertex_buffer, mesh->vertices,
                      mesh->vertex_count * sizeof(GPUSkinningVertex));
 
   mesh->is_dirty = true;
@@ -510,12 +584,12 @@ GPUAnimationInstance *gpu_skinning_create_instance(GPUSkeleton *skeleton,
   mesh->bone_offset = 0; // Will be calculated based on skeleton position
 
   // Create instance buffer for animation parameters
-  BufferDesc instance_buffer_desc = {
+  GPUSkinBufferDesc instance_buffer_desc = {
       .size = sizeof(f32) * 4, // time, speed, playing state, padding
-      .usage = BUFFER_USAGE_UNIFORM | BUFFER_USAGE_DYNAMIC,
-      .memory_type = MEMORY_TYPE_HOST_VISIBLE};
+      .usage = GPUSKIN_BUFFER_UNIFORM | GPUSKIN_BUFFER_DYNAMIC,
+      .memory_type = GPUSKIN_MEMORY_HOST_VISIBLE};
 
-  instance->instance_buffer = buffer_create(&instance_buffer_desc);
+  instance->instance_buffer = gs_buffer_create(&instance_buffer_desc);
   if (!instance->instance_buffer) {
     LOG_ERROR_CAT(LOG_CAT_RENDERER, "Failed to create instance buffer");
     g_gpu_skinning_context->instance_count--;
@@ -536,9 +610,9 @@ void gpu_skinning_destroy_instance(GPUAnimationInstance *instance) {
     if (&g_gpu_skinning_context->instances[i] == instance) {
       // Destroy resources
       if (instance->instance_buffer)
-        buffer_destroy(instance->instance_buffer);
+        gs_buffer_destroy(instance->instance_buffer);
       if (instance->skinned_vertices)
-        buffer_destroy(instance->skinned_vertices);
+        gs_buffer_destroy(instance->skinned_vertices);
 
       // Shift remaining instances
       for (u32 j = i; j < g_gpu_skinning_context->instance_count - 1; j++) {
@@ -584,7 +658,7 @@ void gpu_skinning_pause_animation(GPUAnimationInstance *instance) {
 
 void gpu_skinning_set_animation_time(GPUAnimationInstance *instance, f32 time) {
   if (instance) {
-    instance->current_time = clamp(time, 0.0f, GPU_SKINNING_MAX_TIME);
+    instance->current_time = skin_clamp(time, 0.0f, GPU_SKINNING_MAX_TIME);
   }
 }
 
@@ -600,7 +674,7 @@ void gpu_skinning_process_all(void) {
   for (u32 i = 0; i < g_gpu_skinning_context->skeleton_count; i++) {
     GPUSkeleton *skeleton = &g_gpu_skinning_context->skeletons[i];
     if (skeleton->is_dirty) {
-      buffer_upload_data(skeleton->bone_buffer, skeleton->bones,
+      gs_buffer_upload_data(skeleton->bone_buffer, skeleton->bones,
                          skeleton->bone_count * sizeof(GPUBoneTransform));
       skeleton->is_dirty = false;
     }
@@ -621,14 +695,14 @@ void gpu_skinning_process_instance(GPUAnimationInstance *instance) {
     return;
 
   // Bind compute shader
-  shader_bind_compute(g_gpu_skinning_context->skinning_compute_shader);
+  gs_shader_bind_compute(g_gpu_skinning_context->skinning_compute_shader);
 
   // Bind resources
-  texture_bind_compute(instance->skeleton->bone_texture, 0);
-  texture_bind_compute(g_gpu_skinning_context->global_bone_texture, 1);
-  buffer_bind_compute(instance->mesh->vertex_buffer, 0);
-  buffer_bind_compute(instance->mesh->bone_buffer, 1);
-  buffer_bind_image_compute(instance->mesh->output_vertex_buffer, 0);
+  gs_texture_bind_compute(instance->skeleton->bone_texture, 0);
+  gs_texture_bind_compute(g_gpu_skinning_context->global_bone_texture, 1);
+  gs_buffer_bind_compute(instance->mesh->vertex_buffer, 0);
+  gs_buffer_bind_compute(instance->mesh->bone_buffer, 1);
+  gs_buffer_bind_image_compute(instance->mesh->output_vertex_buffer, 0);
 
   // Set uniforms
   struct {
@@ -641,17 +715,17 @@ void gpu_skinning_process_instance(GPUAnimationInstance *instance) {
                 .bone_offset = instance->mesh->bone_offset,
                 .animation_time = instance->current_time};
 
-  shader_set_uniform_compute(g_gpu_skinning_context->skinning_compute_shader,
+  gs_shader_set_uniform_compute(g_gpu_skinning_context->skinning_compute_shader,
                              "params", &uniforms, sizeof(uniforms));
 
   // Dispatch compute shader
   u32 work_groups_x =
       (instance->mesh->vertex_count + 63) / 64; // 64 threads per group
-  shader_dispatch_compute(g_gpu_skinning_context->skinning_compute_shader,
+  gs_shader_dispatch_compute(g_gpu_skinning_context->skinning_compute_shader,
                           work_groups_x, 1, 1);
 
   // Memory barrier
-  shader_memory_barrier_compute();
+  gs_shader_memory_barrier_compute();
 
   // Update statistics
   g_gpu_skinning_context->total_vertices_processed +=
@@ -660,11 +734,11 @@ void gpu_skinning_process_instance(GPUAnimationInstance *instance) {
       instance->skeleton->bone_count;
 }
 
-BufferID gpu_skinning_get_vertex_buffer(GPUAnimationInstance *instance) {
+GPUSkinBuffer gpu_skinning_get_vertex_buffer(GPUAnimationInstance *instance) {
   return instance ? instance->mesh->output_vertex_buffer : 0;
 }
 
-BufferID gpu_skinning_get_index_buffer(GPUAnimationInstance *instance) {
+GPUSkinBuffer gpu_skinning_get_index_buffer(GPUAnimationInstance *instance) {
   return instance ? instance->mesh->index_buffer : 0;
 }
 
