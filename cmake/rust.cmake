@@ -294,6 +294,22 @@ set(ENGINE_RS_NET_UDP_SYMBOLS
 set(ENGINE_RS_NET_UDP_C_REFERENCE_SOURCES
     src/engine/network/transport/udp_socket.c)
 
+set(ENGINE_RS_NET_CONNECTION_SYMBOLS
+    connection_manager_create connection_manager_destroy
+    connection_manager_connect connection_manager_disconnect
+    connection_manager_get_state connection_manager_get_info
+    connection_manager_set_bandwidth_limit connection_manager_send_packet
+    connection_manager_receive_packets connection_manager_free_packet
+    connection_manager_free_packets
+    connection_manager_set_state_change_callback
+    connection_manager_set_packet_received_callback
+    connection_manager_set_disconnection_callback connection_manager_update
+    connection_manager_get_statistics connection_manager_create_server
+    connection_manager_shutdown_server connection_manager_is_server)
+
+set(ENGINE_RS_NET_CONNECTION_C_REFERENCE_SOURCES
+    src/engine/network/connection_manager.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
