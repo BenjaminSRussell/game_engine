@@ -272,3 +272,21 @@ fn timestamps_are_monotonic_milliseconds() {
     // SAFETY: from create_snapshot.
     unsafe { state_sync_free_snapshot(snap) };
 }
+
+#[test]
+fn delta_with_mismatched_entity_count_is_rejected() {
+    let s = sync(4);
+    let mut buf = [0u8; 112];
+    for (count, size) in [(2u32, 112usize), (0, 112), (1, 111), (1, 0)] {
+        let c = DeltaCompressed {
+            data: buf.as_mut_ptr(),
+            size,
+            entity_count: count,
+        };
+        let mut back: *mut StateSnapshot = ptr::dangling_mut();
+        // SAFETY: live synchronizer; `c.data` holds at least `c.size` bytes.
+        let rc = unsafe { state_sync_delta_decompress(s.0, &c, &mut back) };
+        assert_eq!((count, size, rc), (count, size, -4));
+        assert!(back.is_null());
+    }
+}
