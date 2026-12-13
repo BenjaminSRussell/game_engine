@@ -572,7 +572,8 @@ set(_ENGINE_RS_PORTED_GAMEPLAY
     combat/damage_system
     magic/spell_system
     inventory/item_db
-    crafting_system)
+    crafting_system
+    food_system)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()

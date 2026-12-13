@@ -43,6 +43,7 @@ engine_gameplay_damage = { path = "../engine_gameplay_damage" }
 engine_gameplay_spell = { path = "../engine_gameplay_spell" }
 engine_gameplay_item = { path = "../engine_gameplay_item" }
 engine_gameplay_crafting = { path = "../engine_gameplay_crafting" }
+engine_gameplay_food = { path = "../engine_gameplay_food" }
 
 [lints]
 workspace = true
