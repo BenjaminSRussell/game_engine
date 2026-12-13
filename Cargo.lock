@@ -22,6 +22,7 @@ dependencies = [
  "engine_gameplay_inventory",
  "engine_gameplay_item",
  "engine_gameplay_player_combat",
+ "engine_gameplay_replay",
  "engine_gameplay_save",
  "engine_gameplay_spell",
  "engine_gameplay_status",
@@ -109,6 +110,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_player_combat"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_replay"
 version = "0.1.0"
 
 [[package]]
