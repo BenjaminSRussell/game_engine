@@ -83,6 +83,22 @@ set(ENGINE_RS_ECS_SYMBOLS
 
 set(ENGINE_RS_ECS_C_REFERENCE_SOURCES src/engine/ecs/ecs.c)
 
+# src/engine/network/replication/delta_compression.c, now provided by
+# rust/engine_net (delta_compression.rs).
+set(ENGINE_RS_NET_DELTA_SYMBOLS
+    bitstream_create bitstream_destroy bitstream_write_bits bitstream_read_bits
+    bitstream_write_bytes bitstream_read_bytes bitstream_flush
+    delta_compressor_create delta_compressor_destroy delta_compressor_set_state
+    delta_compressor_get_state delta_compressor_create_snapshot
+    delta_compressor_acknowledge_snapshot delta_compressor_generate_delta
+    delta_compressor_apply_delta
+    delta_quantize_float delta_dequantize_float delta_quantize_vector3
+    delta_dequantize_vector3 delta_calculate_checksum delta_compare_states
+    delta_print_stats)
+
+set(ENGINE_RS_NET_DELTA_C_REFERENCE_SOURCES
+    src/engine/network/replication/delta_compression.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

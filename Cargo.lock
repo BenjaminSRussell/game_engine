@@ -12,8 +12,13 @@ version = "0.1.0"
 dependencies = [
  "engine_ecs",
  "engine_math",
+ "engine_net",
 ]
 
 [[package]]
 name = "engine_math"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net"
 version = "0.1.0"

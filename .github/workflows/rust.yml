@@ -23,6 +23,9 @@ on:
       - 'src/engine/ecs/**'
       - 'src/engine/include/ecs/**'
       - 'tests/unit/ecs/**'
+      - 'src/engine/network/**'
+      - 'src/engine/include/network/**'
+      - 'tests/delta_compression_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -118,5 +121,7 @@ jobs:
       with:
         name: ecs_world_c_reference
         path: build/ecs_world_c_reference.bin
+    - name: Delta compression parity report
+      run: ./build/test_delta_compression_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
