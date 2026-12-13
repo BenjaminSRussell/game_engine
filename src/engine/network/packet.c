@@ -7,6 +7,17 @@
 #include <string.h>
 #include <stdlib.h>
 
+/* Packet::buffer is a byte array in a struct with 2-byte alignment, so a
+ * PacketHeader pointer cast into it is misaligned (UBSan). Copy the header in and out
+ * instead. */
+static void header_read(const Packet *packet, PacketHeader *out) {
+    memcpy(out, packet->buffer, sizeof(*out));
+}
+
+static void header_write(Packet *packet, const PacketHeader *in) {
+    memcpy(packet->buffer, in, sizeof(*in));
+}
+
 static bool packet_has_space(const Packet *packet, uint16_t size) {
     return packet->write_pos + size <= MAX_PACKET_SIZE;
 }
@@ -322,8 +333,10 @@ uint16_t packet_finalize(Packet *packet) {
     }
     
     // Update data size in header
-    PacketHeader *header = (PacketHeader*)packet->buffer;
-    header->data_size = packet->write_pos - sizeof(PacketHeader);
+    PacketHeader header;
+    header_read(packet, &header);
+    header.data_size = packet->write_pos - sizeof(PacketHeader);
+    header_write(packet, &header);
     
     packet->length = packet->write_pos;
     return packet->length;
@@ -511,8 +524,10 @@ bool packet_compress(Packet *packet) {
         packet->write_pos = header_size + write_idx;
 
         // Update header flag
-        PacketHeader *header = (PacketHeader*)packet->buffer;
-        header->flags |= NET_PACKET_FLAG_COMPRESSED;
+        PacketHeader header;
+        header_read(packet, &header);
+        header.flags |= NET_PACKET_FLAG_COMPRESSED;
+        header_write(packet, &header);
 
         packet_finalize(packet);
         free(dest_buffer);
@@ -589,8 +604,10 @@ bool packet_decompress(Packet *packet) {
         memcpy(&packet->buffer[header_size], dest_buffer, write_idx);
         packet->write_pos = header_size + write_idx;
 
-        PacketHeader *header = (PacketHeader*)packet->buffer;
-        header->flags &= ~NET_PACKET_FLAG_COMPRESSED;
+        PacketHeader header;
+        header_read(packet, &header);
+        header.flags &= ~NET_PACKET_FLAG_COMPRESSED;
+        header_write(packet, &header);
 
         packet_finalize(packet);
         free(dest_buffer);

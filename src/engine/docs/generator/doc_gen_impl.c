@@ -23,6 +23,9 @@
 #include <sys/stat.h>
 #include <time.h>
 #endif
+#ifdef __linux__
+#include <sys/inotify.h>
+#endif
 
 /* =================================================================================================
  *                                    TYPES
@@ -170,6 +173,7 @@ bool parse_function_signature(const char *signature, DocFunction *out) {
 
   size_t ret_len = space - signature;
   strncpy(out->return_type, signature, ret_len < 63 ? ret_len : 63);
+  out->return_type[sizeof(out->return_type) - 1] = '\0';
 
   // Extract function name
   const char *paren = strchr(space, '(');
@@ -179,9 +183,11 @@ bool parse_function_signature(const char *signature, DocFunction *out) {
   const char *name_start = space + 1;
   size_t name_len = paren - name_start;
   strncpy(out->name, name_start, name_len < 127 ? name_len : 127);
+  out->name[sizeof(out->name) - 1] = '\0';
 
   // Store full signature
   strncpy(out->signature, signature, 511);
+  out->signature[sizeof(out->signature) - 1] = '\0';
 
   return true;
 }
@@ -341,6 +347,7 @@ void generate_function_markdown(FILE *f, const DocFunction *func) {
   if (func->comment.param_count > 0) {
     fprintf(f, "**Parameters:**\n\n");
     for (uint32_t i = 0; i < func->comment.param_count; i++) {
+      fprintf(f, "- `%s`: %s\n", func->comment.params[i],
               func->comment.param_desc[i]);
     }
     fprintf(f, "\n");
@@ -661,8 +668,8 @@ bool doc_generator_watch_changes(const char *directory) {
   }
 
   CloseHandle(dir_handle);
-#else
-  // Linux/macOS implementation using inotify
+#elif defined(__linux__)
+  // Linux implementation using inotify (inotify does not exist on macOS)
   int inotify_fd = inotify_init();
   if (inotify_fd < 0) {
     return false;
@@ -704,6 +711,10 @@ bool doc_generator_watch_changes(const char *directory) {
   }
 
   close(inotify_fd);
+#else
+  (void)directory;
+  fprintf(stderr, "doc watch: file watching is not supported on this platform\n");
+  return false;
 #endif
   return true;
 }

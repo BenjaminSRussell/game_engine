@@ -179,67 +179,132 @@ replay_error_t replay_save_to_file(replay_context_t* context, const char* filena
 replay_error_t replay_load_from_file(replay_context_t* context, const char* filename) {
     if (!context || !filename) return REPLAY_ERROR_INVALID_PARAM;
     if (!context->initialized) return REPLAY_ERROR_NOT_INITIALIZED;
-    
+
     FILE* file = fopen(filename, "rb");
     if (!file) return REPLAY_ERROR_FILE_NOT_FOUND;
-    
-    // Read header
+
     replay_header_t header;
     if (fread(&header, sizeof(replay_header_t), 1, file) != 1) {
         fclose(file);
         return REPLAY_ERROR_INVALID_FORMAT;
     }
-    
-    // Validate header
+
     if (header.magic_number != REPLAY_MAGIC_NUMBER || header.version != REPLAY_VERSION) {
         fclose(file);
         return REPLAY_ERROR_INVALID_FORMAT;
     }
-    
-    // Clear existing loaded frames
-    for (uint32_t i = 0; i < context->loaded_frame_count; i++) {
-        free(context->loaded_frames[i].body_states);
-        free(context->loaded_frames[i].input_data);
-    }
-    
-    // Allocate frames
-    context->loaded_frames = (replay_frame_t*)calloc(header.frame_count, sizeof(replay_frame_t));
-    if (!context->loaded_frames) {
+
+    /* Every count read from the file is bounded by the bytes left in it, so a
+     * corrupt count cannot force a huge allocation or a long checksum pass. */
+    long data_start = ftell(file);
+    if (data_start < 0 || fseek(file, 0, SEEK_END) != 0) {
         fclose(file);
-        return REPLAY_ERROR_OUT_OF_MEMORY;
+        return REPLAY_ERROR_INVALID_FORMAT;
     }
-    
-    // Read frames
-    for (uint32_t i = 0; i < header.frame_count; i++) {
-        replay_frame_t* frame = &context->loaded_frames[i];
-        
-        fread(&frame->frame_number, sizeof(uint32_t), 1, file);
-        fread(&frame->timestamp, sizeof(uint32_t), 1, file);
-        fread(&frame->body_count, sizeof(uint32_t), 1, file);
-        
-        frame->body_states = (body_state_t*)malloc(frame->body_count * sizeof(body_state_t));
-        fread(frame->body_states, sizeof(body_state_t), frame->body_count, file);
-        
-        fread(&frame->input_count, sizeof(uint32_t), 1, file);
+    long data_end = ftell(file);
+    if (data_end < data_start || fseek(file, data_start, SEEK_SET) != 0) {
+        fclose(file);
+        return REPLAY_ERROR_INVALID_FORMAT;
+    }
+    uint64_t left = (uint64_t)(data_end - data_start);
+
+    /* A frame's fixed fields take 20 bytes, so the frame count is bounded too. */
+    if ((uint64_t)header.frame_count > left / 20) {
+        fclose(file);
+        return REPLAY_ERROR_INVALID_FORMAT;
+    }
+
+    /* The new frames are built locally: the context keeps its old frames until
+     * the whole file has verified. */
+    replay_frame_t* frames = NULL;
+    if (header.frame_count > 0) {
+        frames = (replay_frame_t*)calloc(header.frame_count, sizeof(replay_frame_t));
+        if (!frames) {
+            fclose(file);
+            return REPLAY_ERROR_OUT_OF_MEMORY;
+        }
+    }
+
+    replay_error_t result = REPLAY_SUCCESS;
+    uint32_t i = 0;
+    for (; i < header.frame_count && result == REPLAY_SUCCESS; i++) {
+        replay_frame_t* frame = &frames[i];
+
+        if (left < 12) { result = REPLAY_ERROR_INVALID_FORMAT; break; }
+        if (fread(&frame->frame_number, sizeof(uint32_t), 1, file) != 1 ||
+            fread(&frame->timestamp, sizeof(uint32_t), 1, file) != 1 ||
+            fread(&frame->body_count, sizeof(uint32_t), 1, file) != 1) {
+            result = REPLAY_ERROR_INVALID_FORMAT;
+            break;
+        }
+        left -= 12;
+
+        if ((uint64_t)frame->body_count > left / sizeof(body_state_t)) {
+            result = REPLAY_ERROR_INVALID_FORMAT;
+            break;
+        }
+        if (frame->body_count > 0) {
+            frame->body_states = (body_state_t*)malloc(frame->body_count * sizeof(body_state_t));
+            if (!frame->body_states) { result = REPLAY_ERROR_OUT_OF_MEMORY; break; }
+            if (fread(frame->body_states, sizeof(body_state_t), frame->body_count, file) != frame->body_count) {
+                result = REPLAY_ERROR_INVALID_FORMAT;
+                break;
+            }
+            left -= (uint64_t)frame->body_count * sizeof(body_state_t);
+        }
+
+        if (left < 4 || fread(&frame->input_count, sizeof(uint32_t), 1, file) != 1) {
+            result = REPLAY_ERROR_INVALID_FORMAT;
+            break;
+        }
+        left -= 4;
+        if ((uint64_t)frame->input_count > left) {
+            result = REPLAY_ERROR_INVALID_FORMAT;
+            break;
+        }
         if (frame->input_count > 0) {
             frame->input_data = (uint8_t*)malloc(frame->input_count);
-            fread(frame->input_data, sizeof(uint8_t), frame->input_count, file);
+            if (!frame->input_data) { result = REPLAY_ERROR_OUT_OF_MEMORY; break; }
+            if (fread(frame->input_data, sizeof(uint8_t), frame->input_count, file) != frame->input_count) {
+                result = REPLAY_ERROR_INVALID_FORMAT;
+                break;
+            }
+            left -= frame->input_count;
         }
-        
-        fread(&frame->checksum, sizeof(uint32_t), 1, file);
-        
-        // Verify checksum
+
+        if (left < 4 || fread(&frame->checksum, sizeof(uint32_t), 1, file) != 1) {
+            result = REPLAY_ERROR_INVALID_FORMAT;
+            break;
+        }
+        left -= 4;
+
         uint32_t calculated_checksum = calculate_checksum(frame->body_states, frame->body_count * sizeof(body_state_t));
         if (calculated_checksum != frame->checksum) {
-            fclose(file);
-            return REPLAY_ERROR_CHECKSUM_MISMATCH;
+            result = REPLAY_ERROR_CHECKSUM_MISMATCH;
+            break;
         }
     }
-    
+
+    fclose(file);
+
+    if (result != REPLAY_SUCCESS) {
+        /* The failing frame i may already hold buffers, so free up to and including it. */
+        for (uint32_t j = 0; j <= i && j < header.frame_count; j++) {
+            free(frames[j].body_states);
+            free(frames[j].input_data);
+        }
+        free(frames);
+        return result;
+    }
+
+    for (uint32_t j = 0; j < context->loaded_frame_count; j++) {
+        free(context->loaded_frames[j].body_states);
+        free(context->loaded_frames[j].input_data);
+    }
+    free(context->loaded_frames);
+    context->loaded_frames = frames;
     context->loaded_frame_count = header.frame_count;
     context->body_count = header.body_count;
-    
-    fclose(file);
     return REPLAY_SUCCESS;
 }
 
