@@ -528,6 +528,17 @@ set(ENGINE_RS_INVENTORY_SYMBOLS
 set(ENGINE_RS_INVENTORY_C_REFERENCE_SOURCES
     src/engine/gameplay/inventory_system.c)
 
+# src/engine/gameplay/save_system.c, now provided by rust/engine_gameplay_save.
+# The slots are process-wide state and both sides write the same files, so the
+# parity driver runs the C phase and the Rust phase in turn on cleared state.
+set(ENGINE_RS_SAVE_SYMBOLS
+    save_init save_shutdown save_get_slot_count save_slot_exists save_get_slot_name
+    save_get_slot_timestamp save_game load_game delete_save save_export save_import
+    save_get_info save_verify save_cleanup save_set_clock)
+
+set(ENGINE_RS_SAVE_C_REFERENCE_SOURCES
+    src/engine/gameplay/save_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
