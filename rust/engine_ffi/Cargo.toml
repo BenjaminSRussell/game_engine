@@ -11,8 +11,8 @@ publish.workspace = true
 name = "engine_rs"
 path = "src/lib.rs"
 crate-type = ["staticlib", "rlib"]
-# Nothing to test here, and a test binary would need the C logger that
-# engine_ecs calls (unified_logger_log), which only the C side provides.
+# Nothing to test here, and a test binary would need the C functions that
+# the module crates call (logger, clock, UDP send), which only C provides.
 test = false
 doctest = false
 
@@ -20,6 +20,7 @@ doctest = false
 engine_ecs = { path = "../engine_ecs" }
 engine_math = { path = "../engine_math" }
 engine_net = { path = "../engine_net" }
+engine_net_transport = { path = "../engine_net_transport" }
 
 [lints]
 workspace = true

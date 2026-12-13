@@ -114,6 +114,22 @@ set(ENGINE_RS_NET_REPLICATION_SYMBOLS
 set(ENGINE_RS_NET_REPLICATION_C_REFERENCE_SOURCES
     src/engine/network/replication/entity_replication.c)
 
+# src/engine/network/transport/reliable_channel.c, now provided by
+# rust/engine_net_transport (reliable_channel.rs).
+set(ENGINE_RS_NET_RELIABLE_SYMBOLS
+    reliable_channel_create reliable_channel_destroy
+    reliable_channel_send reliable_channel_receive reliable_channel_update
+    reliable_channel_send_packet reliable_channel_send_ack
+    reliable_channel_process_packet reliable_channel_process_ack
+    reliable_channel_process_data_packet
+    reliable_channel_retransmit_lost_packets
+    reliable_channel_cleanup_old_packets reliable_channel_cleanup_acked_packets
+    reliable_channel_get_statistics reliable_channel_reset_statistics
+    reliable_channel_is_connected)
+
+set(ENGINE_RS_NET_RELIABLE_C_REFERENCE_SOURCES
+    src/engine/network/transport/reliable_channel.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
