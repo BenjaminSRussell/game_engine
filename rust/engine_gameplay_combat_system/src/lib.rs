@@ -12,12 +12,22 @@
 mod c;
 pub mod combat_system;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, for `cargo test`. The dependency crates use the same symbol.
 #[cfg(test)]
 mod test_stubs {
     use core::ffi::{c_char, c_int};
+    use std::sync::{Mutex, MutexGuard, PoisonError};
+
+    /// Serialises tests: the combat subsystems' state is process-wide.
+    static SERIAL: Mutex<()> = Mutex::new(());
+
+    pub(crate) fn serial() -> MutexGuard<'static, ()> {
+        SERIAL.lock().unwrap_or_else(PoisonError::into_inner)
+    }
 
     /// Non-variadic stand-in: the logged text is not checked by unit tests.
     #[unsafe(no_mangle)]

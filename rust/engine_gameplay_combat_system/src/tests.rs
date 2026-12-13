@@ -17,6 +17,7 @@ const ZERO: Vec3 = v(0.0, 0.0, 0.0);
 
 #[test]
 fn a_null_world_is_refused_everywhere() {
+    let _guard = crate::test_stubs::serial();
     let null = ptr::null_mut();
     let e = Entity::new(1, 0);
     unsafe {
