@@ -3,11 +3,18 @@
 
 #include "../core/core.h"
 
-// DEMO-GRADE, NOT A SECURITY CONTROL. The XOR cipher, the 8-bit additive
-// "hash", the time-seeded LCG behind keys and salts, and the strcmp()
-// password check are placeholders. Do not use them to protect player data
-// or credentials. The tests in tests/encryption_test.c check round trips
-// and API contracts only; passing them says nothing about security.
+// SECURE DATA STORAGE (encryption_* below) is provided by the Rust crate
+// rust/engine_net_encryption:
+// - Player data is ChaCha20-Poly1305 with a versioned header, "GEPD2:" plus
+//   hex(nonce || ciphertext || tag). Keys are per player, derived with
+//   HKDF-SHA256 from an OS-random secret held in memory, and the player id
+//   is authenticated with the record.
+// - Legacy records (bare hex from the old XOR scheme) are still read, and
+//   every save writes v2. encryption_migrate_player_data rewrites one record.
+// - Passwords use Argon2id. Verification is constant time and still accepts
+//   legacy additive hashes, logging a warning so they can be re-hashed.
+// - Salts come from the OS generator.
+// The CryptoSystem / crypto_* declarations below have no implementation.
 
 // Encryption algorithms
 typedef enum {
@@ -177,9 +184,14 @@ size_t crypto_get_hash_size(HashAlgorithm algorithm);
 bool encryption_init(uint64_t key_rotation_interval_ms);
 void encryption_shutdown(void);
 
-// Player data encryption/decryption
+// Player data encryption/decryption. encrypted_output must hold
+// 6 + 2 * (12 + strlen(data) + 16) + 1 bytes or the call fails.
 bool encryption_encrypt_player_data(uint64_t player_id, const char* data, char* encrypted_output, size_t output_size);
 bool encryption_decrypt_player_data(uint64_t player_id, const char* encrypted_data, char* decrypted_output, size_t output_size);
+// True for a non-empty record in the legacy (XOR, unversioned) format.
+bool encryption_player_data_is_legacy(const char* encrypted_data);
+// Decrypts a record in either format and writes it again as format v2.
+bool encryption_migrate_player_data(uint64_t player_id, const char* encrypted_data, char* migrated_output, size_t output_size);
 
 // Password security
 bool encryption_hash_password(const char* password, const char* salt, char* hash_output, size_t output_size);

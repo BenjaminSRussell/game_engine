@@ -3,8 +3,9 @@
  * Player-data encrypt/decrypt, password hashing, and key rotation.
  * Links the Rust port (libengine_rs, rust/engine_net_encryption); does not
  * link Engine.
- * Demo-grade crypto: these checks cover round trips and API contracts.
- * Passing them is not evidence that the encryption is secure.
+ * Player data is ChaCha20-Poly1305 (format v2, "GEPD2:" header) and
+ * passwords are Argon2id; the Rust unit tests cover tampering, legacy
+ * records and migration in more depth.
  */
 
 #include "network/security/encryption.h"
@@ -110,17 +111,27 @@ int main(void) {
     expect_true(encryption_encrypt_player_data(player_id, plain, encrypted, sizeof(encrypted)),
                 "encrypt");
     expect_true(strcmp(encrypted, plain) != 0, "ciphertext is not plaintext");
-    expect_true(is_hex(encrypted), "ciphertext hex");
-    expect_true(strlen(encrypted) == strlen(plain) * 2, "ciphertext length");
+    expect_true(strncmp(encrypted, "GEPD2:", 6) == 0, "v2 header");
+    expect_true(is_hex(encrypted + 6), "ciphertext hex");
+    expect_true(strlen(encrypted) == 6 + 2 * (12 + strlen(plain) + 16), "ciphertext length");
+    expect_true(!encryption_player_data_is_legacy(encrypted), "v2 is not legacy");
+    expect_true(encryption_player_data_is_legacy("0a1b2c"), "bare hex is legacy");
+    expect_true(!encryption_encrypt_player_data(player_id, plain, encrypted_again, 6 + 2 * (12 + 14 + 16)),
+                "buffer one byte short");
 
     expect_true(encryption_encrypt_player_data(player_id, plain, encrypted_again, sizeof(encrypted_again)),
                 "encrypt again");
-    /* Not asserted: the demo XOR cipher gives the same bytes for the same key.
-     * That is a weakness of the demo, not a property to rely on. */
+    expect_true(strcmp(encrypted, encrypted_again) != 0, "fresh nonce per record");
 
     expect_true(encryption_decrypt_player_data(player_id, encrypted, decrypted, sizeof(decrypted)),
                 "decrypt");
     expect_true(strcmp(decrypted, plain) == 0, "round trip");
+    strcpy(after_rotate, encrypted);
+    after_rotate[20] = after_rotate[20] == '0' ? '1' : '0';
+    expect_true(!encryption_decrypt_player_data(player_id, after_rotate, decrypted, sizeof(decrypted)),
+                "tampered record rejected");
+    expect_true(!encryption_decrypt_player_data(player_id + 1, encrypted, decrypted, sizeof(decrypted)),
+                "another player's key rejected");
 
     encryption_get_statistics(&encryptions, &decryptions, &rotations);
     expect_true(encryptions == 2, "encryption count");
@@ -145,9 +156,8 @@ int main(void) {
                 "reject wrong salt");
 
     expect_true(encryption_rotate_player_key(player_id), "rotate player key");
-    expect_true(encryption_decrypt_player_data(player_id, encrypted, after_rotate, sizeof(after_rotate)),
-                "decrypt after rotate");
-    expect_true(strcmp(after_rotate, plain) != 0, "old ciphertext uses the new key");
+    expect_true(!encryption_decrypt_player_data(player_id, encrypted, after_rotate, sizeof(after_rotate)),
+                "old record fails authentication after rotation");
     expect_true(encryption_encrypt_player_data(player_id, plain, encrypted_again, sizeof(encrypted_again)),
                 "encrypt after rotate");
     expect_true(strcmp(encrypted, encrypted_again) != 0, "rotated key changes ciphertext");
@@ -163,7 +173,7 @@ int main(void) {
 
     encryption_get_statistics(&encryptions, &decryptions, &rotations);
     expect_true(encryptions == 3, "encryption count after rotate");
-    expect_true(decryptions == 4, "decryption count after rotate");
+    expect_true(decryptions == 3, "decryption count after rotate");
     expect_true(rotations == 2, "player and master rotations");
 
     encryption_update_key_rotation_interval(0);
@@ -178,6 +188,13 @@ int main(void) {
     expect_true(strcmp(decrypted, plain) == 0, "round trip after re-init");
     encryption_get_statistics(&encryptions, &decryptions, &rotations);
     expect_true(encryptions == 1 && decryptions == 1 && rotations == 0, "stats reset on init");
+    expect_true(encryption_migrate_player_data(player_id, encrypted, encrypted_again, sizeof(encrypted_again)),
+                "migrate");
+    expect_true(strncmp(encrypted_again, "GEPD2:", 6) == 0 && strcmp(encrypted_again, encrypted) != 0,
+                "migrated record is fresh v2");
+    expect_true(encryption_decrypt_player_data(player_id, encrypted_again, decrypted, sizeof(decrypted)),
+                "decrypt migrated");
+    expect_true(strcmp(decrypted, plain) == 0, "migrated round trip");
     encryption_shutdown();
 
     printf("ok\n");

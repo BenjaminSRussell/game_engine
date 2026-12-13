@@ -93,7 +93,6 @@ mesh_t* mesh_load_from_memory(const void* data, size_t size, mesh_format_e forma
 mesh_t* mesh_load_from_stream(FILE* stream, mesh_format_e format, const mesh_load_options_t* options);
 
 // Format-specific loaders
-mesh_t* mesh_load_obj(const char* filepath, const mesh_load_options_t* options);
 mesh_t* mesh_load_fbx(const char* filepath, const mesh_load_options_t* options);
 mesh_t* mesh_load_gltf(const char* filepath, const mesh_load_options_t* options);
 mesh_t* mesh_load_ply(const char* filepath, const mesh_load_options_t* options);

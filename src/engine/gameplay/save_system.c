@@ -26,6 +26,8 @@ typedef struct {
 } SaveSlot;
 
 static SaveSlot g_save_slots[MAX_SAVE_SLOTS];
+
+u32 save_get_slot_count(void);
 static u8 g_save_buffer[SAVE_BUFFER_SIZE];
 
 // Clock used for save timestamps. Defaults to time(NULL); tests inject a
@@ -178,7 +180,8 @@ bool load_game(u32 slot, void *out_data, u32 max_size, u32 *out_size) {
     // Validate header
     if (memcmp(header.magic, SAVE_MAGIC, 8) == 0 &&
         header.version == SAVE_VERSION &&
-        header.uncompressed_size <= max_size) {
+        header.uncompressed_size <= max_size &&
+        header.uncompressed_size <= SAVE_BUFFER_SIZE) {
       
       // Read data
       if (fread(g_save_buffer, header.uncompressed_size, 1, file) == 1) {

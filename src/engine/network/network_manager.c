@@ -19,6 +19,9 @@
 #define MAX_CLIENTS 64
 #define HEARTBEAT_INTERVAL 5.0f
 #define CONNECTION_TIMEOUT 10.0f
+// Slots one source IP may hold (any port). Above 1 so a few players behind one
+// NAT can still join; far below MAX_CLIENTS so one host cannot fill the server.
+#define MAX_CLIENTS_PER_ADDRESS 4
 #define MAX_BACKUP_SERVERS 4
 
 typedef struct {
@@ -26,7 +29,7 @@ typedef struct {
   uint32_t client_id;
   char username[MAX_USERNAME_LENGTH];
   bool connected;
-  float last_heartbeat;
+  float last_heartbeat; // seconds since the last packet from this client
   uint16_t next_sequence;
   uint16_t expected_sequence;
   FragmentBuffer fragment_buffer;
@@ -74,12 +77,16 @@ static uint64_t get_timestamp_ms(void) {
   return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
 }
 
-static bool address_equal(const NetAddress *a, const NetAddress *b) {
-  if (!a || !b || a->port != b->port || a->type != b->type)
+static bool address_same_host(const NetAddress *a, const NetAddress *b) {
+  if (!a || !b || a->type != b->type)
     return false;
   if (a->type == NET_ADDR_IPV6)
     return memcmp(a->ip6, b->ip6, 16) == 0;
   return a->host == b->host;
+}
+
+static bool address_equal(const NetAddress *a, const NetAddress *b) {
+  return a && b && a->port == b->port && address_same_host(a, b);
 }
 
 static NetworkClient *get_client_by_address(const NetAddress *from) {
@@ -96,6 +103,7 @@ static NetworkClient *get_client_by_address(const NetAddress *from) {
 
 static void network_server_handle_packet(const NetAddress *from,
                                          const Packet *packet);
+static void drop_client(NetworkClient *client);
 static void network_client_handle_packet(const NetAddress *from,
                                          const Packet *packet);
 
@@ -493,8 +501,13 @@ int network_update(float delta_time) {
 
     g_network.stats.packets_received++;
     g_network.stats.bytes_received += (uint64_t)bytes_received;
-    if (!g_network.is_server)
+    if (!g_network.is_server) {
       g_network.time_since_last_packet = 0;
+    } else {
+      NetworkClient *known = get_client_by_address(&from);
+      if (known)
+        known->last_heartbeat = 0.0f;
+    }
 
     if (!packet_init_read(&packet, buffer, (uint16_t)bytes_received)) {
       LOG_WARN_CAT(LOG_CAT_NETWORK, "Received invalid packet");
@@ -543,6 +556,21 @@ int network_update(float delta_time) {
     g_network.last_heartbeat_sent = 0.0f;
   }
 
+  if (g_network.is_server) {
+    uint32_t i;
+    for (i = 0; i < MAX_CLIENTS; i++) {
+      NetworkClient *c = &g_network.clients[i];
+      if (!c->connected)
+        continue;
+      c->last_heartbeat += delta_time;
+      if (c->last_heartbeat > CONNECTION_TIMEOUT) {
+        LOG_WARN_CAT(LOG_CAT_NETWORK, "Client timed out: %s (ID: %u)",
+                     c->username, c->client_id);
+        drop_client(c);
+      }
+    }
+  }
+
   if (!g_network.is_server && g_network.is_running &&
       g_network.time_since_last_packet > CONNECTION_TIMEOUT) {
     LOG_WARN_CAT(LOG_CAT_NETWORK, "Connection timed out");
@@ -572,6 +600,25 @@ bool network_is_valid_port(uint16_t port) { return port > 0 && port <= 65535; }
 
 uint32_t network_get_local_ip(void) { return inet_addr("127.0.0.1"); }
 
+static void send_auth_response(const NetAddress *to, uint32_t client_id,
+                               uint8_t success, const char *message) {
+  Packet response;
+  uint16_t size;
+  packet_init_write(&response, PACKET_TYPE_AUTH_RESPONSE, 0);
+  packet_write_u32(&response, client_id);
+  packet_write_u8(&response, success);
+  packet_write_string(&response, message);
+  size = packet_finalize(&response);
+  socket_send(g_network.socket, to, response.buffer, size);
+}
+
+// Frees a server slot. Same effect as a client DISCONNECT.
+static void drop_client(NetworkClient *client) {
+  client->connected = false;
+  if (g_network.client_count > 0)
+    g_network.client_count--;
+}
+
 static void network_server_handle_packet(const NetAddress *from,
                                          const Packet *packet) {
   PacketHeader header = packet_get_header(packet);
@@ -581,33 +628,50 @@ static void network_server_handle_packet(const NetAddress *from,
   case PACKET_TYPE_CONNECT: {
     char username[MAX_USERNAME_LENGTH];
     uint32_t i;
+    uint32_t same_host = 0;
+    NetworkClient *slot = NULL;
     if (!packet_read_string((Packet *)packet, username, sizeof(username)))
       break;
-    for (i = 0; i < MAX_CLIENTS; i++) {
-      Packet response;
-      uint16_t size;
-      if (g_network.clients[i].connected)
-        continue;
-      g_network.clients[i].address = *from;
-      g_network.clients[i].client_id = g_network.next_client_id++;
-      strncpy(g_network.clients[i].username, username, MAX_USERNAME_LENGTH - 1);
-      g_network.clients[i].username[MAX_USERNAME_LENGTH - 1] = '\0';
-      g_network.clients[i].connected = true;
-      g_network.clients[i].last_heartbeat = 0.0f;
-      memset(&g_network.clients[i].fragment_buffer, 0,
-             sizeof(g_network.clients[i].fragment_buffer));
-      g_network.client_count++;
 
-      packet_init_write(&response, PACKET_TYPE_AUTH_RESPONSE, 0);
-      packet_write_u32(&response, g_network.clients[i].client_id);
-      packet_write_u8(&response, 1);
-      packet_write_string(&response, "Connected");
-      size = packet_finalize(&response);
-      socket_send(g_network.socket, from, response.buffer, size);
-      LOG_INFO_CAT(LOG_CAT_NETWORK, "Client connected: %s (ID: %u)", username,
-                   g_network.clients[i].client_id);
+    // A retried CONNECT from a connected address+port keeps its slot.
+    client = get_client_by_address(from);
+    if (client) {
+      client->last_heartbeat = 0.0f;
+      send_auth_response(from, client->client_id, 1, "Connected");
       break;
     }
+
+    for (i = 0; i < MAX_CLIENTS; i++) {
+      if (!g_network.clients[i].connected) {
+        if (!slot)
+          slot = &g_network.clients[i];
+      } else if (address_same_host(&g_network.clients[i].address, from)) {
+        same_host++;
+      }
+    }
+    if (same_host >= MAX_CLIENTS_PER_ADDRESS) {
+      LOG_WARN_CAT(LOG_CAT_NETWORK, "Refusing CONNECT: %u slots already held "
+                   "by that address", same_host);
+      send_auth_response(from, 0, 0, "Too many connections from address");
+      break;
+    }
+    if (!slot) {
+      send_auth_response(from, 0, 0, "Server full");
+      break;
+    }
+
+    slot->address = *from;
+    slot->client_id = g_network.next_client_id++;
+    strncpy(slot->username, username, MAX_USERNAME_LENGTH - 1);
+    slot->username[MAX_USERNAME_LENGTH - 1] = '\0';
+    slot->connected = true;
+    slot->last_heartbeat = 0.0f;
+    memset(&slot->fragment_buffer, 0, sizeof(slot->fragment_buffer));
+    g_network.client_count++;
+
+    send_auth_response(from, slot->client_id, 1, "Connected");
+    LOG_INFO_CAT(LOG_CAT_NETWORK, "Client connected: %s (ID: %u)", username,
+                 slot->client_id);
     break;
   }
 
@@ -624,9 +688,7 @@ static void network_server_handle_packet(const NetAddress *from,
     if (client) {
       LOG_INFO_CAT(LOG_CAT_NETWORK, "Client disconnected: %s (ID: %u)",
                    client->username, client->client_id);
-      client->connected = false;
-      if (g_network.client_count > 0)
-        g_network.client_count--;
+      drop_client(client);
     }
     break;
   }
