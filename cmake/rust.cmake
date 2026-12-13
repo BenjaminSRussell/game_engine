@@ -499,6 +499,18 @@ set(ENGINE_RS_COMBAT_SYSTEM_SYMBOLS
 set(ENGINE_RS_COMBAT_SYSTEM_C_REFERENCE_SOURCES
     src/engine/gameplay/combat_system_impl.c)
 
+# src/engine/gameplay/gameplay_abilities.c, now provided by
+# rust/engine_gameplay_abilities. It holds no process-wide state.
+set(ENGINE_RS_GAMEPLAY_ABILITIES_SYMBOLS
+    gas_create_component gas_destroy_component gas_give_ability gas_grant_ability
+    gas_apply_effect_to_self gas_try_activate_ability gas_activate_ability
+    gas_can_activate gas_cancel_ability gas_get_ability_stats gas_update
+    gas_add_attribute gas_set_attribute_value gas_get_attribute_value gas_remove_effect
+    gas_has_tag)
+
+set(ENGINE_RS_GAMEPLAY_ABILITIES_C_REFERENCE_SOURCES
+    src/engine/gameplay/gameplay_abilities.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
