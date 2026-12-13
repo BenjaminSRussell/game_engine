@@ -7,4 +7,7 @@ engine_rs_add_parity_test(test_tcp_socket_parity
     SOURCE ${CMAKE_SOURCE_DIR}/tests/parity/tcp_socket_parity_test.c
     C_SOURCES ${ENGINE_RS_NET_TCP_C_REFERENCE_SOURCES}
     SYMBOLS ${ENGINE_RS_NET_TCP_SYMBOLS})
-set_tests_properties(test_tcp_socket_parity PROPERTIES TIMEOUT 300)
+# Both socket parity tests use loopback ports; one stray datagram from the
+# other changes counts and errors, so ctest -j never runs them together.
+set_tests_properties(test_tcp_socket_parity PROPERTIES TIMEOUT 300
+    RESOURCE_LOCK parity_loopback_sockets)

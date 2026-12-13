@@ -28,6 +28,7 @@
  */
 
 #include "include/network/transport/tcp_socket.h"
+#include "loopback_barrier.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -213,6 +214,7 @@ static bool g_would_block[2];
 
 #define BOTH(CALL_C, CALL_R)                                                   \
   do {                                                                         \
+    loopback_barrier();                                                        \
     memset(g_log, 0, sizeof g_log);                                            \
     g_side = SIDE_C;                                                           \
     errno = 0;                                                                 \
@@ -657,6 +659,8 @@ int main(void) {
     address_step();
   }
 
+  /* The socket part settles loopback before every compared call. */
+  loopback_barrier_open();
   for (g_seed = 1; g_seed <= seeds; g_seed++) {
     g_rng = g_seed * 2246822519u + 5;
     g_port_count = 0;
