@@ -569,7 +569,8 @@ set(_ENGINE_RS_PORTED_GAMEPLAY
     combat/hitbox
     combat/projectile
     combat/health
-    combat/damage_system)
+    combat/damage_system
+    magic/spell_system)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()

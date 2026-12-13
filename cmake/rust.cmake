@@ -428,6 +428,16 @@ set(ENGINE_RS_GAMEPLAY_DAMAGE_SYMBOLS
 set(ENGINE_RS_GAMEPLAY_DAMAGE_C_REFERENCE_SOURCES
     src/engine/gameplay/combat/damage_system.c)
 
+# src/engine/gameplay/magic/spell_system.c, now provided by
+# rust/engine_gameplay_spell (spell.rs).
+set(ENGINE_RS_GAMEPLAY_SPELL_SYMBOLS
+    spell_system_init spell_system_shutdown spell_system_register_spell
+    spell_system_register_combination spell_system_combine spell_system_get_spell
+    spell_system_get_element_name)
+
+set(ENGINE_RS_GAMEPLAY_SPELL_C_REFERENCE_SOURCES
+    src/engine/gameplay/magic/spell_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

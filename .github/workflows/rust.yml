@@ -52,6 +52,9 @@ on:
       - 'tests/parity/damage_system_parity_test.c'
       - 'tests/registry/test_damage_system_parity.cmake'
       - 'rust/engine_gameplay_damage/**'
+      - 'tests/parity/spell_system_parity_test.c'
+      - 'tests/registry/test_spell_system_parity.cmake'
+      - 'rust/engine_gameplay_spell/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -191,5 +194,7 @@ jobs:
       run: ./build/test_health_parity
     - name: Damage system parity
       run: ./build/test_damage_system_parity
+    - name: Spell system parity
+      run: ./build/test_spell_system_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
