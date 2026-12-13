@@ -9,6 +9,8 @@
 )]
 
 mod c;
+#[cfg(test)]
+mod golden_tests;
 pub mod player_combat;
 #[cfg(test)]
 mod tests;
@@ -45,6 +47,32 @@ mod test_stubs {
         attacks: 0,
     });
 
+    /// Switches and records the golden test needs; all off by default, so the
+    /// unit tests see the plain fake world.
+    pub(crate) struct Extra {
+        pub no_health: [bool; 4],
+        pub no_transform: [bool; 4],
+        pub last_attacker: u32,
+        pub last_position: Vec3,
+        pub last_direction: Vec3,
+        pub last_damage: f32,
+        pub last_range: f32,
+    }
+
+    impl Extra {
+        pub(crate) const OFF: Self = Self {
+            no_health: [false; 4],
+            no_transform: [false; 4],
+            last_attacker: 0,
+            last_position: Vec3::ZERO,
+            last_direction: Vec3::ZERO,
+            last_damage: 0.0,
+            last_range: 0.0,
+        };
+    }
+
+    pub(crate) static EXTRA: Mutex<Extra> = Mutex::new(Extra::OFF);
+
     fn index(e: Entity) -> Option<usize> {
         let i = e.id() as usize;
         (i < 4).then_some(i)
@@ -73,12 +101,15 @@ mod test_stubs {
     #[unsafe(no_mangle)]
     extern "C" fn ecs_get_component(_world: *mut World, e: Entity, id: u32) -> *mut c_void {
         let mut f = FAKE.lock().unwrap_or_else(PoisonError::into_inner);
+        let x = EXTRA.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(i) = index(e) else {
             return core::ptr::null_mut();
         };
         match id {
-            crate::c::HEALTH_COMPONENT_ID => (&mut f.health[i] as *mut HealthComponent).cast(),
-            crate::c::TRANSFORM_COMPONENT_ID => {
+            crate::c::HEALTH_COMPONENT_ID if !x.no_health[i] => {
+                (&mut f.health[i] as *mut HealthComponent).cast()
+            }
+            crate::c::TRANSFORM_COMPONENT_ID if !x.no_transform[i] => {
                 (&mut f.transform[i] as *mut TransformComponent).cast()
             }
             _ => core::ptr::null_mut(),
@@ -89,13 +120,19 @@ mod test_stubs {
     extern "C" fn combat_create_melee_attack(
         _world: *mut World,
         attacker: Entity,
-        _position: Vec3,
-        _direction: Vec3,
-        _damage: f32,
-        _range: f32,
+        position: Vec3,
+        direction: Vec3,
+        damage: f32,
+        range: f32,
     ) -> Entity {
         let mut f = FAKE.lock().unwrap_or_else(PoisonError::into_inner);
         f.attacks += 1;
+        let mut x = EXTRA.lock().unwrap_or_else(PoisonError::into_inner);
+        x.last_attacker = attacker.id();
+        x.last_position = position;
+        x.last_direction = direction;
+        x.last_damage = damage;
+        x.last_range = range;
         if f.attack_ok {
             Entity::new(attacker.id() + 100, 0)
         } else {

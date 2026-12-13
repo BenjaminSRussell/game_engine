@@ -1,0 +1,2361 @@
+register transform 48 0
+register rigidbody 1 1
+register npc 1 2
+register health 20 3
+register player 1 4
+register shield 1 5
+register enemy_ai 1 6
+register hunger 1 7
+register equipment 1 8
+register dialogue 1 9
+register hitbox 96 10
+register damage 44 11
+register resistance 1 12
+register projectile 176 13
+register status 388 14
+register ability 20 15
+register combo 16 16
+register area_effect 24 17
+init_null 0
+init 1
+attacker 1 1
+near 2 1
+edge 3 1
+far 4 1
+bare 5 1
+melee 6 1
+melee_null 0 0
+projectile 7 1
+projectile_null 0 0
+ability 8 1
+ability_null 0 0
+status 1
+status_null 0
+after_attacks
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+start_combo 1
+advance_combo 1
+advance_combo_2 1
+advance_no_combo 0
+start_combo_null 0
+advance_combo_null 0
+after_combo
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 7
+   combo.timer 40000000
+   combo.count 2
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+after_combos_0_5
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 7
+   combo.timer 40000000
+   combo.count 2
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+after_combos_2_0
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 7
+   combo.timer 40000000
+   combo.count 2
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+advance_expired 1
+restart_combo 1
+advance_restarted 1
+after_restart
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+after_area
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+after_area_0_25
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+events_0_25
+  count 0
+events_0_5
+  count 0
+after_area_expired
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+events_expired
+  count 0
+after_hitboxes_0_25
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 1
+   hitbox 1
+   projectile 0
+   damage.base 41480000
+   damage.type 1
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+after_hitboxes_0_5
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 9
+   combo.timer 40000000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+reinit 1
+restart_combo_2 1
+advance_combo_3 1
+phase2_combos_0_5
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 11
+   combo.timer 3fc00000
+   combo.count 1
+   combo.active 1
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+phase2_combos_2_0
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 0
+   combo.timer bf000000
+   combo.count 0
+   combo.active 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+advance_expired_2 0
+phase2_area_0_25
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 0
+   combo.timer bf000000
+   combo.count 0
+   combo.active 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3f400000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+phase2_events_0_25
+  count 2
+  source 1 1
+   target 2 1
+   base 40200000
+   final 40200000
+   type 2
+   flags 256
+  source 1 1
+   target 3 1
+   base 40200000
+   final 40200000
+   type 2
+   flags 256
+phase2_area_0_5
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 0
+   combo.timer bf000000
+   combo.count 0
+   combo.active 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 6 2
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3fc00000
+    y 3fc00000
+    z 3fc00000
+   hitbox 0
+   projectile 0
+   damage.base 40800000
+   damage.type 3
+   damage.flags 256
+   damage.source 2 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 3fc00000
+   area.duration 3f000000
+   area.dps 40800000
+   area.type 3
+   area.source 2 1
+   area.allies 0
+   area.enemies 1
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+  entity 9 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 40400000
+    y 40400000
+    z 40400000
+   hitbox 0
+   projectile 0
+   damage.base 41200000
+   damage.type 2
+   damage.flags 256
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   area.radius 40400000
+   area.duration 3e800000
+   area.dps 41200000
+   area.type 2
+   area.source 1 1
+   area.allies 0
+   area.enemies 1
+phase2_events_0_5
+  count 5
+  source 1 1
+   target 6 2
+   base 40a00000
+   final 40a00000
+   type 2
+   flags 256
+  source 1 1
+   target 2 1
+   base 40a00000
+   final 40a00000
+   type 2
+   flags 256
+  source 1 1
+   target 3 1
+   base 40a00000
+   final 40a00000
+   type 2
+   flags 256
+  source 2 1
+   target 9 1
+   base 40000000
+   final 40000000
+   type 3
+   flags 256
+  source 2 1
+   target 1 1
+   base 40000000
+   final 40000000
+   type 3
+   flags 256
+phase2_area_expired
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 0
+   combo.timer bf000000
+   combo.count 0
+   combo.active 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+phase2_events_expired
+  count 0
+phase2_hitboxes
+  entity 1 1
+   position
+    x 00000000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   combo.current 0
+   combo.timer bf000000
+   combo.count 0
+   combo.active 0
+  entity 2 1
+   position
+    x 3f800000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 3 1
+   position
+    x 00000000
+    y 40400000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 4 1
+   position
+    x 41200000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+  entity 5 1
+   hitbox 0
+   projectile 0
+  entity 7 1
+   hitbox 0
+   projectile 1
+   damage.base 40e00000
+   damage.type 2
+   damage.flags 32
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+  entity 8 1
+   position
+    x 40a00000
+    y 00000000
+    z 00000000
+   rotation.x 00000000
+   rotation.y 00000000
+   rotation.z 00000000
+   rotation.w 3f800000
+   scale
+    x 3f800000
+    y 3f800000
+    z 3f800000
+   hitbox 0
+   projectile 0
+   damage.base 41f00000
+   damage.type 7
+   damage.flags 768
+   damage.source 1 1
+   damage.crit_chance 00000000
+   damage.crit_mult 00000000
+   damage.armor_pen 00000000
+   damage.knockback 00000000
+   damage.is_dot 0
+   damage.dot_duration 00000000
+   damage.dot_interval 00000000
+   ability.id 42
+   ability.caster 1 1
+   ability.cooldown 00000000
+   ability.channeling 0
+   ability.channel_time 00000000
+end 0
