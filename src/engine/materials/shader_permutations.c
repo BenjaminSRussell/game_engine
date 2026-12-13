@@ -65,12 +65,18 @@ char *shader_generate_source(const char *base_source,
     char *defines = NULL;
     u32 defines_count = 0;
     shader_permutation_to_defines(permutation, &defines, &defines_count);
+    if (!defines) return NULL;
 
     size_t base_len = strlen(base_source);
     size_t defines_len = defines ? strlen(defines) : 0;
     // defines usually needs newlines
 
     char *final_source = (char*)MALLOC(base_len + defines_len + 64); // + safety
+    if (!final_source) {
+        LOG_ERROR("shader_generate_source: out of memory");
+        FREE(defines);
+        return NULL;
+    }
     final_source[0] = '\0';
 
     if (defines) {
@@ -88,6 +94,12 @@ void shader_permutation_to_defines(ShaderPermutation perm, char **out_defines, u
     // Estimate size
     size_t buffer_size = 1024;
     char *buffer = (char*)MALLOC(buffer_size);
+    if (!buffer) {
+        LOG_ERROR("shader_permutation_to_defines: out of memory");
+        *out_defines = NULL;
+        *count = 0;
+        return;
+    }
     buffer[0] = '\0';
 
     u32 c = 0;
@@ -132,7 +144,12 @@ ShaderVariant *shader_variant_get_or_compile(ShaderVariantCache *cache, ShaderPe
     // Not found, create new
     if (cache->variant_count >= cache->variant_capacity) {
         u32 new_cap = cache->variant_capacity == 0 ? 4 : cache->variant_capacity * 2;
-        cache->variants = (ShaderVariant*)REALLOC(cache->variants, new_cap * sizeof(ShaderVariant));
+        ShaderVariant *grown = (ShaderVariant*)REALLOC(cache->variants, new_cap * sizeof(ShaderVariant));
+        if (!grown) {
+            LOG_ERROR("shader_variant_get_or_compile: out of memory growing variant cache");
+            return NULL;
+        }
+        cache->variants = grown;
         cache->variant_capacity = new_cap;
     }
 
