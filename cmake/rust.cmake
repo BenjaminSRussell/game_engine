@@ -603,6 +603,15 @@ set(ENGINE_RS_CORE_STRING_SYMBOLS
 set(ENGINE_RS_CORE_STRING_C_REFERENCE_SOURCES
     src/engine/core/string_utils.c)
 
+# src/engine/core/utils.c: the array and error helpers are now provided by
+# rust/engine_core_utils. The clock and stopwatch functions moved to
+# src/engine/core/clock.c and stay in C.
+set(ENGINE_RS_CORE_UTILS_SYMBOLS
+    array_shuffle array_bsearch error_code_to_string)
+
+set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
+    src/engine/core/utils.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
