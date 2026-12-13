@@ -15,12 +15,22 @@ mod abilities;
 mod c;
 pub use abilities::*;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, for `cargo test`.
 #[cfg(test)]
 mod test_stubs {
     use core::ffi::{c_char, c_int};
+    use std::sync::{Mutex, MutexGuard, PoisonError};
+
+    /// Serialises tests that count callback calls in process-wide statics.
+    static SERIAL: Mutex<()> = Mutex::new(());
+
+    pub(crate) fn serial() -> MutexGuard<'static, ()> {
+        SERIAL.lock().unwrap_or_else(PoisonError::into_inner)
+    }
 
     /// Non-variadic stand-in: the logged text is not checked by unit tests.
     #[unsafe(no_mangle)]

@@ -16,6 +16,8 @@
 mod c;
 pub mod food;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, the clock and the test lock, for `cargo test`.
