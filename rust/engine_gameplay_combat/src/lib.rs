@@ -12,6 +12,8 @@
 )]
 
 mod c;
+#[cfg(test)]
+mod golden_tests;
 pub mod hitbox;
 pub mod projectile;
 #[cfg(test)]
