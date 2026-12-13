@@ -17,8 +17,9 @@ use super::*;
 
 const GOLDEN: &str = include_str!("../../../tests/golden/cinematics.golden");
 
-/// The crate keeps one global sequence table, so these tests run one at a time.
-static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// The crate keeps one global sequence table, so these tests run one at a time
+/// (the lock is shared with the lifecycle tests).
+use super::TEST_SERIAL as SERIAL;
 
 /// Intentional divergence from C: `cinematic_update_actor`,
 /// `cinematic_check_trigger` and `cinematic_execute_action` dereference the

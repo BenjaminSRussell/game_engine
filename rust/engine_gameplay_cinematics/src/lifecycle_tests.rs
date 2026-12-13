@@ -1,11 +1,9 @@
 //! Lifecycle tests for the cinematic table: create, find, shots, play, update, skip and stop. The table is one global
 //! (as in the C file), so these tests take a shared lock and run one at a time.
 
+use super::TEST_SERIAL as SERIAL;
 use super::*;
 use std::ffi::CString;
-use std::sync::Mutex as TestMutex;
-
-static SERIAL: TestMutex<()> = TestMutex::new(());
 
 fn fresh() -> std::sync::MutexGuard<'static, ()> {
     let guard = SERIAL.lock().unwrap_or_else(|p| p.into_inner());
