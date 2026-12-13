@@ -606,6 +606,7 @@ endforeach()
 # Core modules moved to Rust (rust/engine_core_*). The C files stay as the
 # parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_CORE
+    config
     containers/hashmap
     string_utils
     utils)
