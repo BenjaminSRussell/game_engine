@@ -26,7 +26,7 @@ const ALIVE: HealthComponent = HealthComponent {
 };
 
 fn vec(x: f32, y: f32, z: f32) -> Vec3 {
-    Vec3 { x, y, z }
+    Vec3::new(x, y, z)
 }
 
 fn fake() -> std::sync::MutexGuard<'static, Fake> {
