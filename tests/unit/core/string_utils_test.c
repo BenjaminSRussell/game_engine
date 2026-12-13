@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 
 /* Defined in string_utils.c but not declared in string_utils.h. */
 char *string_concat(const char *str1, const char *str2);
@@ -272,6 +273,60 @@ static void test_split(void) {
   string_free_array(NULL, 0);
 }
 
+/* Review L3: the edge cases string_utils.c got wrong. */
+static void test_review_l3_edge_cases(void) {
+  /* string_format: vsnprintf fails (-1) on a wide string it can't convert (a lone
+   * UTF-16 surrogate). That must be reported as NULL, not returned as a buffer
+   * with undefined contents. */
+  char *f = string_format("%ls", L"\xD800");
+  CHECK(f == NULL);
+  free(f);
+
+  /* string_equals_case_insensitive: bytes >= 0x80 (negative as char) are fine. */
+  CHECK(string_equals_case_insensitive("\xC4x", "\xC4X"));
+  CHECK(!string_equals_case_insensitive("\xC4", "\xC5"));
+
+  /* string_split must not disturb a caller's own strtok() in progress. */
+  char line[] = "one two";
+  char *first = strtok(line, " ");
+  u32 count = 0;
+  char **parts = string_split("a,b", ",", &count);
+  CHECK(count == 2);
+  string_free_array(parts, count);
+  char *second = strtok(NULL, " ");
+  CHECK(same_string(first, "one"));
+  CHECK(same_string(second, "two"));
+
+  /* string_split: only delimiters gives zero tokens: a valid array, count 0. */
+  count = 99;
+  parts = string_split(",,,", ",", &count);
+  CHECK(parts != NULL && count == 0);
+  string_free_array(parts, count);
+  count = 99;
+  parts = string_split("", ",", &count);
+  CHECK(parts != NULL && count == 0);
+  string_free_array(parts, count);
+
+  /* Leading, trailing and repeated delimiters are skipped, as with strtok. */
+  parts = string_split(",,a,,b,", ",", &count);
+  CHECK(parts != NULL && count == 2);
+  if (parts && count == 2) {
+    CHECK(same_string(parts[0], "a"));
+    CHECK(same_string(parts[1], "b"));
+  }
+  string_free_array(parts, count);
+
+  /* Several delimiter characters, as with strtok. */
+  parts = string_split("k=v;x", "=;", &count);
+  CHECK(parts != NULL && count == 3);
+  if (parts && count == 3) {
+    CHECK(same_string(parts[0], "k"));
+    CHECK(same_string(parts[1], "v"));
+    CHECK(same_string(parts[2], "x"));
+  }
+  string_free_array(parts, count);
+}
+
 int main(void) {
   test_duplicate();
   test_length();
@@ -286,6 +341,7 @@ int main(void) {
   test_hash();
   test_case_conversion();
   test_split();
+  test_review_l3_edge_cases();
 
   if (g_failures != 0) {
     fprintf(stderr, "string_utils: %d of %d checks failed\n", g_failures,
