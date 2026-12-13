@@ -41,6 +41,7 @@ engine_gameplay_combat = { path = "../engine_gameplay_combat" }
 engine_gameplay_health = { path = "../engine_gameplay_health" }
 engine_gameplay_damage = { path = "../engine_gameplay_damage" }
 engine_gameplay_spell = { path = "../engine_gameplay_spell" }
+engine_gameplay_item = { path = "../engine_gameplay_item" }
 
 [lints]
 workspace = true

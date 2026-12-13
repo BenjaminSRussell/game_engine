@@ -7,7 +7,7 @@
 # libraries in the same binary would each carry a copy of std.
 [workspace]
 resolver = "3"
-members = ["rust/engine_math", "rust/engine_ecs", "rust/engine_net", "rust/engine_net_transport", "rust/engine_net_prediction", "rust/engine_net_rpc", "rust/engine_net_tcp", "rust/engine_net_protocol", "rust/engine_net_encryption", "rust/engine_net_anticheat", "rust/engine_net_lobby", "rust/engine_net_replication", "rust/engine_net_content", "rust/engine_net_socket", "rust/engine_net_udp", "rust/engine_net_connection", "rust/engine_net_state_sync", "rust/engine_net_snapshots", "rust/engine_net_perf", "rust/engine_gameplay_status", "rust/engine_gameplay_combat", "rust/engine_gameplay_health", "rust/engine_gameplay_damage", "rust/engine_gameplay_spell", "rust/engine_ffi"]
+members = ["rust/engine_math", "rust/engine_ecs", "rust/engine_net", "rust/engine_net_transport", "rust/engine_net_prediction", "rust/engine_net_rpc", "rust/engine_net_tcp", "rust/engine_net_protocol", "rust/engine_net_encryption", "rust/engine_net_anticheat", "rust/engine_net_lobby", "rust/engine_net_replication", "rust/engine_net_content", "rust/engine_net_socket", "rust/engine_net_udp", "rust/engine_net_connection", "rust/engine_net_state_sync", "rust/engine_net_snapshots", "rust/engine_net_perf", "rust/engine_gameplay_status", "rust/engine_gameplay_combat", "rust/engine_gameplay_health", "rust/engine_gameplay_damage", "rust/engine_gameplay_spell", "rust/engine_gameplay_item", "rust/engine_ffi"]
 
 [workspace.package]
 version = "0.1.0"
