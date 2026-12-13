@@ -61,14 +61,7 @@ fn a_non_player_cannot_attack() {
 #[test]
 fn dead_players_and_targets_are_refused() {
     let _guard = serial();
-    setup(
-        Vec3::ZERO,
-        Vec3 {
-            x: 1.0,
-            y: 0.0,
-            z: 0.0,
-        },
-    );
+    setup(Vec3::ZERO, Vec3::new(1.0, 0.0, 0.0));
     FAKE.lock().unwrap_or_else(|e| e.into_inner()).health[1].is_alive = false;
     assert!(!attack(1, 2));
 
@@ -81,22 +74,11 @@ fn dead_players_and_targets_are_refused() {
 #[test]
 fn targets_out_of_range_are_refused_and_in_range_ones_attack() {
     let _guard = serial();
-    setup(
-        Vec3::ZERO,
-        Vec3 {
-            x: 3.0,
-            y: 0.0,
-            z: 0.0,
-        },
-    );
+    setup(Vec3::ZERO, Vec3::new(3.0, 0.0, 0.0));
     assert!(!attack(1, 2), "3.0 is past the 2.5 range");
     assert_eq!(attacks(), 0);
 
-    FAKE.lock().unwrap_or_else(|e| e.into_inner()).transform[2].position = Vec3 {
-        x: 2.5,
-        y: 0.0,
-        z: 0.0,
-    };
+    FAKE.lock().unwrap_or_else(|e| e.into_inner()).transform[2].position = Vec3::new(2.5, 0.0, 0.0);
     assert!(attack(1, 2), "exactly the range is in range");
     assert_eq!(attacks(), 1);
 }
@@ -104,14 +86,7 @@ fn targets_out_of_range_are_refused_and_in_range_ones_attack() {
 #[test]
 fn a_failed_melee_attack_reports_false() {
     let _guard = serial();
-    setup(
-        Vec3::ZERO,
-        Vec3 {
-            x: 1.0,
-            y: 0.0,
-            z: 0.0,
-        },
-    );
+    setup(Vec3::ZERO, Vec3::new(1.0, 0.0, 0.0));
     FAKE.lock().unwrap_or_else(|e| e.into_inner()).attack_ok = false;
     assert!(!attack(1, 2));
     assert_eq!(attacks(), 1);

@@ -486,6 +486,19 @@ set(ENGINE_RS_PLAYER_COMBAT_SYMBOLS
 set(ENGINE_RS_PLAYER_COMBAT_C_REFERENCE_SOURCES
     src/engine/gameplay/combat/player_combat.c)
 
+# src/engine/gameplay/combat_system_impl.c, now provided by
+# rust/engine_gameplay_combat_system. The subsystems it calls are Rust on both
+# sides; the driver runs the two sides in separate phases.
+set(ENGINE_RS_COMBAT_SYSTEM_SYMBOLS
+    combat_system_init combat_system_shutdown combat_system_update
+    combat_system_update_hitboxes combat_create_melee_attack combat_fire_projectile
+    combat_create_ability_attack combat_apply_status_effect combat_create_area_effect
+    combat_start_combo combat_advance_combo combat_process_combos
+    combat_update_status_effects combat_process_area_effects)
+
+set(ENGINE_RS_COMBAT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat_system_impl.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

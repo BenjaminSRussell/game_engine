@@ -67,6 +67,9 @@ on:
       - 'tests/parity/player_combat_parity_test.c'
       - 'tests/registry/test_player_combat_parity.cmake'
       - 'rust/engine_gameplay_player_combat/**'
+      - 'tests/parity/combat_system_parity_test.c'
+      - 'tests/registry/test_combat_system_parity.cmake'
+      - 'rust/engine_gameplay_combat_system/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -216,5 +219,7 @@ jobs:
       run: ./build/test_food_system_parity
     - name: Player combat parity
       run: ./build/test_player_combat_parity
+    - name: Combat system parity
+      run: ./build/test_combat_system_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
