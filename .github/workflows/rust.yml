@@ -159,5 +159,7 @@ jobs:
       run: ./build/test_content_sharing_parity
     - name: UDP socket parity report
       run: ./build/test_socket_parity
+    - name: UDP transport parity report
+      run: ./build/test_udp_transport_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
