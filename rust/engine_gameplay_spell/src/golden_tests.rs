@@ -117,6 +117,10 @@ fn run_scenario() -> String {
     // SAFETY: every pointer is null or points at a live array from this scenario,
     // and the spell table is used from one thread (process-wide).
     unsafe {
+        // The C transcript starts in a fresh process. The spell table is
+        // process-wide, and another test can leave it initialised, so start
+        // from shutdown (a no-op when it is already down).
+        spell_system_shutdown();
         let fire = [FIRE];
         t.uint(
             "combine_before_init",
@@ -301,4 +305,18 @@ fn transcript_matches_c_reference_golden() {
             ),
         }
     }
+}
+
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    // SAFETY: the spell table is used from this thread only (serial guard).
+    unsafe {
+        spell_system_init();
+        let s = make_spell(
+            7, "left", "over", 1, 1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "x",
+        );
+        spell_system_register_spell(s);
+    }
+    assert_eq!(run_scenario(), GOLDEN);
 }
