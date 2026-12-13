@@ -592,6 +592,17 @@ set(ENGINE_RS_CORE_HASHMAP_SYMBOLS
 set(ENGINE_RS_CORE_HASHMAP_C_REFERENCE_SOURCES
     src/engine/core/containers/hashmap.c)
 
+# src/engine/core/string_utils.c, now provided by rust/engine_core_string,
+# except string_format (variadic), which moved to src/engine/core/string_format.c.
+set(ENGINE_RS_CORE_STRING_SYMBOLS
+    string_duplicate string_concat string_concat_n string_equals
+    string_equals_case_insensitive string_substring string_find_char
+    string_find_substring string_split string_trim string_to_lower
+    string_to_upper string_length string_hash string_free_array string_format)
+
+set(ENGINE_RS_CORE_STRING_C_REFERENCE_SOURCES
+    src/engine/core/string_utils.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
