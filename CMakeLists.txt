@@ -979,17 +979,20 @@ add_test(NAME test_encryption COMMAND test_encryption)
 
 # Wire header encode/decode and checksum validation.
 # Not add_engine_test: that macro links Engine, which does not build
-# (missing GLFW, then gpu_profiler.c). Compiles network_protocol.c directly.
+# (missing GLFW, then gpu_profiler.c). network_protocol.c moved to Rust
+# (rust/engine_net_protocol), so this links engine_rs. The test stubs the
+# logger.
 add_executable(test_network_protocol
     tests/network_protocol_test.c
-    src/engine/network/protocol/network_protocol.c
 )
 target_include_directories(test_network_protocol PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_network_protocol PRIVATE engine_rs m)
 add_test(NAME test_network_protocol COMMAND test_network_protocol)
+set_tests_properties(test_network_protocol PROPERTIES LABELS "rust")
 
 # Quaternion core math, now the Rust port in libengine_rs (rust/engine_math).
 # Not add_engine_test: that macro links Engine and
