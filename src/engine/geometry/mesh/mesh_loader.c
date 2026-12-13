@@ -86,7 +86,7 @@ mesh_t* mesh_load_obj(const char* filename) {
     vector_t positions; vector_init(&positions, sizeof(Vec3));
     vector_t texcoords; vector_init(&texcoords, sizeof(Vec2));
     vector_t normals;   vector_init(&normals, sizeof(Vec3));
-    vector_t final_vertices; vector_init(&final_vertices, sizeof(vertex_t));
+    vector_t final_vertices; vector_init(&final_vertices, sizeof(geometry_vertex_t));
     vector_t final_indices;  vector_init(&final_indices, sizeof(u32));
 
     vertex_node_t** hash_table = (vertex_node_t**)calloc(HASH_TABLE_SIZE, sizeof(vertex_node_t*));
@@ -199,14 +199,14 @@ mesh_t* mesh_load_obj(const char* filename) {
 
                     if (final_idx == (u32)-1) {
                         // Create new vertex
-                        vertex_t v = {0};
+                        geometry_vertex_t v = {0};
 
                         Vec3* pos_ptr = (Vec3*)vector_get(&positions, p - 1);
                         if (pos_ptr) v.position = *pos_ptr;
 
                         if (t > 0) {
                             Vec2* uv_ptr = (Vec2*)vector_get(&texcoords, t - 1);
-                            if (uv_ptr) v.uv = *uv_ptr;
+                            if (uv_ptr) v.texcoord = *uv_ptr;
                         }
 
                         if (n > 0) {
@@ -243,7 +243,7 @@ mesh_t* mesh_load_obj(const char* filename) {
         // Cleanup on failure
     } else {
         mesh_allocate_buffers(mesh, (u32)final_vertices.size, (u32)final_indices.size);
-        mesh_set_vertices(mesh, (vertex_t*)final_vertices.data, (u32)final_vertices.size, 0);
+        mesh_set_vertices(mesh, (geometry_vertex_t*)final_vertices.data, (u32)final_vertices.size, 0);
         mesh_set_indices(mesh, (u32*)final_indices.data, (u32)final_indices.size, 0);
 
         submesh_t sub = {0};
