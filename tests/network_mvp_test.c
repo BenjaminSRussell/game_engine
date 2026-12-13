@@ -208,12 +208,38 @@ static void test_rpc_body_and_ack(void) {
   rpc_shutdown();
 }
 
+/* Packet is only 2-byte aligned. Place one at a 2-mod-4 address and run the
+ * header-updating paths (finalize, compress and decompress flag updates). Before
+ * the fix these cast the buffer to PacketHeader* and UBSan reports a misaligned
+ * access. The header is read back through packet_get_header, which copies. */
+static void test_packet_header_unaligned(void) {
+  _Alignas(4) uint8_t raw[sizeof(Packet) + 4];
+  Packet *packet = (Packet *)(raw + 2);
+  uint8_t original[64];
+
+  printf("Testing packet header updates at a misaligned address...\n");
+  memset(original, 'B', sizeof(original));
+  packet_init_write(packet, PACKET_TYPE_WORLD_UPDATE, 0);
+  memcpy(&packet->buffer[packet->write_pos], original, sizeof(original));
+  packet->write_pos = (uint16_t)(packet->write_pos + sizeof(original));
+  packet_finalize(packet);
+  assert(packet_get_header(packet).data_size == sizeof(original));
+
+  assert(packet_compress(packet));
+  assert(packet_get_header(packet).flags & NET_PACKET_FLAG_COMPRESSED);
+  assert(packet_decompress(packet));
+  assert((packet_get_header(packet).flags & NET_PACKET_FLAG_COMPRESSED) == 0);
+  assert(memcmp(&packet->buffer[sizeof(PacketHeader)], original, sizeof(original)) == 0);
+  printf("  packet header updates at a misaligned address ok\n");
+}
+
 int main(void) {
   test_packet_type_ids();
   test_address_union();
   test_rle_roundtrip();
   test_fragment_roundtrip();
   test_rpc_body_and_ack();
+  test_packet_header_unaligned();
   printf("All network MVP tests passed.\n");
   return 0;
 }

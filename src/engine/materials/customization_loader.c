@@ -311,13 +311,13 @@ int material_load_from_file(const char* filename) {
             // Extract name
             char* name_start = strstr(line, "material_") + 9;
             char* name_end = strchr(name_start, ' ');
-            if (name_end) {
-                int name_len = name_end - name_start;
-                strncpy(mat->name, name_start, name_len);
-                mat->name[name_len] = '\0';
-            } else {
-                strcpy(mat->name, name_start);
+            size_t name_len = name_end ? (size_t)(name_end - name_start) : strlen(name_start);
+            /* The name field is 64 bytes: copy at most that, keeping room for the NUL. */
+            if (name_len >= sizeof(mat->name)) {
+                name_len = sizeof(mat->name) - 1;
             }
+            memcpy(mat->name, name_start, name_len);
+            mat->name[name_len] = ' ';
             
             // Parse material properties
             char* props_start = name_end ? name_end + 1 : "";
@@ -351,9 +351,8 @@ int material_load_from_file(const char* filename) {
             }
             
             g_material_count++;
-            LOG_DEBUG("Loaded material: %s (ID: %d)", mat->name, mat->id);
-        }
             loaded_count++;
+            LOG_DEBUG("Loaded material: %s (ID: %d)", mat->name, mat->id);
         }
     }
     

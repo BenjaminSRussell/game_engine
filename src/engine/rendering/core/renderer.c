@@ -232,7 +232,7 @@ bool renderer_initialize(Renderer *renderer) {
     return false;
 
   if (renderer->is_initialized) {
-    LOG_WARNING("Renderer already initialized");
+    LOG_WARN("Renderer already initialized");
     return true;
   }
 
