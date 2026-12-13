@@ -5,12 +5,37 @@
 //! static library. Add a line per module as modules move to Rust.
 
 pub use engine_ecs as ecs;
+pub use engine_gameplay_abilities as gameplay_abilities;
+pub use engine_gameplay_cinematics as gameplay_cinematics;
+pub use engine_gameplay_combat as gameplay_combat;
+pub use engine_gameplay_combat_system as gameplay_combat_system;
+pub use engine_gameplay_crafting as gameplay_crafting;
+pub use engine_gameplay_damage as gameplay_damage;
+pub use engine_gameplay_dialogue as gameplay_dialogue;
+pub use engine_gameplay_food as gameplay_food;
+pub use engine_gameplay_health as gameplay_health;
+pub use engine_gameplay_inventory as gameplay_inventory;
+pub use engine_gameplay_item as gameplay_item;
+pub use engine_gameplay_player_combat as gameplay_player_combat;
+pub use engine_gameplay_replay as gameplay_replay;
+pub use engine_gameplay_save as gameplay_save;
+pub use engine_gameplay_spell as gameplay_spell;
+pub use engine_gameplay_status as gameplay_status;
 pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_anticheat as net_anticheat;
+pub use engine_net_connection as net_connection;
+pub use engine_net_content as net_content;
 pub use engine_net_encryption as net_encryption;
+pub use engine_net_lobby as net_lobby;
+pub use engine_net_perf as net_perf;
 pub use engine_net_prediction as net_prediction;
 pub use engine_net_protocol as net_protocol;
+pub use engine_net_replication as net_replication;
 pub use engine_net_rpc as net_rpc;
+pub use engine_net_snapshots as net_snapshots;
+pub use engine_net_socket as net_socket;
+pub use engine_net_state_sync as net_state_sync;
 pub use engine_net_tcp as net_tcp;
 pub use engine_net_transport as net_transport;
+pub use engine_net_udp as net_udp;

@@ -888,33 +888,37 @@ add_test(NAME test_ui_animation_sequence COMMAND test_ui_animation_sequence)
 
 # Lobby state, players, mock discovery/join, and events.
 # Not add_engine_test: that macro links Engine, which does not build on
-# origin/main (missing GLFW, then gpu_profiler.c). Compiles lobby_system.c
-# directly and does not wrap transport RPC or entity-destroy packets.
+# origin/main (missing GLFW, then gpu_profiler.c). lobby_system.c moved to
+# Rust (rust/engine_net_lobby), so this links engine_rs. It does not wrap
+# transport RPC or entity-destroy packets.
 add_executable(test_network_lobby
     tests/network_lobby_test.c
-    src/engine/network/matchmaking/lobby_system.c
 )
 target_include_directories(test_network_lobby PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_network_lobby PRIVATE engine_rs m)
 add_test(NAME test_network_lobby COMMAND test_network_lobby)
+set_tests_properties(test_network_lobby PROPERTIES LABELS "rust")
 
 # Delta snapshots, ownership, relevancy, and snapshot ACKs.
 # Not add_engine_test: that macro links Engine, which does not build
-# (missing GLFW, then gpu_profiler.c). Compiles network_replication.c
-# directly and does not wrap RPC or entity-destroy payloads.
+# (missing GLFW, then gpu_profiler.c). network_replication.c moved to Rust
+# (rust/engine_net_snapshots), so this links engine_rs. The test stubs the
+# logger and the network manager's send functions.
 add_executable(test_network_replication
     tests/network_replication_test.c
-    src/engine/network/network_replication.c
 )
 target_include_directories(test_network_replication PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_network_replication PRIVATE engine_rs m)
 add_test(NAME test_network_replication COMMAND test_network_replication)
+set_tests_properties(test_network_replication PROPERTIES LABELS "rust")
 
 # IPv6 addresses, RLE, fragmentation, and a free RPC_ACK id.
 # Not add_engine_test: that macro links Engine, which does not build
@@ -1014,17 +1018,20 @@ set_tests_properties(test_quat_core PROPERTIES LABELS "rust")
 
 # Property replication, relevancy, and delta snapshots.
 # Not add_engine_test: that macro links Engine, which does not build
-# (missing GLFW, then gpu_profiler.c). Compiles net_replication.c directly.
+# (missing GLFW, then gpu_profiler.c). net_replication.c moved to Rust
+# (rust/engine_net_replication), so this links engine_rs. The test stubs
+# the logger.
 add_executable(test_net_replication
     tests/net_replication_test.c
-    src/engine/network/replication/net_replication.c
 )
 target_include_directories(test_net_replication PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_net_replication PRIVATE engine_rs m)
 add_test(NAME test_net_replication COMMAND test_net_replication)
+set_tests_properties(test_net_replication PROPERTIES LABELS "rust")
 
 # ===========================================
 # G-Buffer & Deferred Rendering Tests

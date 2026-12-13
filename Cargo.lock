@@ -129,16 +129,130 @@ name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
  "engine_ecs",
+ "engine_gameplay_abilities",
+ "engine_gameplay_cinematics",
+ "engine_gameplay_combat",
+ "engine_gameplay_combat_system",
+ "engine_gameplay_crafting",
+ "engine_gameplay_damage",
+ "engine_gameplay_dialogue",
+ "engine_gameplay_food",
+ "engine_gameplay_health",
+ "engine_gameplay_inventory",
+ "engine_gameplay_item",
+ "engine_gameplay_player_combat",
+ "engine_gameplay_replay",
+ "engine_gameplay_save",
+ "engine_gameplay_spell",
+ "engine_gameplay_status",
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
+ "engine_net_connection",
+ "engine_net_content",
  "engine_net_encryption",
+ "engine_net_lobby",
+ "engine_net_perf",
  "engine_net_prediction",
  "engine_net_protocol",
+ "engine_net_replication",
  "engine_net_rpc",
+ "engine_net_snapshots",
+ "engine_net_socket",
+ "engine_net_state_sync",
  "engine_net_tcp",
  "engine_net_transport",
+ "engine_net_udp",
 ]
+
+[[package]]
+name = "engine_gameplay_abilities"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_cinematics"
+version = "0.1.0"
+dependencies = [
+ "engine_math",
+]
+
+[[package]]
+name = "engine_gameplay_combat"
+version = "0.1.0"
+dependencies = [
+ "engine_ecs",
+ "engine_gameplay_status",
+]
+
+[[package]]
+name = "engine_gameplay_combat_system"
+version = "0.1.0"
+dependencies = [
+ "engine_ecs",
+ "engine_gameplay_combat",
+ "engine_gameplay_damage",
+ "engine_gameplay_status",
+]
+
+[[package]]
+name = "engine_gameplay_crafting"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_damage"
+version = "0.1.0"
+dependencies = [
+ "engine_ecs",
+ "engine_gameplay_health",
+]
+
+[[package]]
+name = "engine_gameplay_dialogue"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_food"
+version = "0.1.0"
+dependencies = [
+ "engine_gameplay_crafting",
+ "engine_gameplay_item",
+]
+
+[[package]]
+name = "engine_gameplay_health"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_inventory"
+version = "0.1.0"
+dependencies = [
+ "engine_ecs",
+ "engine_gameplay_item",
+]
+
+[[package]]
+name = "engine_gameplay_item"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_player_combat"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_replay"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_save"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_spell"
+version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_status"
+version = "0.1.0"
 
 [[package]]
 name = "engine_math"
@@ -156,6 +270,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_net_connection"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "engine_net_content"
+version = "0.1.0"
+
+[[package]]
 name = "engine_net_encryption"
 version = "0.1.0"
 dependencies = [
@@ -166,6 +291,17 @@ dependencies = [
  "sha2",
  "subtle",
  "zeroize",
+]
+
+[[package]]
+name = "engine_net_lobby"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net_perf"
+version = "0.1.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]
@@ -180,8 +316,30 @@ name = "engine_net_protocol"
 version = "0.1.0"
 
 [[package]]
+name = "engine_net_replication"
+version = "0.1.0"
+
+[[package]]
 name = "engine_net_rpc"
 version = "0.1.0"
+
+[[package]]
+name = "engine_net_snapshots"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net_socket"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "engine_net_state_sync"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "engine_net_tcp"
@@ -193,6 +351,13 @@ dependencies = [
 [[package]]
 name = "engine_net_transport"
 version = "0.1.0"
+
+[[package]]
+name = "engine_net_udp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "generic-array"

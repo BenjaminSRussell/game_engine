@@ -1,0 +1,28 @@
+init 1
+tree_id 1
+node_welcome 1
+node_pick 1
+node_bye 1
+choice_pick 1
+choice_bye 1
+condition_add 1
+start_node 1
+end_node 1
+find_npc 1
+find_missing_npc 0
+find_id 1
+start 1
+active_after_start 1
+text Welcome, traveller.
+speaker Elder
+choice_count 2
+choice_text_ok 1
+choice_text Pick one.
+select 1
+text_after_select Pick one.
+advance 1
+text_after_advance (null)
+session_info No active dialogue
+active_after_end 0
+session_info_idle No active dialogue
+end 0

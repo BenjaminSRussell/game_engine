@@ -554,9 +554,36 @@ set(_ENGINE_RS_PORTED_NETWORK
     replication/delta_compression replication/entity_replication
     transport/reliable_channel transport/tcp_socket
     protocol/network_protocol security/encryption security/authentication
+    matchmaking/lobby_system replication/net_replication
+    content_sharing_system socket transport/udp_socket connection_manager
+    state_sync network_replication server_performance_tracker
     prediction/net_prediction_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
+endforeach()
+
+# Gameplay modules moved to Rust (rust/engine_gameplay_*, linked through
+# engine_rs). The C files stay as the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_GAMEPLAY
+    combat/status_effects
+    combat/hitbox
+    combat/projectile
+    combat/health
+    combat/damage_system
+    magic/spell_system
+    inventory/item_db
+    crafting_system
+    food_system
+    combat/player_combat
+    combat_system_impl
+    gameplay_abilities
+    inventory_system
+    save_system
+    dialogue_system
+    replay_system
+    cinematics)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_GAMEPLAY)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/gameplay/${_ported}\\.c$")
 endforeach()
 
 # Cinematic subsystems (currently broken)

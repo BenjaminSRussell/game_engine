@@ -27,6 +27,31 @@ engine_net_tcp = { path = "../engine_net_tcp" }
 engine_net_protocol = { path = "../engine_net_protocol" }
 engine_net_encryption = { path = "../engine_net_encryption" }
 engine_net_anticheat = { path = "../engine_net_anticheat" }
+engine_net_lobby = { path = "../engine_net_lobby" }
+engine_net_replication = { path = "../engine_net_replication" }
+engine_net_content = { path = "../engine_net_content" }
+engine_net_socket = { path = "../engine_net_socket" }
+engine_net_udp = { path = "../engine_net_udp" }
+engine_net_connection = { path = "../engine_net_connection" }
+engine_net_state_sync = { path = "../engine_net_state_sync" }
+engine_net_snapshots = { path = "../engine_net_snapshots" }
+engine_net_perf = { path = "../engine_net_perf" }
+engine_gameplay_status = { path = "../engine_gameplay_status" }
+engine_gameplay_combat = { path = "../engine_gameplay_combat" }
+engine_gameplay_health = { path = "../engine_gameplay_health" }
+engine_gameplay_damage = { path = "../engine_gameplay_damage" }
+engine_gameplay_spell = { path = "../engine_gameplay_spell" }
+engine_gameplay_item = { path = "../engine_gameplay_item" }
+engine_gameplay_crafting = { path = "../engine_gameplay_crafting" }
+engine_gameplay_food = { path = "../engine_gameplay_food" }
+engine_gameplay_player_combat = { path = "../engine_gameplay_player_combat" }
+engine_gameplay_combat_system = { path = "../engine_gameplay_combat_system" }
+engine_gameplay_abilities = { path = "../engine_gameplay_abilities" }
+engine_gameplay_inventory = { path = "../engine_gameplay_inventory" }
+engine_gameplay_save = { path = "../engine_gameplay_save" }
+engine_gameplay_dialogue = { path = "../engine_gameplay_dialogue" }
+engine_gameplay_replay = { path = "../engine_gameplay_replay" }
+engine_gameplay_cinematics = { path = "../engine_gameplay_cinematics" }
 
 [lints]
 workspace = true

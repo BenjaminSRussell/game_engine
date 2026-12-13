@@ -1,0 +1,17 @@
+[package]
+name = "engine_net_perf"
+description = "Server performance tracker (load, thresholds, alerts, history, CSV); Rust port of src/engine/network/server_performance_tracker.c."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true

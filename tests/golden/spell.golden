@@ -1,0 +1,73 @@
+combine_before_init 0
+register_before_init 0
+init 1
+init_again 1
+register_fireball 1
+register_frost_nova 1
+register_mend 1
+register_duplicate_id 0
+combo_ice_fire_to_2 1
+combo_fire_to_1 1
+combo_air_earth_life_to_3 1
+combo_zero_elements 0
+combo_six_elements 0
+combo_unknown_spell 0
+combine_fire 1
+combine_fire_ice 2
+combine_fire_ice_reordered 2
+combine_air_earth_life_shuffled 3
+combine_fire_fire_no_match 0
+combine_zero_count 0
+combine_six_count 0
+combine_unregistered 0
+get_1
+  id 1
+  name Fireball
+  description Hurls a ball of fire
+  type 0
+  primary_element 1
+  mana_cost 41200000
+  cooldown 3fc00000
+  cast_time 3f000000
+  base_damage 41f00000
+  range 41c80000
+  radius 00000000
+  duration 00000000
+  ability_name ability.fireball
+get_2
+  id 2
+  name Frost Nova
+  description Chills nearby foes
+  type 2
+  primary_element 6
+  mana_cost 41c80000
+  cooldown 41000000
+  cast_time 3f800000
+  base_damage 41400000
+  range 00000000
+  radius 40c00000
+  duration 40200000
+  ability_name ability.frost_nova
+get_missing
+  null
+element_name 0 None
+element_name 1 Fire
+element_name 2 Water
+element_name 3 Earth
+element_name 4 Air
+element_name 5 Lightning
+element_name 6 Ice
+element_name 7 Arcane
+element_name 8 Life
+element_name 9 Death
+element_name 10 Unknown
+combine_after_shutdown 0
+get_after_shutdown
+  null
+register_after_shutdown 0
+init_after_shutdown 1
+get_1_after_reinit
+  null
+register_after_reinit 1
+combine_after_reinit 0
+end 0

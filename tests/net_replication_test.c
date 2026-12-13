@@ -1,7 +1,8 @@
 /*
  * net_replication_test.c
  * Property registration, relevancy, bandwidth, and delta snapshots.
- * Compiles net_replication.c directly and does not link Engine.
+ * Links the Rust port (libengine_rs, rust/engine_net_replication); does not
+ * link Engine.
  */
 
 #include "include/network/replication/net_replication.h"

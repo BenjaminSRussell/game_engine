@@ -233,6 +233,356 @@ set(ENGINE_RS_NET_ANTICHEAT_SYMBOLS
 set(ENGINE_RS_NET_ANTICHEAT_C_REFERENCE_SOURCES
     src/engine/network/security/authentication.c)
 
+# src/engine/network/matchmaking/lobby_system.c, now provided by
+# rust/engine_net_lobby (lobby.rs). The LobbySystem methods are reached
+# through its table, so only the factory and the helpers are symbols.
+set(ENGINE_RS_NET_LOBBY_SYMBOLS
+    lobby_create_system lobby_destroy_system
+    lobby_type_to_string game_mode_to_string
+    lobby_state_to_string player_state_to_string
+    lobby_validate_name lobby_validate_password lobby_is_compatible_version)
+
+set(ENGINE_RS_NET_LOBBY_C_REFERENCE_SOURCES
+    src/engine/network/matchmaking/lobby_system.c)
+
+# src/engine/network/replication/net_replication.c, now provided by
+# rust/engine_net_replication (replication.rs).
+set(ENGINE_RS_NET_PROPERTY_REPLICATION_SYMBOLS
+    net_replication_create net_replication_destroy
+    net_register_object net_add_property net_add_string_property
+    net_register_rpc net_update_relevancy net_set_priority
+    net_replicate_objects)
+
+set(ENGINE_RS_NET_PROPERTY_REPLICATION_C_REFERENCE_SOURCES
+    src/engine/network/replication/net_replication.c)
+
+# src/engine/network/content_sharing_system.c, now provided by
+# rust/engine_net_content (content.rs).
+set(ENGINE_RS_NET_CONTENT_SYMBOLS
+    content_sharing_init content_sharing_shutdown
+    content_sharing_login content_sharing_logout content_sharing_update
+    content_sharing_create_package content_sharing_upload_content
+    content_sharing_download_content content_sharing_search
+    content_sharing_rate_content content_sharing_post_comment
+    content_sharing_set_callbacks content_sharing_enable_auto_sync
+    content_sharing_sync_content content_sharing_validate_package
+    content_sharing_get_content_statistics)
+
+set(ENGINE_RS_NET_CONTENT_C_REFERENCE_SOURCES
+    src/engine/network/content_sharing_system.c)
+
+# src/engine/network/socket.c (UDP), now provided by rust/engine_net_socket
+# (socket.rs).
+set(ENGINE_RS_NET_SOCKET_SYMBOLS
+    socket_create socket_create_typed socket_close
+    socket_send socket_receive socket_get_error socket_get_stats)
+
+set(ENGINE_RS_NET_SOCKET_C_REFERENCE_SOURCES
+    src/engine/network/socket.c)
+
+# src/engine/network/transport/udp_socket.c, now provided by
+# rust/engine_net_udp (udp.rs).
+set(ENGINE_RS_NET_UDP_SYMBOLS
+    network_initialize network_shutdown network_is_initialized
+    udp_socket_create udp_socket_destroy udp_socket_bind udp_socket_connect
+    udp_socket_disconnect udp_socket_set_blocking udp_socket_set_timeout
+    udp_socket_send udp_socket_send_to udp_socket_receive
+    udp_socket_receive_from udp_address_from_string udp_address_to_string
+    udp_address_equals udp_address_set_port udp_socket_get_stats
+    udp_socket_reset_stats udp_socket_get_last_error udp_socket_would_block)
+
+set(ENGINE_RS_NET_UDP_C_REFERENCE_SOURCES
+    src/engine/network/transport/udp_socket.c)
+
+set(ENGINE_RS_NET_CONNECTION_SYMBOLS
+    connection_manager_create connection_manager_destroy
+    connection_manager_connect connection_manager_disconnect
+    connection_manager_get_state connection_manager_get_info
+    connection_manager_set_bandwidth_limit connection_manager_send_packet
+    connection_manager_receive_packets connection_manager_free_packet
+    connection_manager_free_packets
+    connection_manager_set_state_change_callback
+    connection_manager_set_packet_received_callback
+    connection_manager_set_disconnection_callback connection_manager_update
+    connection_manager_get_statistics connection_manager_create_server
+    connection_manager_shutdown_server connection_manager_is_server)
+
+set(ENGINE_RS_NET_CONNECTION_C_REFERENCE_SOURCES
+    src/engine/network/connection_manager.c)
+
+set(ENGINE_RS_NET_STATE_SYNC_SYMBOLS
+    state_sync_create state_sync_destroy state_sync_register_entity
+    state_sync_unregister_entity state_sync_update_position
+    state_sync_update_rotation state_sync_update_velocity
+    state_sync_update_animation state_sync_update_property
+    state_sync_create_snapshot state_sync_free_snapshot state_sync_apply_state
+    state_sync_apply_snapshot state_sync_get_interpolated_state
+    state_sync_delta_compress_snapshot state_sync_free_delta_compressed
+    state_sync_delta_decompress state_sync_predict_state
+    state_sync_get_statistics state_sync_set_update_rate
+    state_sync_set_interpolation_enabled state_sync_set_prediction_enabled)
+
+set(ENGINE_RS_NET_STATE_SYNC_C_REFERENCE_SOURCES
+    src/engine/network/state_sync.c)
+
+# src/engine/network/network_replication.c (per-client delta snapshots), now
+# provided by rust/engine_net_snapshots (replication.rs).
+set(ENGINE_RS_NET_SNAPSHOTS_SYMBOLS
+    network_replication_init network_replication_shutdown
+    network_replication_server_update network_replication_client_update
+    network_replication_update network_replication_set_relevancy_distance
+    network_replication_set_entity_position network_replication_set_owner
+    network_replication_get_owner network_replication_process_ack
+    network_replication_process_snapshot network_replication_process_destroy
+    network_replication_add_entity network_replication_remove_entity
+    network_replication_update_entity
+    network_replication_set_replication_rate
+    network_replication_set_compression_enabled
+    network_replication_get_entity_count network_replication_is_server
+    network_replication_get_last_sequence_number
+    network_replication_clear_all_entities
+    network_replication_get_statistics)
+
+set(ENGINE_RS_NET_SNAPSHOTS_C_REFERENCE_SOURCES
+    src/engine/network/network_replication.c)
+
+# src/engine/network/server_performance_tracker.c, now provided by
+# rust/engine_net_perf (tracker.rs).
+set(ENGINE_RS_NET_PERF_SYMBOLS
+    platform_get_cpu_usage platform_get_memory_usage
+    platform_get_network_stats platform_get_process_time
+    server_perf_tracker_init server_perf_tracker_shutdown
+    server_perf_tracker_start server_perf_tracker_stop
+    server_perf_tracker_update server_perf_submit_metrics
+    server_perf_collect_cpu_metrics server_perf_collect_memory_metrics
+    server_perf_collect_network_metrics server_perf_collect_server_metrics
+    server_perf_is_healthy server_perf_get_worst_alert_level
+    server_perf_get_active_alert_count server_perf_get_current_metrics
+    server_perf_get_metrics_at_time server_perf_get_average_metrics
+    server_perf_get_average_cpu_usage server_perf_get_average_memory_usage
+    server_perf_get_average_latency server_perf_set_thresholds
+    server_perf_get_default_thresholds server_perf_get_alerts
+    server_perf_clear_alerts server_perf_set_update_interval
+    server_perf_set_callbacks server_perf_print_metrics
+    server_perf_print_summary server_perf_export_to_csv)
+
+set(ENGINE_RS_NET_PERF_C_REFERENCE_SOURCES
+    src/engine/network/server_performance_tracker.c)
+
+# src/engine/gameplay/combat/status_effects.c, now provided by
+# rust/engine_gameplay_status (status.rs).
+set(ENGINE_RS_GAMEPLAY_STATUS_SYMBOLS
+    status_sys_init status_sys_shutdown status_sys_update
+    status_sys_apply_effect status_sys_apply_effect_with_source
+    status_sys_remove_effect status_sys_clear_all_effects
+    status_sys_has_effect status_sys_get_effect_magnitude
+    status_sys_get_effect_remaining_time status_sys_get_effect_stack_count
+    status_sys_get_active_effects status_sys_get_statistics
+    status_sys_debug_print_entity status_sys_debug_print_all
+    status_sys_is_initialized)
+
+set(ENGINE_RS_GAMEPLAY_STATUS_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/status_effects.c)
+
+# src/engine/gameplay/combat/hitbox.c and projectile.c, now provided by
+# rust/engine_gameplay_combat (hitbox.rs, projectile.rs).
+set(ENGINE_RS_GAMEPLAY_COMBAT_SYMBOLS
+    hitbox_system_init hitbox_system_shutdown hitbox_system_update
+    hitbox_create_temporary hitbox_create_sphere hitbox_create_box
+    hitbox_create_capsule hitbox_activate hitbox_deactivate hitbox_set_active
+    hitbox_system_raycast hitbox_system_query_sphere
+    hitbox_timer_create timer_update timer_reset timer_set_duration
+    timer_get_progress timer_is_expired timer_destroy
+    projectile_system_init projectile_system_shutdown projectile_system_update
+    projectile_spawn projectile_create projectile_create_arrow
+    projectile_create_fireball projectile_create_homing projectile_set_homing
+    projectile_set_gravity projectile_set_drag projectile_set_behavior
+    projectile_set_penetration projectile_set_explosion projectile_set_light
+    projectile_get_active projectile_get_position projectile_get_velocity
+    projectile_get_age projectile_get_statistics projectile_debug_render
+    projectile_is_initialized)
+
+set(ENGINE_RS_GAMEPLAY_COMBAT_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/hitbox.c
+    src/engine/gameplay/combat/projectile.c)
+
+# src/engine/gameplay/combat/health.c, now provided by
+# rust/engine_gameplay_health (health.rs).
+set(ENGINE_RS_GAMEPLAY_HEALTH_SYMBOLS
+    health_system_init health_system_shutdown health_create_component
+    health_destroy_component health_apply_damage health_apply_healing
+    health_update health_get_percentage health_is_alive
+    health_is_at_full_health health_revive)
+
+set(ENGINE_RS_GAMEPLAY_HEALTH_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/health.c)
+
+# src/engine/gameplay/combat/damage_system.c, now provided by
+# rust/engine_gameplay_damage (damage.rs).
+set(ENGINE_RS_GAMEPLAY_DAMAGE_SYMBOLS
+    damage_system_init damage_system_shutdown damage_event_create
+    damage_event_emit damage_event_emit_simple damage_system_process_events
+    damage_system_clear_events damage_calculate_final damage_type_to_string
+    damage_can_crit)
+
+set(ENGINE_RS_GAMEPLAY_DAMAGE_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/damage_system.c)
+
+# src/engine/gameplay/magic/spell_system.c, now provided by
+# rust/engine_gameplay_spell (spell.rs).
+set(ENGINE_RS_GAMEPLAY_SPELL_SYMBOLS
+    spell_system_init spell_system_shutdown spell_system_register_spell
+    spell_system_register_combination spell_system_combine spell_system_get_spell
+    spell_system_get_element_name)
+
+set(ENGINE_RS_GAMEPLAY_SPELL_C_REFERENCE_SOURCES
+    src/engine/gameplay/magic/spell_system.c)
+
+# src/engine/gameplay/inventory/item_db.c, now provided by
+# rust/engine_gameplay_item (item.rs). inventory/item.c is in no build.
+set(ENGINE_RS_INVENTORY_ITEM_DB_SYMBOLS
+    item_database_init item_database_shutdown item_database_register
+    item_database_load_from_json item_database_get item_database_get_by_name
+    item_database_get_max_stack item_database_get_weight item_database_get_value
+    item_database_get_items_by_type item_database_get_items_by_rarity
+    item_database_get_count item_database_exists item_create_stack
+    item_create_stack_by_name item_stack_clone item_database_register_defaults)
+
+set(ENGINE_RS_INVENTORY_ITEM_DB_C_REFERENCE_SOURCES
+    src/engine/gameplay/inventory/item_db.c)
+
+# src/engine/gameplay/crafting_system.c, now provided by
+# rust/engine_gameplay_crafting (crafting.rs).
+set(ENGINE_RS_CRAFTING_SYMBOLS
+    crafting_init crafting_shutdown crafting_add_recipe crafting_add_recipe_ingredient
+    crafting_add_recipe_result crafting_add_station crafting_set_station_item
+    crafting_find_matching_recipe crafting_start_crafting crafting_update
+    crafting_cancel_crafting crafting_get_recipe crafting_get_station
+    crafting_get_all_recipes crafting_get_recipes_by_station crafting_discover_recipe
+    crafting_station_is_active crafting_recipe_get_name crafting_recipe_get_primary)
+
+set(ENGINE_RS_CRAFTING_C_REFERENCE_SOURCES
+    src/engine/gameplay/crafting_system.c)
+
+# src/engine/gameplay/food_system.c, now provided by rust/engine_gameplay_food
+# (food.rs). It calls the item database and the crafting table, which are the
+# Rust ports on both sides; the driver runs the two sides in separate phases.
+set(ENGINE_RS_FOOD_SYSTEM_SYMBOLS
+    food_system_init food_system_shutdown food_add_item food_add_nutrient
+    food_set_preparation food_set_buff food_consume_item food_cook_item
+    food_set_cooking_result food_register_furnace_recipes food_set_cooking_recipe
+    food_update_player food_set_activity_level food_set_metabolism food_is_spoiled
+    food_get_nutrition_level food_get_nutrition_status food_get_item food_get_all_items)
+
+set(ENGINE_RS_FOOD_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/gameplay/food_system.c)
+
+# src/engine/gameplay/combat/player_combat.c, now provided by
+# rust/engine_gameplay_player_combat. The ECS it reads is the Rust engine_ecs
+# on both sides; combat_create_melee_attack is still C and the driver records it.
+set(ENGINE_RS_PLAYER_COMBAT_SYMBOLS
+    player_attack_entity)
+
+set(ENGINE_RS_PLAYER_COMBAT_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat/player_combat.c)
+
+# src/engine/gameplay/combat_system_impl.c, now provided by
+# rust/engine_gameplay_combat_system. The subsystems it calls are Rust on both
+# sides; the driver runs the two sides in separate phases.
+set(ENGINE_RS_COMBAT_SYSTEM_SYMBOLS
+    combat_system_init combat_system_shutdown combat_system_update
+    combat_system_update_hitboxes combat_create_melee_attack combat_fire_projectile
+    combat_create_ability_attack combat_apply_status_effect combat_create_area_effect
+    combat_start_combo combat_advance_combo combat_process_combos
+    combat_update_status_effects combat_process_area_effects)
+
+set(ENGINE_RS_COMBAT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/gameplay/combat_system_impl.c)
+
+# src/engine/gameplay/gameplay_abilities.c, now provided by
+# rust/engine_gameplay_abilities. It holds no process-wide state.
+set(ENGINE_RS_GAMEPLAY_ABILITIES_SYMBOLS
+    gas_create_component gas_destroy_component gas_give_ability gas_grant_ability
+    gas_apply_effect_to_self gas_try_activate_ability gas_activate_ability
+    gas_can_activate gas_cancel_ability gas_get_ability_stats gas_update
+    gas_add_attribute gas_set_attribute_value gas_get_attribute_value gas_remove_effect
+    gas_has_tag)
+
+set(ENGINE_RS_GAMEPLAY_ABILITIES_C_REFERENCE_SOURCES
+    src/engine/gameplay/gameplay_abilities.c)
+
+# src/engine/gameplay/inventory_system.c, now provided by
+# rust/engine_gameplay_inventory. It holds no process-wide state.
+set(ENGINE_RS_INVENTORY_SYMBOLS
+    container_create container_destroy container_init container_cleanup
+    container_add_item container_add_item_to_slot container_remove_item
+    container_remove_item_by_id container_swap_slots container_transfer
+    container_split_stack container_has_item container_count_item container_find_item
+    container_find_empty_slot container_find_stackable_slot container_is_full
+    container_is_empty container_get_used_slots container_get_weight
+    container_sort_by_type container_sort_by_rarity container_sort_by_value
+    container_consolidate_stacks container_clear inventory_component_create
+    inventory_component_destroy inventory_get_main inventory_get_quickslots
+    inventory_add_gold inventory_remove_gold)
+
+set(ENGINE_RS_INVENTORY_C_REFERENCE_SOURCES
+    src/engine/gameplay/inventory_system.c)
+
+# src/engine/gameplay/save_system.c, now provided by rust/engine_gameplay_save.
+# The slots are process-wide state and both sides write the same files, so the
+# parity driver runs the C phase and the Rust phase in turn on cleared state.
+set(ENGINE_RS_SAVE_SYMBOLS
+    save_init save_shutdown save_get_slot_count save_slot_exists save_get_slot_name
+    save_get_slot_timestamp save_game load_game delete_save save_export save_import
+    save_get_info save_verify save_cleanup save_set_clock)
+
+set(ENGINE_RS_SAVE_C_REFERENCE_SOURCES
+    src/engine/gameplay/save_system.c)
+
+# src/engine/gameplay/dialogue_system.c, now provided by
+# rust/engine_gameplay_dialogue. The tree table and the session are
+# process-wide, so the parity driver runs the two sides in turn, each from a
+# shut-down state.
+set(ENGINE_RS_DIALOGUE_SYMBOLS
+    dialogue_init dialogue_shutdown dialogue_create_tree dialogue_add_node
+    dialogue_add_choice dialogue_add_condition dialogue_start_conversation
+    dialogue_end_conversation dialogue_is_active dialogue_get_current_text
+    dialogue_get_current_speaker dialogue_get_choice_count dialogue_get_choice_text
+    dialogue_select_choice dialogue_advance_to_next dialogue_find_by_npc
+    dialogue_find_by_id dialogue_set_start_node dialogue_set_end_node
+    dialogue_get_session_info dialogue_export_tree)
+
+set(ENGINE_RS_DIALOGUE_C_REFERENCE_SOURCES
+    src/engine/gameplay/dialogue_system.c)
+
+# src/engine/gameplay/replay_system.c, now provided by rust/engine_gameplay_replay.
+# The session is process-wide and both sides use the same replay file, so the
+# parity driver runs the C phase and the Rust phase in turn on cleared state.
+set(ENGINE_RS_REPLAY_SYMBOLS
+    replay_init replay_shutdown replay_start_recording replay_stop_recording
+    replay_start_playback replay_stop_playback replay_is_recording replay_is_playing
+    replay_add_frame replay_add_event replay_add_input_event replay_add_position_event
+    replay_add_rotation_event replay_update replay_process_event replay_save replay_load
+    replay_get_info replay_get_frame_count replay_get_event_count replay_get_duration
+    replay_seek_to_frame replay_seek_to_time)
+
+set(ENGINE_RS_REPLAY_C_REFERENCE_SOURCES
+    src/engine/gameplay/replay_system.c)
+
+# src/engine/gameplay/cinematics.c, now provided by rust/engine_gameplay_cinematics.
+# One process-wide sequence table and one playing sequence, so the parity
+# driver runs the two sides in two phases per seed.
+set(ENGINE_RS_CINEMATICS_SYMBOLS
+    cinematic_init cinematic_shutdown cinematic_create_sequence cinematic_add_shot
+    cinematic_add_actor cinematic_add_trigger cinematic_add_action cinematic_play_sequence
+    cinematic_stop_sequence cinematic_is_playing cinematic_update cinematic_update_actor
+    cinematic_check_trigger cinematic_execute_action cinematic_skip_sequence
+    cinematic_set_skippable cinematic_get_current_sequence cinematic_find_sequence
+    cinematic_get_current_camera cinematic_get_progress cinematic_get_info)
+
+set(ENGINE_RS_CINEMATICS_C_REFERENCE_SOURCES
+    src/engine/gameplay/cinematics.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

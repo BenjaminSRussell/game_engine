@@ -35,6 +35,63 @@ on:
       - 'tests/network_protocol_test.c'
       - 'tests/encryption_test.c'
       - 'tests/authentication_test.c'
+      - 'tests/network_lobby_test.c'
+      - 'tests/net_replication_test.c'
+      - 'tests/content_sharing_test.c'
+      - 'tests/connection_manager_test.c'
+      - 'tests/state_sync_test.c'
+      - 'tests/network_replication_test.c'
+      - 'tests/server_performance_tracker_test.c'
+      - 'tests/unit/gameplay/status_effects_test.c'
+      - 'tests/parity/combat_parity_test.c'
+      - 'tests/registry/test_combat_parity.cmake'
+      - 'rust/engine_gameplay_combat/**'
+      - 'tests/parity/health_parity_test.c'
+      - 'tests/registry/test_health_parity.cmake'
+      - 'rust/engine_gameplay_health/**'
+      - 'tests/parity/damage_system_parity_test.c'
+      - 'tests/registry/test_damage_system_parity.cmake'
+      - 'rust/engine_gameplay_damage/**'
+      - 'tests/parity/spell_system_parity_test.c'
+      - 'tests/registry/test_spell_system_parity.cmake'
+      - 'rust/engine_gameplay_spell/**'
+      - 'tests/parity/item_db_parity_test.c'
+      - 'tests/registry/test_item_db_parity.cmake'
+      - 'rust/engine_gameplay_item/**'
+      - 'tests/parity/crafting_parity_test.c'
+      - 'tests/registry/test_crafting_parity.cmake'
+      - 'rust/engine_gameplay_crafting/**'
+      - 'tests/parity/food_system_parity_test.c'
+      - 'tests/registry/test_food_system_parity.cmake'
+      - 'rust/engine_gameplay_food/**'
+      - 'tests/parity/player_combat_parity_test.c'
+      - 'tests/registry/test_player_combat_parity.cmake'
+      - 'rust/engine_gameplay_player_combat/**'
+      - 'tests/parity/combat_system_parity_test.c'
+      - 'tests/registry/test_combat_system_parity.cmake'
+      - 'rust/engine_gameplay_combat_system/**'
+      - 'tests/parity/gameplay_abilities_parity_test.c'
+      - 'tests/registry/test_gameplay_abilities_parity.cmake'
+      - 'rust/engine_gameplay_abilities/**'
+      - 'tests/parity/inventory_parity_test.c'
+      - 'tests/registry/test_inventory_parity.cmake'
+      - 'rust/engine_gameplay_inventory/**'
+      - 'tests/parity/save_parity_test.c'
+      - 'tests/registry/test_save_parity.cmake'
+      - 'rust/engine_gameplay_save/**'
+      - 'src/engine/gameplay/save_system.c'
+      - 'tests/parity/dialogue_parity_test.c'
+      - 'tests/registry/test_dialogue_parity.cmake'
+      - 'rust/engine_gameplay_dialogue/**'
+      - 'src/engine/gameplay/dialogue_system.c'
+      - 'tests/parity/replay_parity_test.c'
+      - 'tests/registry/test_replay_parity.cmake'
+      - 'rust/engine_gameplay_replay/**'
+      - 'src/engine/gameplay/replay_system.c'
+      - 'tests/parity/cinematics_parity_test.c'
+      - 'tests/registry/test_cinematics_parity.cmake'
+      - 'rust/engine_gameplay_cinematics/**'
+      - 'src/engine/gameplay/cinematics.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -148,5 +205,55 @@ jobs:
       run: ./build/test_encryption_parity
     - name: Anti-cheat parity report
       run: ./build/test_anticheat_parity
+    - name: Lobby system parity report
+      run: ./build/test_lobby_system_parity
+    - name: Property replication parity report
+      run: ./build/test_net_replication_parity
+    - name: Content sharing parity report
+      run: ./build/test_content_sharing_parity
+    - name: UDP socket parity report
+      run: ./build/test_socket_parity
+    - name: UDP transport parity report
+      run: ./build/test_udp_transport_parity
+    - name: Connection manager parity report
+      run: ./build/test_connection_manager_parity
+    - name: State sync parity report
+      run: ./build/test_state_sync_parity
+    - name: Network replication (snapshots) parity report
+      run: ./build/test_network_replication_parity
+    - name: Server performance tracker parity report
+      run: ./build/test_server_perf_tracker_parity
+    - name: Status effects parity report
+      run: ./build/test_status_effects_parity
+    - name: Combat (hitbox, projectile) parity
+      run: ./build/test_combat_parity
+    - name: Health parity
+      run: ./build/test_health_parity
+    - name: Damage system parity
+      run: ./build/test_damage_system_parity
+    - name: Spell system parity
+      run: ./build/test_spell_system_parity
+    - name: Item database parity
+      run: ./build/test_item_db_parity
+    - name: Crafting parity
+      run: ./build/test_crafting_parity
+    - name: Food system parity
+      run: ./build/test_food_system_parity
+    - name: Player combat parity
+      run: ./build/test_player_combat_parity
+    - name: Combat system parity
+      run: ./build/test_combat_system_parity
+    - name: Gameplay abilities parity
+      run: ./build/test_gameplay_abilities_parity
+    - name: Inventory parity
+      run: ./build/test_inventory_parity
+    - name: Save parity
+      run: ./build/test_save_parity
+    - name: Dialogue parity
+      run: ./build/test_dialogue_parity
+    - name: Replay parity
+      run: ./build/test_replay_parity
+    - name: Cinematics parity
+      run: ./build/test_cinematics_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
