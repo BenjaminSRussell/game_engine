@@ -173,6 +173,7 @@ bool parse_function_signature(const char *signature, DocFunction *out) {
 
   size_t ret_len = space - signature;
   strncpy(out->return_type, signature, ret_len < 63 ? ret_len : 63);
+  out->return_type[sizeof(out->return_type) - 1] = '\0';
 
   // Extract function name
   const char *paren = strchr(space, '(');
@@ -182,9 +183,11 @@ bool parse_function_signature(const char *signature, DocFunction *out) {
   const char *name_start = space + 1;
   size_t name_len = paren - name_start;
   strncpy(out->name, name_start, name_len < 127 ? name_len : 127);
+  out->name[sizeof(out->name) - 1] = '\0';
 
   // Store full signature
   strncpy(out->signature, signature, 511);
+  out->signature[sizeof(out->signature) - 1] = '\0';
 
   return true;
 }
