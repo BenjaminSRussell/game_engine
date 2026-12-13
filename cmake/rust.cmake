@@ -271,6 +271,15 @@ set(ENGINE_RS_NET_CONTENT_SYMBOLS
 set(ENGINE_RS_NET_CONTENT_C_REFERENCE_SOURCES
     src/engine/network/content_sharing_system.c)
 
+# src/engine/network/socket.c (UDP), now provided by rust/engine_net_socket
+# (socket.rs).
+set(ENGINE_RS_NET_SOCKET_SYMBOLS
+    socket_create socket_create_typed socket_close
+    socket_send socket_receive socket_get_error socket_get_stats)
+
+set(ENGINE_RS_NET_SOCKET_C_REFERENCE_SOURCES
+    src/engine/network/socket.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
