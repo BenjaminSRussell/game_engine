@@ -112,7 +112,10 @@ fn header_wire_codec_is_exact_in_both_directions() {
             checksum: 0,
         };
         let ok = unsafe { deserialize_packet_header(wire.as_ptr(), &mut via_c) };
-        assert!(ok, "iteration {it}: deserialize_packet_header rejected 15 readable bytes");
+        assert!(
+            ok,
+            "iteration {it}: deserialize_packet_header rejected 15 readable bytes"
+        );
         assert!(
             same_fields(&via_c, &decoded),
             "iteration {it}: deserialize_packet_header disagrees with header_from_wire"
@@ -146,7 +149,19 @@ fn header_wire_layout_matches_the_c_layout() {
         0xDD, 0xCC, // data_size, little endian
         0xFF, 0xEE, // checksum, little endian
     ];
-    assert_eq!(header_to_wire(&h), expected, "encoded layout differs from the C layout");
-    assert_eq!(header_from_wire(&expected).checksum, 0xEEFF, "decoded checksum offset");
-    assert_eq!(header_from_wire(&expected).timestamp, 0x7788_99AA, "decoded timestamp offset");
+    assert_eq!(
+        header_to_wire(&h),
+        expected,
+        "encoded layout differs from the C layout"
+    );
+    assert_eq!(
+        header_from_wire(&expected).checksum,
+        0xEEFF,
+        "decoded checksum offset"
+    );
+    assert_eq!(
+        header_from_wire(&expected).timestamp,
+        0x7788_99AA,
+        "decoded timestamp offset"
+    );
 }
