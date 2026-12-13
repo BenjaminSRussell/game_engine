@@ -574,6 +574,7 @@ set(_ENGINE_RS_PORTED_GAMEPLAY
     inventory/item_db
     crafting_system
     food_system
+    food_ui
     combat/player_combat
     combat_system_impl
     gameplay_abilities

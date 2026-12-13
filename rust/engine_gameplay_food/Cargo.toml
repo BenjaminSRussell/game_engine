@@ -13,6 +13,7 @@ path = "src/lib.rs"
 [dependencies]
 engine_gameplay_item = { path = "../engine_gameplay_item" }
 engine_gameplay_crafting = { path = "../engine_gameplay_crafting" }
+libc = "0.2"
 
 [lints]
 workspace = true

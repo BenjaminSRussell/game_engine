@@ -27,7 +27,7 @@ const FOOD_NAME_LENGTH: usize = 32;
 /// `FOOD_DESCRIPTION_LENGTH`.
 const FOOD_DESCRIPTION_LENGTH: usize = 128;
 /// `MAX_NUTRIENTS`.
-const MAX_NUTRIENTS: usize = 8;
+pub(crate) const MAX_NUTRIENTS: usize = 8;
 /// `MAX_PLAYERS`.
 const MAX_PLAYERS: usize = 1024;
 /// `MAX_FOOD_ITEMS`.
