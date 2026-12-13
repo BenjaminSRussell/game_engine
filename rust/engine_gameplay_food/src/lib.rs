@@ -1,4 +1,5 @@
-//! Food items, nutrition and cooking (`src/engine/gameplay/food_system.c`),
+//! Food items, nutrition and cooking (`src/engine/gameplay/food_system.c`)
+//! and the food tooltip (`src/engine/gameplay/food_ui.c`),
 //! ported to Rust. Every exported function keeps its C name and ABI, and
 //! `FoodItem` is `#[repr(C)]` with the C field order, so the C engine can keep
 //! calling them.
@@ -15,6 +16,9 @@
 
 mod c;
 pub mod food;
+pub mod food_ui;
+#[cfg(test)]
+mod food_ui_tests;
 #[cfg(test)]
 mod golden_tests;
 #[cfg(test)]

@@ -240,6 +240,7 @@ version = "0.1.0"
 dependencies = [
  "engine_gameplay_crafting",
  "engine_gameplay_item",
+ "libc",
 ]
 
 [[package]]

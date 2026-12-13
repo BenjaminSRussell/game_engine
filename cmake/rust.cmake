@@ -477,6 +477,15 @@ set(ENGINE_RS_FOOD_SYSTEM_SYMBOLS
 set(ENGINE_RS_FOOD_SYSTEM_C_REFERENCE_SOURCES
     src/engine/gameplay/food_system.c)
 
+# src/engine/gameplay/food_ui.c, now provided by rust/engine_gameplay_food
+# (food_ui.rs). It reads the food table through food_get_item, which is the
+# Rust port in both builds of the parity test.
+set(ENGINE_RS_FOOD_UI_SYMBOLS
+    food_ui_create food_ui_destroy food_ui_show_tooltip food_ui_hide_tooltip)
+
+set(ENGINE_RS_FOOD_UI_C_REFERENCE_SOURCES
+    src/engine/gameplay/food_ui.c)
+
 # src/engine/gameplay/combat/player_combat.c, now provided by
 # rust/engine_gameplay_player_combat. The ECS it reads is the Rust engine_ecs
 # on both sides; combat_create_melee_attack is still C and the driver records it.
