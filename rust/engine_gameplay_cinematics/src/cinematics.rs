@@ -936,3 +936,7 @@ pub unsafe extern "C" fn cinematic_get_info(out_info: *mut c_char, max_length: u
 #[cfg(test)]
 #[path = "lifecycle_tests.rs"]
 mod lifecycle_tests;
+
+#[cfg(test)]
+#[path = "golden_tests.rs"]
+mod golden_tests;

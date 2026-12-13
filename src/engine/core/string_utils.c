@@ -66,6 +66,11 @@ char *string_format(const char *fmt, ...) {
     int needed = vsnprintf(buffer, size, fmt, args_copy);
     va_end(args_copy);
 
+    if (needed < 0) { /* encoding or format error: the buffer is undefined */
+      free(buffer);
+      va_end(args);
+      return NULL;
+    }
     if (needed < (int)size)
       break;
 
@@ -93,7 +98,7 @@ bool string_equals_case_insensitive(const char *str1, const char *str2) {
   if (!str1 || !str2)
     return str1 == str2;
   while (*str1 && *str2) {
-    if (tolower(*str1) != tolower(*str2))
+    if (tolower((unsigned char)*str1) != tolower((unsigned char)*str2))
       return false;
     str1++;
     str2++;
@@ -129,25 +134,22 @@ i32 string_find_substring(const char *str, const char *substr) {
   return pos ? (i32)(pos - str) : -1;
 }
 
+// Tokens are runs of characters not in `delim`, as strtok() finds them, but
+// without strtok's hidden state, so a caller's own strtok() is not disturbed.
+// Zero tokens gives a valid (non-NULL) array with *out_count == 0.
 char **string_split(const char *str, const char *delim, u32 *out_count) {
   if (!str || !out_count || !delim)
     return NULL;
 
   // First pass: count tokens
   u32 count = 0;
-  char *temp_str = string_duplicate(str);
-  if (!temp_str)
-    return NULL;
-
-  char *token = strtok(temp_str, delim);
-  while (token) {
+  for (const char *p = str + strspn(str, delim); *p; p += strspn(p, delim)) {
     count++;
-    token = strtok(NULL, delim);
+    p += strcspn(p, delim);
   }
-  free(temp_str);
 
-  // Allocate result array
-  char **result = (char **)malloc(sizeof(char *) * count);
+  // Allocate result array (at least one slot, so zero tokens is not malloc(0))
+  char **result = (char **)malloc(sizeof(char *) * (count ? count : 1));
   if (!result) {
     *out_count = 0;
     return NULL;
@@ -155,20 +157,23 @@ char **string_split(const char *str, const char *delim, u32 *out_count) {
 
   // Second pass: store tokens
   u32 index = 0;
-  char *copy = string_duplicate(str);
-  if (!copy) {
-    free(result);
-    *out_count = 0;
-    return NULL;
+  for (const char *p = str + strspn(str, delim); *p && index < count;
+       p += strspn(p, delim)) {
+    size_t len = strcspn(p, delim);
+    char *token = (char *)malloc(len + 1);
+    if (!token) {
+      while (index > 0)
+        free(result[--index]);
+      free(result);
+      *out_count = 0;
+      return NULL;
+    }
+    memcpy(token, p, len);
+    token[len] = '\0';
+    result[index++] = token;
+    p += len;
   }
 
-  token = strtok(copy, delim);
-  while (token && index < count) {
-    result[index++] = string_duplicate(token);
-    token = strtok(NULL, delim);
-  }
-
-  free(copy);
   *out_count = index;
   return result;
 }
@@ -177,11 +182,11 @@ char *string_trim(const char *str) {
   if (!str)
     return NULL;
 
-  while (*str && isspace(*str))
+  while (*str && isspace((unsigned char)*str))
     str++;
 
   u32 len = strlen(str);
-  while (len > 0 && isspace(str[len - 1]))
+  while (len > 0 && isspace((unsigned char)str[len - 1]))
     len--;
 
   char *result = (char *)malloc(len + 1);
@@ -197,7 +202,7 @@ void string_to_lower(char *str) {
   if (!str)
     return;
   for (char *p = str; *p; p++) {
-    *p = tolower(*p);
+    *p = (char)tolower((unsigned char)*p);
   }
 }
 
@@ -205,7 +210,7 @@ void string_to_upper(char *str) {
   if (!str)
     return;
   for (char *p = str; *p; p++) {
-    *p = toupper(*p);
+    *p = (char)toupper((unsigned char)*p);
   }
 }
 

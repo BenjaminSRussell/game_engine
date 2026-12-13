@@ -17,6 +17,8 @@ mod c;
 mod container;
 pub use container::*;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, for `cargo test`.

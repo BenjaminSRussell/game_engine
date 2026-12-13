@@ -1,0 +1,210 @@
+init 1
+create_intro 1
+add_shot0 1
+add_shot1 1
+add_shot2 1
+add_shot3 1
+add_actor 1
+add_trigger 1
+add_action 1
+play 1
+is_playing_after_play 1
+info Cinematic: intro, Shot 1/4, 0.0% complete, 0.00s/7.00s
+actor_pos_after_update 00000000 3f800000 40000000
+actor_active 1
+trigger_triggered 0
+action_executed 0
+info Cinematic: intro, Shot 1/4, 0.0% complete, 0.00s/7.00s
+step00_progress 3c6a0ea1
+info Cinematic: intro, Shot 1/4, 1.4% complete, 0.10s/7.00s
+  current_shot 0
+  current_time 3dcccccd
+  total_duration 40e00000
+  is_playing 1
+step01_progress 3cea0ea1
+info Cinematic: intro, Shot 1/4, 2.9% complete, 0.20s/7.00s
+  current_shot 0
+  current_time 3e4ccccd
+  total_duration 40e00000
+  is_playing 1
+step02_progress 3d2f8af9
+info Cinematic: intro, Shot 1/4, 4.3% complete, 0.30s/7.00s
+  current_shot 0
+  current_time 3e99999a
+  total_duration 40e00000
+  is_playing 1
+step03_progress 3d6a0ea1
+info Cinematic: intro, Shot 1/4, 5.7% complete, 0.40s/7.00s
+  current_shot 0
+  current_time 3ecccccd
+  total_duration 40e00000
+  is_playing 1
+step04_progress 3d924925
+info Cinematic: intro, Shot 1/4, 7.1% complete, 0.50s/7.00s
+  current_shot 0
+  current_time 3f000000
+  total_duration 40e00000
+  is_playing 1
+step05_progress 3daf8af9
+info Cinematic: intro, Shot 1/4, 8.6% complete, 0.60s/7.00s
+  current_shot 0
+  current_time 3f19999a
+  total_duration 40e00000
+  is_playing 1
+step06_progress 3dccccce
+info Cinematic: intro, Shot 1/4, 10.0% complete, 0.70s/7.00s
+  current_shot 0
+  current_time 3f333334
+  total_duration 40e00000
+  is_playing 1
+step07_progress 3dea0ea2
+info Cinematic: intro, Shot 1/4, 11.4% complete, 0.80s/7.00s
+  current_shot 0
+  current_time 3f4cccce
+  total_duration 40e00000
+  is_playing 1
+step08_progress 3e03a83b
+info Cinematic: intro, Shot 1/4, 12.9% complete, 0.90s/7.00s
+  current_shot 0
+  current_time 3f666668
+  total_duration 40e00000
+  is_playing 1
+step09_progress 3e124926
+info Cinematic: intro, Shot 1/4, 14.3% complete, 1.00s/7.00s
+  current_shot 0
+  current_time 3f800001
+  total_duration 40e00000
+  is_playing 1
+step10_progress 3e20ea10
+info Cinematic: intro, Shot 1/4, 15.7% complete, 1.10s/7.00s
+  current_shot 0
+  current_time 3f8cccce
+  total_duration 40e00000
+  is_playing 1
+step11_progress 3e2f8afa
+info Cinematic: intro, Shot 1/4, 17.1% complete, 1.20s/7.00s
+  current_shot 0
+  current_time 3f99999b
+  total_duration 40e00000
+  is_playing 1
+step12_progress 3e3e2be5
+info Cinematic: intro, Shot 1/4, 18.6% complete, 1.30s/7.00s
+  current_shot 0
+  current_time 3fa66668
+  total_duration 40e00000
+  is_playing 1
+step13_progress 3e4ccccf
+info Cinematic: intro, Shot 1/4, 20.0% complete, 1.40s/7.00s
+  current_shot 0
+  current_time 3fb33335
+  total_duration 40e00000
+  is_playing 1
+step14_progress 3e5b6db9
+info Cinematic: intro, Shot 1/4, 21.4% complete, 1.50s/7.00s
+  current_shot 0
+  current_time 3fc00002
+  total_duration 40e00000
+  is_playing 1
+step15_progress 3e6a0ea3
+info Cinematic: intro, Shot 1/4, 22.9% complete, 1.60s/7.00s
+  current_shot 0
+  current_time 3fcccccf
+  total_duration 40e00000
+  is_playing 1
+step16_progress 3e78af8e
+info Cinematic: intro, Shot 1/4, 24.3% complete, 1.70s/7.00s
+  current_shot 0
+  current_time 3fd9999c
+  total_duration 40e00000
+  is_playing 1
+step17_progress 3e83a83c
+info Cinematic: intro, Shot 1/4, 25.7% complete, 1.80s/7.00s
+  current_shot 0
+  current_time 3fe66669
+  total_duration 40e00000
+  is_playing 1
+step18_progress 3e8af8b1
+info Cinematic: intro, Shot 1/4, 27.1% complete, 1.90s/7.00s
+  current_shot 0
+  current_time 3ff33336
+  total_duration 40e00000
+  is_playing 1
+step19_progress 3e924926
+info Cinematic: intro, Shot 2/4, 28.6% complete, 2.00s/7.00s
+  current_shot 1
+  current_time 40000001
+  total_duration 40e00000
+  is_playing 1
+step20_progress 3e99999a
+info Cinematic: intro, Shot 2/4, 30.0% complete, 2.10s/7.00s
+  current_shot 1
+  current_time 40066667
+  total_duration 40e00000
+  is_playing 1
+step21_progress 3ea0ea0f
+info Cinematic: intro, Shot 2/4, 31.4% complete, 2.20s/7.00s
+  current_shot 1
+  current_time 400ccccd
+  total_duration 40e00000
+  is_playing 1
+step22_progress 3ea83a83
+info Cinematic: intro, Shot 2/4, 32.9% complete, 2.30s/7.00s
+  current_shot 1
+  current_time 40133333
+  total_duration 40e00000
+  is_playing 1
+step23_progress 3eaf8af8
+info Cinematic: intro, Shot 2/4, 34.3% complete, 2.40s/7.00s
+  current_shot 1
+  current_time 40199999
+  total_duration 40e00000
+  is_playing 1
+step24_progress 3eb6db6d
+info Cinematic: intro, Shot 2/4, 35.7% complete, 2.50s/7.00s
+  current_shot 1
+  current_time 401fffff
+  total_duration 40e00000
+  is_playing 1
+step25_progress 3ebe2be1
+info Cinematic: intro, Shot 2/4, 37.1% complete, 2.60s/7.00s
+  current_shot 1
+  current_time 40266665
+  total_duration 40e00000
+  is_playing 1
+step26_progress 3ec57c56
+info Cinematic: intro, Shot 2/4, 38.6% complete, 2.70s/7.00s
+  current_shot 1
+  current_time 402ccccb
+  total_duration 40e00000
+  is_playing 1
+step27_progress 3eccccca
+info Cinematic: intro, Shot 2/4, 40.0% complete, 2.80s/7.00s
+  current_shot 1
+  current_time 40333331
+  total_duration 40e00000
+  is_playing 1
+step28_progress 3ed41d3f
+info Cinematic: intro, Shot 2/4, 41.4% complete, 2.90s/7.00s
+  current_shot 1
+  current_time 40399997
+  total_duration 40e00000
+  is_playing 1
+step29_progress 3edb6db3
+info Cinematic: intro, Shot 2/4, 42.9% complete, 3.00s/7.00s
+  current_shot 1
+  current_time 403ffffd
+  total_duration 40e00000
+  is_playing 1
+camera_pos 3f684c00 3ef68494 3fc5ed00
+camera_rot 41200000 00000000 c0a00000
+camera_fov 42360000
+find_intro 1
+find_missing 0
+skip 1
+is_playing_after_skip 0
+info No cinematic playing
+play_again 1
+is_playing_after_stop 0
+info No cinematic playing
+progress_after_stop 00000000
+end 0
