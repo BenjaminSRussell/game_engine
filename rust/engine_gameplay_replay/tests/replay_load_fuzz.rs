@@ -12,8 +12,8 @@ use std::ffi::{CString, c_char, c_int};
 use std::fs;
 
 use engine_gameplay_replay::{
-    replay_add_frame, replay_add_input_event, replay_is_playing, replay_is_recording,
-    replay_load, replay_save, replay_shutdown, replay_start_recording, replay_stop_recording,
+    replay_add_frame, replay_add_input_event, replay_is_playing, replay_is_recording, replay_load,
+    replay_save, replay_shutdown, replay_start_recording, replay_stop_recording,
 };
 
 const ITERATIONS: u32 = 3000;
@@ -100,8 +100,14 @@ fn replay_load_survives_corrupted_files() {
         if loaded {
             accepted += 1;
         }
-        assert!(!replay_is_recording(), "iteration {it}: load left recording active");
-        assert!(!replay_is_playing(), "iteration {it}: load left playback active");
+        assert!(
+            !replay_is_recording(),
+            "iteration {it}: load left recording active"
+        );
+        assert!(
+            !replay_is_playing(),
+            "iteration {it}: load left playback active"
+        );
     }
 
     replay_shutdown();
