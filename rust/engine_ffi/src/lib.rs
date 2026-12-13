@@ -5,6 +5,7 @@
 //! static library. Add a line per module as modules move to Rust.
 
 pub use engine_ecs as ecs;
+pub use engine_gameplay_status as gameplay_status;
 pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_anticheat as net_anticheat;
