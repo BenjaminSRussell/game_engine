@@ -14,6 +14,8 @@
 mod c;
 pub mod damage;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, stubbed for `cargo test`.
