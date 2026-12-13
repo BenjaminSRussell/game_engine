@@ -524,3 +524,28 @@ fn double_to_int_matches_the_hardware() {
     #[cfg(target_arch = "aarch64")]
     assert_eq!(c_double_to_i32(3e9), i32::MAX);
 }
+
+#[test]
+fn payload_length_must_match_the_declared_size() {
+    // C drops a datagram whose payload differs from its header's size field
+    // (#581): one declaring less would overflow the packet buffer.
+    let _g = serial();
+    let m = manager(1);
+    let peer = raw();
+    let (id, port) = connected(&m, &peer);
+    let to = ("127.0.0.1", port);
+    let before = info(&m, id).bytes_received;
+    peer.send_to(&datagram(7, 0, 2, 1, b"long"), to).unwrap();
+    peer.send_to(&datagram(7, 0, 3, 9, b"short"), to).unwrap();
+    peer.send_to(&datagram(PACKET_TYPE_ACK, 0, 4, 4, &[0; 8]), to)
+        .unwrap();
+    // A matching datagram after them proves the others were read and dropped.
+    peer.send_to(&datagram(7, 0, 5, 2, b"ok"), to).unwrap();
+    assert_eq!(pump(&m, id), vec![(b"ok".to_vec(), 7, 0, 5)]);
+    let c = conn(&m, id);
+    assert_eq!((c.remote_sequence_number, c.ack_bits), (5, 0b11000));
+    assert_eq!(
+        info(&m, id).bytes_received,
+        before + (PACKET_HEADER_SIZE as u32) + 2
+    );
+}
