@@ -933,6 +933,14 @@ pub unsafe extern "C" fn cinematic_get_info(out_info: *mut c_char, max_length: u
     out[n] = 0;
 }
 
+/// One lock for every test module that touches the global sequence table.
+#[cfg(test)]
+static TEST_SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
+#[path = "lifecycle_tests.rs"]
+mod lifecycle_tests;
+
 #[cfg(test)]
 #[path = "golden_tests.rs"]
 mod golden_tests;
