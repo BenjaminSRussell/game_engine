@@ -38,6 +38,7 @@ engine_net_snapshots = { path = "../engine_net_snapshots" }
 engine_net_perf = { path = "../engine_net_perf" }
 engine_gameplay_status = { path = "../engine_gameplay_status" }
 engine_gameplay_combat = { path = "../engine_gameplay_combat" }
+engine_gameplay_health = { path = "../engine_gameplay_health" }
 
 [lints]
 workspace = true

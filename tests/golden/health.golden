@@ -1,0 +1,80 @@
+system_init_null 0
+system_init 1
+created
+  health 42c80000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+damage_30 1
+after_damage_30
+  health 428c0000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+damage_zero 0
+damage_negative 0
+heal_10 1
+after_heal_10
+  health 42a00000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+heal_over_max 1
+after_heal_over_max
+  health 42c80000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+heal_zero 0
+percentage_full 3f800000
+at_full 1
+percentage_60 3f19999a
+at_full_after_damage 0
+after_regen_0_5
+  health 42750000
+  max_health 42c80000
+  regeneration_rate 40200000
+  last_damage_time 00000000
+  is_alive 1
+after_regen_0_2
+  health 42770000
+  max_health 42c80000
+  regeneration_rate 40200000
+  last_damage_time 00000000
+  is_alive 1
+after_regen_off
+  health 42770000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+damage_kills 1
+after_kill
+  health 00000000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 0
+heal_when_dead 0
+damage_when_dead 0
+is_alive 0
+percentage_dead 00000000
+after_revive
+  health 42c80000
+  max_health 42c80000
+  regeneration_rate 00000000
+  last_damage_time 00000000
+  is_alive 1
+is_alive_revived 1
+percentage_zero_max 00000000
+zero_max_full 1
+null_damage 0
+null_heal 0
+null_alive 0
+null_full 0
+null_percentage 00000000
+end 0

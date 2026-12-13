@@ -46,6 +46,9 @@ on:
       - 'tests/parity/combat_parity_test.c'
       - 'tests/registry/test_combat_parity.cmake'
       - 'rust/engine_gameplay_combat/**'
+      - 'tests/parity/health_parity_test.c'
+      - 'tests/registry/test_health_parity.cmake'
+      - 'rust/engine_gameplay_health/**'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -181,5 +184,7 @@ jobs:
       run: ./build/test_status_effects_parity
     - name: Combat (hitbox, projectile) parity
       run: ./build/test_combat_parity
+    - name: Health parity
+      run: ./build/test_health_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure
