@@ -4,6 +4,7 @@
 //! headers already declare. Re-exporting them here makes them part of this
 //! static library. Add a line per module as modules move to Rust.
 
+pub use engine_core_hashmap as core_hashmap;
 pub use engine_ecs as ecs;
 pub use engine_gameplay_abilities as gameplay_abilities;
 pub use engine_gameplay_cinematics as gameplay_cinematics;

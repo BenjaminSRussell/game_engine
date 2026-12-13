@@ -583,6 +583,15 @@ set(ENGINE_RS_CINEMATICS_SYMBOLS
 set(ENGINE_RS_CINEMATICS_C_REFERENCE_SOURCES
     src/engine/gameplay/cinematics.c)
 
+# src/engine/core/containers/hashmap.c, now provided by rust/engine_core_hashmap.
+set(ENGINE_RS_CORE_HASHMAP_SYMBOLS
+    hashmap_create hashmap_destroy hashmap_insert hashmap_get hashmap_remove
+    hashmap_contains hashmap_clear hashmap_size hashmap_rehash hash_string
+    equals_string hashmap_insert_string hashmap_get_string)
+
+set(ENGINE_RS_CORE_HASHMAP_C_REFERENCE_SOURCES
+    src/engine/core/containers/hashmap.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
