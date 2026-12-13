@@ -175,6 +175,22 @@ set(ENGINE_RS_NET_RPC_C_REFERENCE_SOURCES
     src/engine/network/packet.c
     src/engine/network/rpc_system.c)
 
+# src/engine/network/transport/tcp_socket.c, now provided by
+# rust/engine_net_tcp (tcp.rs; unix only, like the engine's network code).
+set(ENGINE_RS_NET_TCP_SYMBOLS
+    tcp_socket_create tcp_socket_destroy
+    tcp_socket_bind tcp_socket_listen tcp_socket_accept
+    tcp_socket_connect tcp_socket_disconnect
+    tcp_socket_set_blocking tcp_socket_set_timeout
+    tcp_socket_send tcp_socket_receive
+    tcp_address_from_string tcp_address_to_string
+    tcp_address_equals tcp_address_set_port
+    tcp_socket_get_stats tcp_socket_reset_stats
+    tcp_socket_get_last_error tcp_socket_would_block)
+
+set(ENGINE_RS_NET_TCP_C_REFERENCE_SOURCES
+    src/engine/network/transport/tcp_socket.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

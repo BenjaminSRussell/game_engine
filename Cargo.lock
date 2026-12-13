@@ -15,6 +15,7 @@ dependencies = [
  "engine_net",
  "engine_net_prediction",
  "engine_net_rpc",
+ "engine_net_tcp",
  "engine_net_transport",
 ]
 
@@ -38,5 +39,18 @@ name = "engine_net_rpc"
 version = "0.1.0"
 
 [[package]]
+name = "engine_net_tcp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "engine_net_transport"
 version = "0.1.0"
+
+[[package]]
+name = "libc"
+version = "0.2.191"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"

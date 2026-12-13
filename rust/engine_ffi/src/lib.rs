@@ -9,4 +9,5 @@ pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_prediction as net_prediction;
 pub use engine_net_rpc as net_rpc;
+pub use engine_net_tcp as net_tcp;
 pub use engine_net_transport as net_transport;
