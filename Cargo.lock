@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_core_utils"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "engine_ecs"
 version = "0.1.0"
 
@@ -26,6 +33,7 @@ version = "0.1.0"
 dependencies = [
  "engine_core_hashmap",
  "engine_core_string",
+ "engine_core_utils",
  "engine_ecs",
  "engine_gameplay_abilities",
  "engine_gameplay_cinematics",

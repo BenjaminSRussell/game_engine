@@ -55,7 +55,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/logging/unified_logger.c"
     # Core systems
     "src/engine/core/window.c"
-    "src/engine/core/utils.c"
+    "src/engine/core/clock.c"  # the rest of utils.c is in rust/engine_core_utils
     "src/engine/core/string_format.c"  # the rest of string_utils.c is in rust/engine_core_string
     "src/engine/core/thread_pool.c"
     # Additional core systems needed for linking
@@ -590,7 +590,8 @@ endforeach()
 # parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_CORE
     containers/hashmap
-    string_utils)
+    string_utils
+    utils)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()

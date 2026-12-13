@@ -2,11 +2,11 @@
 # Not add_engine_test: that macro links Engine, which does not build
 # on origin/main (missing GLFW, then gpu_profiler.c).
 # content_sharing_system.c moved to Rust (rust/engine_net_content), so this
-# links engine_rs; utils.c provides the engine clock. SHA-256 is internal,
+# links engine_rs; clock.c provides the engine clock. SHA-256 is internal,
 # so this test does not need OpenSSL or libcurl.
 add_executable(test_content_sharing
     tests/content_sharing_test.c
-    src/engine/core/utils.c
+    src/engine/core/clock.c
 )
 target_include_directories(test_content_sharing PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
