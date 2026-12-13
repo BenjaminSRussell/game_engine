@@ -310,6 +310,21 @@ set(ENGINE_RS_NET_CONNECTION_SYMBOLS
 set(ENGINE_RS_NET_CONNECTION_C_REFERENCE_SOURCES
     src/engine/network/connection_manager.c)
 
+set(ENGINE_RS_NET_STATE_SYNC_SYMBOLS
+    state_sync_create state_sync_destroy state_sync_register_entity
+    state_sync_unregister_entity state_sync_update_position
+    state_sync_update_rotation state_sync_update_velocity
+    state_sync_update_animation state_sync_update_property
+    state_sync_create_snapshot state_sync_free_snapshot state_sync_apply_state
+    state_sync_apply_snapshot state_sync_get_interpolated_state
+    state_sync_delta_compress_snapshot state_sync_free_delta_compressed
+    state_sync_delta_decompress state_sync_predict_state
+    state_sync_get_statistics state_sync_set_update_rate
+    state_sync_set_interpolation_enabled state_sync_set_prediction_enabled)
+
+set(ENGINE_RS_NET_STATE_SYNC_C_REFERENCE_SOURCES
+    src/engine/network/state_sync.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

@@ -23,6 +23,7 @@ dependencies = [
  "engine_net_replication",
  "engine_net_rpc",
  "engine_net_socket",
+ "engine_net_state_sync",
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
@@ -83,6 +84,13 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_net_socket"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "engine_net_state_sync"
 version = "0.1.0"
 dependencies = [
  "libc",
