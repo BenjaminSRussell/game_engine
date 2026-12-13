@@ -8,9 +8,7 @@
 #include "include/core/types.h"
 
 // Forward declaration or definition if missing
-typedef struct {
-    u32 id;
-} TextureID;
+/* TextureID is the core typedef (u32), from core/math/types.h. */
 
 #ifdef __cplusplus
 extern "C" {
