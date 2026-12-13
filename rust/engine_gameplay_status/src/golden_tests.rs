@@ -93,6 +93,10 @@ fn run_scenario() -> String {
         s.events.clear();
     }
 
+    // The C golden comes from a fresh process. Another test may have left the
+    // process-wide system initialised (init then keeps its entities), so
+    // start from a shut-down system.
+    status_sys_shutdown();
     status_sys_init();
     kb(&mut out, "init", status_sys_is_initialized());
 
@@ -147,6 +151,16 @@ fn run_scenario() -> String {
     kb(&mut out, "after_shutdown", status_sys_is_initialized());
     writeln!(out, "end 0").unwrap();
     out
+}
+
+/// Regression: leftover state from an earlier test (seen on macOS, where
+/// the test order differs) must not leak into the transcript.
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    status_sys_init();
+    status_sys_apply_effect(99, EFFECT_POISON, 1.0, 5.0);
+    assert_eq!(run_scenario(), GOLDEN);
 }
 
 #[test]
