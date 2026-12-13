@@ -966,16 +966,19 @@ add_test(NAME test_visual_script_entry COMMAND test_visual_script_entry)
 # Not add_engine_test: that macro links Engine and
 # tests/unit/test_framework_unified.c, which is missing. Engine does not
 # build on origin/main (missing GLFW, then gpu_profiler.c).
+# encryption.c moved to Rust (rust/engine_net_encryption), so this links
+# engine_rs. The test stubs the logger and the engine clock.
 add_executable(test_encryption
     tests/encryption_test.c
-    src/engine/network/security/encryption.c
 )
 target_include_directories(test_encryption PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
     ${CMAKE_SOURCE_DIR}/src
 )
+target_link_libraries(test_encryption PRIVATE engine_rs m)
 add_test(NAME test_encryption COMMAND test_encryption)
+set_tests_properties(test_encryption PROPERTIES LABELS "rust")
 
 # Wire header encode/decode and checksum validation.
 # Not add_engine_test: that macro links Engine, which does not build
