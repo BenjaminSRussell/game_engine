@@ -252,6 +252,17 @@ void *ecs_get_component(World *world, Entity entity,
 const void *ecs_get_component_const(World *world, Entity entity,
                                     ECSComponentID component_id);
 
+// Add a component and return a pointer to its storage (NULL on failure).
+// ecs_add_component itself returns bool; code that wants to fill the new
+// component in place must not cast that result to a pointer.
+static inline void *ecs_add_get_component(World *world, Entity entity,
+                                           ECSComponentID component_id,
+                                           const void *data) {
+  if (!ecs_add_component(world, entity, component_id, data))
+    return NULL;
+  return ecs_get_component(world, entity, component_id);
+}
+
 // Component modification
 bool ecs_set_component(World *world, Entity entity, ECSComponentID component_id,
                        const void *data);

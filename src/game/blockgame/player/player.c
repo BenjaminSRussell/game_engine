@@ -38,6 +38,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <weather/weather.h>
+// Ladder/water-aware physics step (player_movement_physics.c owns the exported
+// player_update_physics_with_blocks name).
+static void player_update_physics_ladder_water(PlayerSystem *system, f32 delta_time);
 
 // Temporary integer vector for block positions
 typedef struct {
@@ -646,7 +649,7 @@ void player_update(PlayerSystem *system, f32 delta_time) {
 
     // Update physics
     player_update_physics(system, delta_time);
-    player_update_physics_with_blocks(system, delta_time);
+    player_update_physics_ladder_water(system, delta_time);
 
     // Check for fall damage
     player_check_fall_damage(system);
@@ -699,7 +702,7 @@ void player_update(PlayerSystem *system, f32 delta_time) {
     // Update movement and physics (these will update transform->position)
     player_update_movement(system, delta_time);
     player_update_physics(system, delta_time);
-    player_update_physics_with_blocks(system, delta_time);
+    player_update_physics_ladder_water(system, delta_time);
 
     // Check for fall damage
     player_check_fall_damage(system);
@@ -1201,7 +1204,7 @@ void player_update_physics(PlayerSystem *system, f32 delta_time) {
   p->on_ground = ray.hit && ray.hit_distance < p->ground_check_distance;
 }
 
-void player_update_physics_with_blocks(PlayerSystem *system, f32 delta_time) {
+static void player_update_physics_ladder_water(PlayerSystem *system, f32 delta_time) {
   PlayerComponent *p = system->player;
   if (!p || !p->physics_body || !system->physics_world)
     return;

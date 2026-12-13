@@ -362,10 +362,13 @@ endif()
 
 # Placeholder for other platforms (e.g. macOS Desktop)
 message(STATUS "Checking BlockGameApp target conditions: IOS=${IOS}, APPLE=${APPLE}")
-if(NOT IOS AND ENABLE_BLOCKGAME_APP)
+if(NOT IOS)
     message(STATUS "Adding BlockGameApp executable target")
     add_executable(BlockGameApp src/engine/core/monolithic_main.c)
-    target_link_libraries(BlockGameApp PRIVATE Game Engine ZLIB::ZLIB Threads::Threads "-framework Metal" "-framework MetalKit" "-framework Cocoa" "-framework IOKit" "-framework QuartzCore")
+    target_link_libraries(BlockGameApp PRIVATE Game Engine ZLIB::ZLIB Threads::Threads m)
+    if(APPLE)
+        target_link_libraries(BlockGameApp PRIVATE "-framework Metal" "-framework MetalKit" "-framework Cocoa" "-framework IOKit" "-framework QuartzCore")
+    endif()
 endif()
 
 # Editor sources under editor/ (issue #433). The registry test in
@@ -1056,18 +1059,23 @@ add_test(NAME test_net_replication COMMAND test_net_replication)
 # ===========================================
 # Physics Demos - Visual Physics Simulations
 # ===========================================
-if(ENABLE_PHYSICS_DEMOS)
+if(TRUE)
 add_executable(physics_demos
     src/engine/physics/demos/main.c
     src/engine/physics/demos/physics_demo_framework.c
+    src/engine/physics/demos/physics_demo_helpers.c
     src/engine/physics/demos/demo_stack_collapse.c
     src/engine/physics/demos/demo_newton_cradle.c
     src/engine/physics/demos/demo_domino_chain.c
-    src/engine/physics/demos/demo_ragdoll.c
-    src/engine/physics/demos/demo_vehicle_physics.c
+    # demo_ragdoll.c / demo_vehicle_physics.c: need a Constraint/joint API
+    # (constraint_create_ball_joint, physics_world_add_constraint, ...) that
+    # does not exist anywhere in the tree; dead until that API is written.
     src/engine/physics/demos/demo_fluid_simulation.c
 )
-target_link_libraries(physics_demos PRIVATE Engine Game ZLIB::ZLIB Threads::Threads "-framework Foundation" "-framework CoreVideo" "-framework CoreGraphics" "-framework QuartzCore" "-framework AppKit")
+target_link_libraries(physics_demos PRIVATE Engine Game ZLIB::ZLIB Threads::Threads m)
+if(APPLE)
+    target_link_libraries(physics_demos PRIVATE "-framework Foundation" "-framework CoreVideo" "-framework CoreGraphics" "-framework QuartzCore" "-framework AppKit")
+endif()
 target_include_directories(physics_demos PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine

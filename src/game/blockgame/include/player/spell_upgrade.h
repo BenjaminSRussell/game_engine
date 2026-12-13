@@ -31,6 +31,7 @@
 #include "../game_common.h"
 #include <ecs/ecs.h>
 #include <math/vec3.h>
+#include "player_magic.h"
 #include <stdbool.h>
 
 // Forward declarations

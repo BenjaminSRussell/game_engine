@@ -145,14 +145,14 @@ void fluid_simulation_compute_forces(void) {
             
             if (dist_sq < SMOOTHING_RADIUS * SMOOTHING_RADIUS && dist_sq > 0.001f) {
                 float dist = sqrtf(dist_sq);
-                Vec3 normal = vec3_scale(diff, 1.0f / dist);
+                Vec3 normal = vec3_mul(diff, 1.0f / dist);
                 
                 // Pressure force (Spiky kernel gradient)
                 float pressure_term = -45.0f / (M_PI * powf(SMOOTHING_RADIUS, 6));
                 pressure_term *= powf(SMOOTHING_RADIUS - dist, 2);
                 pressure_term *= (particles[i].pressure + particles[j].pressure) / (2.0f * particles[j].density);
                 
-                Vec3 pressure_force = vec3_scale(normal, pressure_term);
+                Vec3 pressure_force = vec3_mul(normal, pressure_term);
                 
                 // Viscosity force (Viscosity kernel Laplacian)
                 float viscosity_term = 45.0f / (M_PI * powf(SMOOTHING_RADIUS, 6));
@@ -160,7 +160,7 @@ void fluid_simulation_compute_forces(void) {
                 viscosity_term *= VISCOSITY / particles[j].density;
                 
                 Vec3 vel_diff = vec3_sub(particles[j].velocity, particles[i].velocity);
-                Vec3 viscosity_force = vec3_scale(vel_diff, viscosity_term);
+                Vec3 viscosity_force = vec3_mul(vel_diff, viscosity_term);
                 
                 // Apply forces
                 particles[i].force = vec3_add(particles[i].force, pressure_force);
@@ -178,9 +178,9 @@ void fluid_simulation_integrate(float dt) {
         if (!particles[i].active) continue;
         
         // Update velocity and position (Euler integration)
-        Vec3 acceleration = vec3_scale(particles[i].force, 1.0f / particles[i].density);
-        particles[i].velocity = vec3_add(particles[i].velocity, vec3_scale(acceleration, dt));
-        particles[i].position = vec3_add(particles[i].position, vec3_scale(particles[i].velocity, dt));
+        Vec3 acceleration = vec3_mul(particles[i].force, 1.0f / particles[i].density);
+        particles[i].velocity = vec3_add(particles[i].velocity, vec3_mul(acceleration, dt));
+        particles[i].position = vec3_add(particles[i].position, vec3_mul(particles[i].velocity, dt));
         
         // Simple collision with container
         if (particles[i].position.y < -1.4f) {
@@ -197,7 +197,7 @@ void fluid_simulation_integrate(float dt) {
         }
         
         // Velocity damping
-        particles[i].velocity = vec3_scale(particles[i].velocity, 0.99f);
+        particles[i].velocity = vec3_mul(particles[i].velocity, 0.99f);
     }
 }
 
@@ -255,7 +255,7 @@ void fluid_simulation_update(PhysicsWorld* world, float dt) {
             if (dist < 2.0f && dist > 0.1f) {
                 Vec3 force_dir = vec3_normalize(diff);
                 float force_magnitude = explosion_force * (1.0f - dist / 2.0f);
-                Vec3 explosion_force_vec = vec3_scale(force_dir, force_magnitude);
+                Vec3 explosion_force_vec = vec3_mul(force_dir, force_magnitude);
                 particles[i].velocity = vec3_add(particles[i].velocity, explosion_force_vec);
             }
         }

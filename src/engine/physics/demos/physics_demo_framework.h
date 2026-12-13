@@ -59,4 +59,19 @@ void physics_demo_framework_cleanup(void);
         physics_demo_register((name), (init_fn), (update_fn), (render_fn), (cleanup_fn)); \
     }
 
+// --- Helpers used by the demos (operate on the world passed to the active
+// demo's init) ---
+RigidBody *physics_demo_create_box(Vec3 position, Vec3 size, float mass);
+RigidBody *physics_demo_create_sphere(Vec3 position, float radius, float mass);
+// Static ground slab whose top surface is the plane (normal, offset).
+void physics_demo_create_plane(Vec3 normal, float offset);
+bool key_pressed(int key);
+bool key_down(int key);
+static inline void rigid_body_apply_force(RigidBody *body, Vec3 force) {
+    rigid_body_add_force(body, force);
+}
+static inline void rigid_body_apply_impulse(RigidBody *body, Vec3 impulse) {
+    rigid_body_add_impulse(body, impulse);
+}
+
 #endif // PHYSICS_DEMO_FRAMEWORK_H

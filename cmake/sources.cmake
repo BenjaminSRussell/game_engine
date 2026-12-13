@@ -8,7 +8,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Block subdirectory - DISABLED lighting due to missing constants
     "src/game/blockgame/block/block.c"
     "src/game/blockgame/block/block_states.c"
-    "src/game/blockgame/block/falling_blocks.c"
+    # "src/game/blockgame/block/falling_blocks.c"  # dead: uses removed Entity.position / RigidBodyComponent / rigid_body_apply_impulse APIs; nothing built references it
     # "src/game/blockgame/block/lighting.c"
     "src/game/blockgame/block/interaction.c"
     
@@ -34,6 +34,10 @@ file(GLOB_RECURSE ENGINE_SOURCES
     
     # Audio subdirectory - including legacy implementations
     "src/engine/audio/audio_core.c"
+    "src/engine/core/containers/hashmap.c"
+    "src/engine/core/logging_system.c"
+    "src/engine/core/memory/unified_memory_allocator.c"
+    "src/engine/core/filesystem/vfs_advanced_impl.c"
     # Audio subdirectory - disabled due to struct definition mismatches
     # "src/engine/audio/*.c"
     # "src/engine/audio/audio_system.c"
@@ -53,11 +57,12 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Vulkan GPU memory manager. Compiled on non-Apple; Apple exclusion is below.
     "src/engine/core/memory/gpu_memory.c"
     "src/engine/core/logging/unified_logger.c"
+    "src/engine/core/logger/unified_logger.c"
     # Core systems
     "src/engine/core/window.c"
     "src/engine/core/utils.c"
     "src/engine/core/string_utils.c"
-    "src/engine/core/thread_pool.c"
+    # "src/engine/core/thread_pool.c"  # conflicts with core/threading/job.c (the API the game uses)
     # Additional core systems needed for linking
     "src/engine/core/profiler.c"
     "src/engine/core/profiling/gpu_profiler.c"
@@ -528,9 +533,14 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/npc/.*\\.c$")
 # Materials system has type issues - disable for now
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/materials/.*\\.c$")
 
-# Exclude all physics files due to type conflicts
+# The physics tree holds many overlapping implementations (several
+# physics_world_*/rigid_body_* definitions) that conflict if compiled together.
+# Only the self-contained API implementation is built.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/physics/.*\\.c$")
-list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/physics/.*\\.h$")
+list(APPEND ENGINE_SOURCES
+    "${CMAKE_SOURCE_DIR}/src/engine/physics/physics_api_implementation.c"
+    "${CMAKE_SOURCE_DIR}/src/engine/physics/physics_config_implementation.c"
+)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/physics/vehicle_physics\\.c$")
 
 # Particle system has function signature mismatches - disable
@@ -569,7 +579,7 @@ file(GLOB_RECURSE GAME_SOURCES
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/ecs/ecs\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/crafting/recipe\\.c$")
 if(TRUE)
-    foreach(_broken_game player player_combat spell_effects spell_upgrade)
+    foreach(_broken_game)
         list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/src/game/blockgame/player/${_broken_game}\.c$")
     endforeach()
 endif()
@@ -587,27 +597,31 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/optimization/optimization_syst
 
 # Exclude broken mob system  
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_spawning\\.c$")
+# Dead code: written against APIs that no longer exist (Entity.position,
+# RigidBodyComponent, rigid_body_apply_impulse; recipe_find_match taking u32
+# grids, Recipe.name, RecipeIngredient.container_item). Nothing built uses them.
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block/falling_blocks\\.c$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/crafting/crafting_table\\.c$")
+# Engine-embedding module wrapper; only referenced by the (unbuilt) module host.
+list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block_game_module\\.c$")
 # Exclude lighting system due to missing constants
-list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/blockgame/block/lighting\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/mobs/mob_system\\.c$")
 
 # Exclude broken AI logic (re-added)
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/ai/enemy_ai\\.c$")
 
 # NPC system - re-enabled since functions are needed
-list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/npc/.*\\.c$")
 
 # Exclude broken player modules with undefined component APIs
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/player_vehicle\\.c$")
-list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/player_magic\\.c$")
 # list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/spirit_model\\.c$")
 
+# input_system.c duplicates input.c (both define input_init/input_update)
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/platform/input/input_system\\.c$")
 # Exclude core/engine.c due to input system issues (incomplete InputSystem definition)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/engine\\.c$")
 
 # Exclude platform input systems that need more work
-list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/platform/input/.*\\.c$")
-list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/platform/.*input.*\\.c$")
 
 # Exclude unified allocator due to header redefinition issues
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/memory/unified_allocator\\.c$")
@@ -616,7 +630,6 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/memory/unified_allocator\\.c$"
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/logging/unified_logger\\.c$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/core/legacy/logger\\.c$")
 # list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/player_damage\\.c$")
-list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/player_system_update\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/player/experience_test\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/crafting/recipe_expansion\\.c$")
 list(FILTER GAME_SOURCES EXCLUDE REGEX ".*/crafting/advanced_crafting\\.c$")
