@@ -12,6 +12,7 @@ version = "0.1.0"
 dependencies = [
  "engine_ecs",
  "engine_gameplay_abilities",
+ "engine_gameplay_cinematics",
  "engine_gameplay_combat",
  "engine_gameplay_combat_system",
  "engine_gameplay_crafting",
@@ -49,6 +50,13 @@ dependencies = [
 [[package]]
 name = "engine_gameplay_abilities"
 version = "0.1.0"
+
+[[package]]
+name = "engine_gameplay_cinematics"
+version = "0.1.0"
+dependencies = [
+ "engine_math",
+]
 
 [[package]]
 name = "engine_gameplay_combat"

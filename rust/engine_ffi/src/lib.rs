@@ -6,6 +6,7 @@
 
 pub use engine_ecs as ecs;
 pub use engine_gameplay_abilities as gameplay_abilities;
+pub use engine_gameplay_cinematics as gameplay_cinematics;
 pub use engine_gameplay_combat as gameplay_combat;
 pub use engine_gameplay_combat_system as gameplay_combat_system;
 pub use engine_gameplay_crafting as gameplay_crafting;

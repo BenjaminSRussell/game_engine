@@ -569,6 +569,20 @@ set(ENGINE_RS_REPLAY_SYMBOLS
 set(ENGINE_RS_REPLAY_C_REFERENCE_SOURCES
     src/engine/gameplay/replay_system.c)
 
+# src/engine/gameplay/cinematics.c, now provided by rust/engine_gameplay_cinematics.
+# One process-wide sequence table and one playing sequence, so the parity
+# driver runs the two sides in two phases per seed.
+set(ENGINE_RS_CINEMATICS_SYMBOLS
+    cinematic_init cinematic_shutdown cinematic_create_sequence cinematic_add_shot
+    cinematic_add_actor cinematic_add_trigger cinematic_add_action cinematic_play_sequence
+    cinematic_stop_sequence cinematic_is_playing cinematic_update cinematic_update_actor
+    cinematic_check_trigger cinematic_execute_action cinematic_skip_sequence
+    cinematic_set_skippable cinematic_get_current_sequence cinematic_find_sequence
+    cinematic_get_current_camera cinematic_get_progress cinematic_get_info)
+
+set(ENGINE_RS_CINEMATICS_C_REFERENCE_SOURCES
+    src/engine/gameplay/cinematics.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
