@@ -221,6 +221,18 @@ set(ENGINE_RS_NET_ENCRYPTION_SYMBOLS
 set(ENGINE_RS_NET_ENCRYPTION_C_REFERENCE_SOURCES
     src/engine/network/security/encryption.c)
 
+# The anti-cheat in src/engine/network/security/authentication.c, now
+# provided by rust/engine_net_anticheat (anticheat.rs).
+set(ENGINE_RS_NET_ANTICHEAT_SYMBOLS
+    anticheat_init anticheat_shutdown
+    anticheat_validate_movement anticheat_validate_combat
+    anticheat_validate_client
+    anticheat_ban_player anticheat_kick_player anticheat_is_player_banned
+    anticheat_get_statistics anticheat_update_settings)
+
+set(ENGINE_RS_NET_ANTICHEAT_C_REFERENCE_SOURCES
+    src/engine/network/security/authentication.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
