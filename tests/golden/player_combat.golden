@@ -1,0 +1,262 @@
+null_world 0
+player_id_0 0
+  attacks 0
+  last_attacker 0
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 00000000
+  last_range 00000000
+target_id_0 0
+  attacks 0
+  last_attacker 0
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 00000000
+  last_range 00000000
+not_a_player 0
+  attacks 0
+  last_attacker 0
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 00000000
+  last_range 00000000
+in_range 1
+  attacks 1
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+player_dead 0
+  attacks 1
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+target_dead 0
+  attacks 1
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+target_outside_world 0
+  attacks 1
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+target_without_health 1
+  attacks 2
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+player_without_health 1
+  attacks 3
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+target_without_transform 0
+  attacks 3
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+player_without_transform 0
+  attacks 3
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+same_position 1
+  attacks 4
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+exactly_at_range 1
+  attacks 5
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+just_out_of_range 0
+  attacks 5
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+diagonal 1
+  attacks 6
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f13cd3a
+    y 3f13cd3a
+    z 3f13cd3a
+  last_damage 41200000
+  last_range 40200000
+odd_diagonal 1
+  attacks 7
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x bf238d6a
+    y bf44434c
+    z 3d82d788
+  last_damage 41200000
+  last_range 40200000
+tiny_offset 1
+  attacks 8
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+far_away 0
+  attacks 8
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+melee_fails 0
+  attacks 9
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 3f800000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+self_attack 1
+  attacks 10
+  last_attacker 1
+  last_position
+    x 3f800000
+    y 40000000
+    z 40400000
+  last_direction
+    x 00000000
+    y 00000000
+    z 00000000
+  last_damage 41200000
+  last_range 40200000
+end 0
