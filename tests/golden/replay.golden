@@ -1,0 +1,29 @@
+init 1
+is_recording_fresh 0
+is_playing_fresh 0
+info_fresh No replay data
+start_recording 1
+start_recording_again 0
+is_recording 1
+start_playback_while_recording 0
+recorded frames 3 events 4
+  duration 3f800000
+info_recorded Replay: arena_one, 3 frames, 4 events, 1.00s duration, Mode: 3
+is_recording_after_stop 0
+save 1
+file 1236 d69e1042
+start_playback_1 1
+playing_after_0.25 1
+playing_after_0.75 1
+playing_after_1.75 0
+load 1
+loaded frames 3 events 4
+  duration 3f800000
+info_loaded Replay: arena_one, 3 frames, 4 events, 1.00s duration, Mode: 3
+start_playback_2 1
+playing_after_seek 1
+playing_after_seek_0 1
+playing_after_seek_0.5 0
+load_missing 0
+playing_after_stop 0
+end 0

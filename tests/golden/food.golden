@@ -1,0 +1,148 @@
+add_before_init 0
+consume_before_init 0
+init 1
+init_again 1
+add_apple 1
+add_bread 2
+add_dried_meat 3
+add_long_name 4
+add_null_name 0
+nutrient_fiber_apple 1
+nutrient_carbs_apple 1
+nutrient_carbs_bread 1
+nutrient_protein_bread 1
+nutrient_fat_bread 1
+nutrient_water_bread 1
+nutrient_ninth_refused 0
+nutrient_unknown_item 0
+prep_bread 1
+prep_apple_perishable 1
+prep_unknown 0
+buff_apple 1
+buff_unknown 0
+get_apple
+  item_id 1
+  name Apple
+  description Crisp fruit
+  nutrient_count 2
+  nutrient 0 6 40000000 3f000000
+  nutrient 1 1 41200000 3f800000
+  health_restore 41200000
+  stamina_restore 40000000
+  hunger_reduction 40a00000
+  thirst_reduction 00000000
+  preparation_time_ms 0
+  requires_cooking 0
+  cooked_item_id 0
+  crafting_recipe_registered 0
+  is_perishable 1
+  spoil_time_ms 1000
+  buff_id 7
+  buff_duration 41f00000
+  weight 3dcccccd
+  stack_size 64
+  enabled 1
+get_bread
+  item_id 2
+  name Bread
+  description Fresh loaf
+  nutrient_count 4
+  nutrient 0 1 41f00000 3f800000
+  nutrient 1 0 40a00000 3f000000
+  nutrient 2 2 41200000 3f800000
+  nutrient 3 5 41a00000 3f800000
+  health_restore 41700000
+  stamina_restore 40a00000
+  hunger_reduction 41a00000
+  thirst_reduction 00000000
+  preparation_time_ms 4000
+  requires_cooking 1
+  cooked_item_id 0
+  crafting_recipe_registered 0
+  is_perishable 1
+  spoil_time_ms 600000
+  buff_id 0
+  buff_duration 00000000
+  weight 3dcccccd
+  stack_size 64
+  enabled 1
+get_long_name
+  item_id 4
+  name A very long food name that exce
+  description desc
+  nutrient_count 0
+  health_restore 3f800000
+  stamina_restore 3f800000
+  hunger_reduction 3f800000
+  thirst_reduction 3f800000
+  preparation_time_ms 0
+  requires_cooking 0
+  cooked_item_id 0
+  crafting_recipe_registered 0
+  is_perishable 0
+  spoil_time_ms 0
+  buff_id 0
+  buff_duration 00000000
+  weight 3dcccccd
+  stack_size 64
+  enabled 1
+get_unknown
+  null
+all_items 4 1 2 3 4
+consume_zero_qty 0
+consume_unknown_item 0
+consume_apple_twice 1
+status_after_apple_x2
+  is_hungry 0
+  is_thirsty 0
+  is_overfed 0
+  health_bonus 41a00000
+  stamina_bonus 40800000
+carbs_after_apple_x2 41a00000
+fiber_after_apple_x2 40000000
+consume_bread 1
+status_after_bread
+  is_hungry 0
+  is_thirsty 0
+  is_overfed 0
+  health_bonus 420c0000
+  stamina_bonus 41100000
+carbs_after_bread 42480000
+protein_after_bread 40200000
+nutrient_out_of_range 00000000
+nutrition_unknown_player 00000000
+status_after_update_1s
+  is_hungry 0
+  is_thirsty 1
+  is_overfed 0
+  health_bonus 3d000000
+  stamina_bonus 3ccccccd
+carbs_after_update_1s 4247999a
+status_after_activity_metabolism
+  is_hungry 0
+  is_thirsty 1
+  is_overfed 0
+  health_bonus 3d000000
+  stamina_bonus 3ccccccd
+carbs_after_activity 4246cccd
+status_new_player_20
+  is_hungry 1
+  is_thirsty 1
+  is_overfed 0
+  health_bonus 00000000
+  stamina_bonus 00000000
+spoiled_apple_at_limit 1
+spoiled_apple_one_short 0
+spoiled_bread_fresh 0
+spoiled_not_perishable 0
+spoiled_unknown 0
+cook_raw_bread 1
+cook_not_raw 0
+cook_unknown_cooked 0
+get_after_shutdown
+  null
+add_after_shutdown 0
+init_after_shutdown 1
+get_apple_after_reinit
+  null
+end 0
