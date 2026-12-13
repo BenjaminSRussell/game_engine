@@ -451,6 +451,19 @@ set(ENGINE_RS_INVENTORY_ITEM_DB_SYMBOLS
 set(ENGINE_RS_INVENTORY_ITEM_DB_C_REFERENCE_SOURCES
     src/engine/gameplay/inventory/item_db.c)
 
+# src/engine/gameplay/crafting_system.c, now provided by
+# rust/engine_gameplay_crafting (crafting.rs).
+set(ENGINE_RS_CRAFTING_SYMBOLS
+    crafting_init crafting_shutdown crafting_add_recipe crafting_add_recipe_ingredient
+    crafting_add_recipe_result crafting_add_station crafting_set_station_item
+    crafting_find_matching_recipe crafting_start_crafting crafting_update
+    crafting_cancel_crafting crafting_get_recipe crafting_get_station
+    crafting_get_all_recipes crafting_get_recipes_by_station crafting_discover_recipe
+    crafting_station_is_active crafting_recipe_get_name crafting_recipe_get_primary)
+
+set(ENGINE_RS_CRAFTING_C_REFERENCE_SOURCES
+    src/engine/gameplay/crafting_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
