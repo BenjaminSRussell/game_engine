@@ -33,6 +33,12 @@ fn info_text() -> String {
     String::from_utf8(buf[..end].to_vec()).expect("description is ASCII")
 }
 
+// On Windows MSVC, snprintf is an inline function in the UCRT headers; the
+// linkable symbol lives in legacy_stdio_definitions.lib.
+#[cfg_attr(
+    all(windows, target_env = "msvc"),
+    link(name = "legacy_stdio_definitions")
+)]
 unsafe extern "C" {
     fn snprintf(buf: *mut c_char, n: usize, format: *const c_char, ...) -> c_int;
 }

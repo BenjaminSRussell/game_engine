@@ -368,6 +368,12 @@ fn progress_of(seq: &CinematicSequence) -> f32 {
     seq.current_time / seq.total_duration
 }
 
+// On Windows MSVC, snprintf is an inline function in the UCRT headers; the
+// linkable symbol lives in legacy_stdio_definitions.lib.
+#[cfg_attr(
+    all(windows, target_env = "msvc"),
+    link(name = "legacy_stdio_definitions")
+)]
 unsafe extern "C" {
     fn snprintf(buf: *mut c_char, n: usize, format: *const c_char, ...) -> c_int;
 }
