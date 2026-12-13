@@ -99,6 +99,21 @@ set(ENGINE_RS_NET_DELTA_SYMBOLS
 set(ENGINE_RS_NET_DELTA_C_REFERENCE_SOURCES
     src/engine/network/replication/delta_compression.c)
 
+# src/engine/network/replication/entity_replication.c, now provided by
+# rust/engine_net (entity_replication.rs).
+set(ENGINE_RS_NET_REPLICATION_SYMBOLS
+    replication_create replication_destroy replication_get_system
+    replication_spawn_entity replication_despawn_entity replication_update_entity
+    replication_set_entity_priority replication_set_entity_dormant
+    replication_set_relevancy_distance replication_set_reference_position
+    replication_update replication_get_entities_to_replicate
+    replication_get_stats replication_reset_stats
+    replication_find_entities_by_owner
+    replication_generate_update_packet replication_process_update_packet)
+
+set(ENGINE_RS_NET_REPLICATION_C_REFERENCE_SOURCES
+    src/engine/network/replication/entity_replication.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
