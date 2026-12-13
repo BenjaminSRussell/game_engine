@@ -1,0 +1,37 @@
+init 1
+slot_count_fresh 0
+exists_0_fresh 0
+name_0_fresh null
+save_0 1
+save_1 1
+slot_count 2
+exists_0 1
+exists_1 1
+exists_2 0
+name_0 2023-11-14 22:13:20
+name_1 2023-11-14 23:13:20
+name_2 null
+timestamp_0 1700000000
+timestamp_1 1700003600
+timestamp_2 0
+info_0 Slot 0: 2023-11-14 22:13:20 (32 bytes, v1)
+info_2 Slot 2: Empty
+verify_0 1
+verify_2 0
+load_0 1
+load_0_data 32 030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc
+load_1 1
+load_1_data 100 00000000000000000000010101010101010101010202020202020202020203030303030303030303040404040404040404040505050505050505050506060606060606060606070707070707070707070808080808080808080809090909090909090909
+export_0 1
+import_to_2 1
+exists_2_after_import 1
+name_2_after_import 2023-11-14 22:13:20
+info_2_after_import Slot 2: 2023-11-14 22:13:20 (32 bytes, v1)
+load_2 1
+load_2_data 32 030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc
+delete_1 1
+exists_1_after_delete 0
+name_1_after_delete null
+verify_1_after_delete 0
+slot_count_after_delete 2
+end 0
