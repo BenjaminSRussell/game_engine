@@ -233,6 +233,18 @@ set(ENGINE_RS_NET_ANTICHEAT_SYMBOLS
 set(ENGINE_RS_NET_ANTICHEAT_C_REFERENCE_SOURCES
     src/engine/network/security/authentication.c)
 
+# src/engine/network/matchmaking/lobby_system.c, now provided by
+# rust/engine_net_lobby (lobby.rs). The LobbySystem methods are reached
+# through its table, so only the factory and the helpers are symbols.
+set(ENGINE_RS_NET_LOBBY_SYMBOLS
+    lobby_create_system lobby_destroy_system
+    lobby_type_to_string game_mode_to_string
+    lobby_state_to_string player_state_to_string
+    lobby_validate_name lobby_validate_password lobby_is_compatible_version)
+
+set(ENGINE_RS_NET_LOBBY_C_REFERENCE_SOURCES
+    src/engine/network/matchmaking/lobby_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

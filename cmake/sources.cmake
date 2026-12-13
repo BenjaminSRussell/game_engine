@@ -554,6 +554,7 @@ set(_ENGINE_RS_PORTED_NETWORK
     replication/delta_compression replication/entity_replication
     transport/reliable_channel transport/tcp_socket
     protocol/network_protocol security/encryption security/authentication
+    matchmaking/lobby_system
     prediction/net_prediction_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")

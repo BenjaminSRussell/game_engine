@@ -35,6 +35,7 @@ on:
       - 'tests/network_protocol_test.c'
       - 'tests/encryption_test.c'
       - 'tests/authentication_test.c'
+      - 'tests/network_lobby_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -148,5 +149,7 @@ jobs:
       run: ./build/test_encryption_parity
     - name: Anti-cheat parity report
       run: ./build/test_anticheat_parity
+    - name: Lobby system parity report
+      run: ./build/test_lobby_system_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure

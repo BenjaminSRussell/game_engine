@@ -15,6 +15,7 @@ dependencies = [
  "engine_net",
  "engine_net_anticheat",
  "engine_net_encryption",
+ "engine_net_lobby",
  "engine_net_prediction",
  "engine_net_protocol",
  "engine_net_rpc",
@@ -39,6 +40,10 @@ dependencies = [
 
 [[package]]
 name = "engine_net_encryption"
+version = "0.1.0"
+
+[[package]]
+name = "engine_net_lobby"
 version = "0.1.0"
 
 [[package]]
