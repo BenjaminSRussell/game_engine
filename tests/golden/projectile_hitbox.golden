@@ -1,0 +1,1046 @@
+timer_created
+  duration 40000000
+  time_remaining 40000000
+  is_active 1
+  loops 0
+  elapsed 00000000
+  progress 00000000
+  expired 0
+timer_0_5
+  duration 40000000
+  time_remaining 3fc00000
+  is_active 1
+  loops 0
+  elapsed 3f000000
+  progress 3e800000
+  expired 0
+timer_set_1_0
+  duration 3f800000
+  time_remaining 3f800000
+  is_active 1
+  loops 0
+  elapsed 3f000000
+  progress 00000000
+  expired 0
+timer_expired
+  duration 3f800000
+  time_remaining 00000000
+  is_active 0
+  loops 0
+  elapsed 3fe00000
+  progress 3f800000
+  expired 1
+timer_after_expiry
+  duration 3f800000
+  time_remaining 00000000
+  is_active 0
+  loops 0
+  elapsed 3fe00000
+  progress 3f800000
+  expired 1
+timer_reset
+  duration 3f800000
+  time_remaining 3f800000
+  is_active 1
+  loops 0
+  elapsed 00000000
+  progress 00000000
+  expired 0
+looping
+  duration 3f800000
+  time_remaining 3fa00000
+  is_active 1
+  loops 1
+  elapsed 3fa00000
+  progress be800000
+  expired 0
+looping_zero_duration
+  duration 00000000
+  time_remaining 00000000
+  is_active 1
+  loops 1
+  elapsed 3fa00000
+  progress 00000000
+  expired 0
+progress_null 00000000
+expired_null 1
+sphere
+  shape 0
+  offset
+    x 00000000
+    y 00000000
+    z 00000000
+  radius 3fc00000
+  team 2
+  active 1
+  trigger 0
+  multiplier 3f800000
+  world_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_update_time 0000000000000000
+box
+  shape 1
+  offset
+    x 00000000
+    y 00000000
+    z 00000000
+  half_extents
+    x 3f800000
+    y 40000000
+    z 3f000000
+  team 3
+  active 1
+  trigger 0
+  multiplier 3f800000
+  world_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_update_time 0000000000000000
+capsule
+  shape 2
+  offset
+    x 00000000
+    y 00000000
+    z 00000000
+  radius 3f000000
+  height 40000000
+  team 4
+  active 1
+  trigger 0
+  multiplier 3f800000
+  world_position
+    x 00000000
+    y 00000000
+    z 00000000
+  last_update_time 0000000000000000
+deactivated 0
+activated 1
+set_inactive 0
+projectile
+  velocity
+    x 00000000
+    y 00000000
+    z 41200000
+  speed 41200000
+  max_speed 41a00000
+  gravity_scale 3f800000
+  drag 00000000
+  is_homing 0
+  homing_target 0 0
+  homing_strength 00000000
+  homing_delay 00000000
+  lifetime 40400000
+  age 00000000
+  behavior 0
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 0 0
+  damage 41200000
+  damage_type 2
+  knockback 00000000
+  trail_length 3f800000
+  emit_light 0
+  light_color
+    x 3f800000
+    y 3f800000
+    z 3f800000
+  explosion_radius 00000000
+  explosion_damage 00000000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+arrow
+  velocity
+    x 40400000
+    y 40800000
+    z 00000000
+  speed 40a00000
+  max_speed 41200000
+  gravity_scale 3f000000
+  drag 3ca3d70a
+  is_homing 0
+  homing_target 0 0
+  homing_strength 00000000
+  homing_delay 00000000
+  lifetime 40400000
+  age 00000000
+  behavior 4
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3d4ccccd
+  check_terrain 1
+  source 0 0
+  damage 41400000
+  damage_type 0
+  knockback 00000000
+  trail_length 3f000000
+  emit_light 0
+  light_color
+    x 3f800000
+    y 3f800000
+    z 3f800000
+  explosion_radius 00000000
+  explosion_damage 00000000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+fireball
+  velocity
+    x 00000000
+    y 00000000
+    z 41000000
+  speed 41000000
+  max_speed 41800000
+  gravity_scale 00000000
+  drag 3ba3d70a
+  is_homing 0
+  homing_target 0 0
+  homing_strength 00000000
+  homing_delay 00000000
+  lifetime 40000000
+  age 00000000
+  behavior 3
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3e99999a
+  check_terrain 1
+  source 0 0
+  damage 41a00000
+  damage_type 3
+  knockback 00000000
+  trail_length 40000000
+  emit_light 1
+  light_color
+    x 3f800000
+    y 3f000000
+    z 00000000
+  explosion_radius 40400000
+  explosion_damage 41200000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+homing
+  velocity
+    x 3f800000
+    y 00000000
+    z 00000000
+  speed 3f800000
+  max_speed 40000000
+  gravity_scale 00000000
+  drag 3c23d70a
+  is_homing 1
+  homing_target 9 2
+  homing_strength 3f000000
+  homing_delay 3f000000
+  lifetime 40a00000
+  age 00000000
+  behavior 0
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 0 0
+  damage 40a00000
+  damage_type 7
+  knockback 00000000
+  trail_length 3fc00000
+  emit_light 1
+  light_color
+    x 3f000000
+    y 00000000
+    z 3f800000
+  explosion_radius 00000000
+  explosion_damage 00000000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+after_setters
+  velocity
+    x 00000000
+    y 00000000
+    z 41200000
+  speed 41200000
+  max_speed 41a00000
+  gravity_scale 00000000
+  drag 3e800000
+  is_homing 1
+  homing_target 9 2
+  homing_strength 3f800000
+  homing_delay 00000000
+  lifetime 40400000
+  age 00000000
+  behavior 2
+  penetration_count 3
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 0 0
+  damage 41200000
+  damage_type 2
+  knockback 00000000
+  trail_length 3f800000
+  emit_light 1
+  light_color
+    x 3f800000
+    y 3f000000
+    z 3e800000
+  explosion_radius 00000000
+  explosion_damage 42200000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+after_setters_2
+  velocity
+    x 00000000
+    y 00000000
+    z 41200000
+  speed 41200000
+  max_speed 41a00000
+  gravity_scale 3f000000
+  drag 3f800000
+  is_homing 1
+  homing_target 9 2
+  homing_strength 3e800000
+  homing_delay 00000000
+  lifetime 40400000
+  age 00000000
+  behavior 2
+  penetration_count 3
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 0 0
+  damage 41200000
+  damage_type 2
+  knockback 00000000
+  trail_length 3f800000
+  emit_light 1
+  light_color
+    x 3f800000
+    y 3f000000
+    z 3e800000
+  explosion_radius 00000000
+  explosion_damage 42200000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 00000000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+register transform 48 0
+register rigidbody 1 1
+register npc 1 2
+register health 20 3
+register player 1 4
+register shield 1 5
+register enemy_ai 1 6
+register hunger 1 7
+register equipment 1 8
+register dialogue 1 9
+register hitbox 96 10
+register damage 44 11
+register resistance 1 12
+register projectile 176 13
+register status 388 14
+register ability 20 15
+register combo 16 16
+register area_effect 24 17
+temporary_before_init 0 0
+hitbox_init 1
+hitbox_init_again 1
+projectile_init 1
+projectile_init_again 1
+shooter 1 1
+t1 2 1
+t2 3 1
+t3 4 1
+m1 5 1
+temporary_null_world 0 0
+m1_component
+  shape 0
+  offset
+    x 00000000
+    y 00000000
+    z 00000000
+  radius 3f000000
+  team 0
+  active 1
+  trigger 1
+  multiplier 3f800000
+  world_position
+    x 00000000
+    y 00000000
+    z 41280000
+  last_update_time 0000000000000000
+hits_0_1
+  calls 2
+  source 2
+   target 5
+   amount 41200000
+   type 0
+  source 0
+   target 2
+   amount 41c80000
+   type 3
+hits_0_2
+  calls 0
+hits_0_3
+  calls 0
+m1_exists 0
+t1_exists 1
+ray 1
+  point
+    x 00000000
+    y 00000000
+    z 41100000
+  normal
+    x 00000000
+    y 00000000
+    z bf800000
+  entity 2 1
+ray_skip_t1 1
+  point
+    x 00000000
+    y 00000000
+    z 41940000
+  normal
+    x 00000000
+    y 00000000
+    z bf800000
+  entity 3 1
+ray_miss 0
+ray_null 0
+query 2
+  found 2 1
+  found 4 1
+query_capped 1
+query_skip_t1 0
+query_null 0
+p1 5 2
+p2 6 1
+p3 7 1
+p4 8 1
+spawn_null_world 0 0
+p2_component
+  velocity
+    x 00000000
+    y 00000000
+    z 41200000
+  speed 41200000
+  max_speed 41a00000
+  gravity_scale 3dcccccd
+  drag 3c23d70a
+  is_homing 1
+  homing_target 4 1
+  homing_strength 3f000000
+  homing_delay 00000000
+  lifetime 40a00000
+  age 00000000
+  behavior 0
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 1 1
+  damage 40400000
+  damage_type 2
+  knockback 00000000
+  trail_length 3f800000
+  emit_light 0
+  light_color
+    x 3f800000
+    y 3f800000
+    z 3f800000
+  explosion_radius 00000000
+  explosion_damage 00000000
+  explosion_falloff 1
+  last_position
+    x 40400000
+    y 3f800000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+p1_component
+  velocity
+    x 00000000
+    y 00000000
+    z 41a00000
+  speed 41a00000
+  max_speed 42200000
+  gravity_scale 3dcccccd
+  drag 3c23d70a
+  is_homing 0
+  homing_target 0 0
+  homing_strength 00000000
+  homing_delay 00000000
+  lifetime 40a00000
+  age 00000000
+  behavior 0
+  penetration_count 1
+  current_penetrations 0
+  collision_radius 3dcccccd
+  check_terrain 1
+  source 1 1
+  damage 40e00000
+  damage_type 2
+  knockback 00000000
+  trail_length 3f800000
+  emit_light 0
+  light_color
+    x 3f800000
+    y 3f800000
+    z 3f800000
+  explosion_radius 00000000
+  explosion_damage 00000000
+  explosion_falloff 1
+  last_position
+    x 00000000
+    y 3f800000
+    z 00000000
+  has_collided 0
+  last_hit_entity 0 0
+stats_spawned
+  active 4
+  spawned 4
+  average_speed 41280000
+step_1
+ p1
+  entity 5 2
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3f7d7dbc
+    z 3fffbe77
+  velocity
+    x 00000000
+    y bdc8b539
+    z 419fd70a
+  age 3dcccccd
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 40400000
+    y 3f7d7dbc
+    z 3f7fbe77
+  velocity
+    x 3f7c04e7
+    y bd49b11c
+    z 411f115a
+  age 3dcccccd
+ p3
+  entity 7 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3fb66906
+    z 3f10abb0
+  velocity
+    x 00000000
+    y c0b7f971
+    z 40b4d69c
+  age 3dcccccd
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y bc2090fb
+    z 41933261
+  velocity
+    x 00000000
+    y bdc8b539
+    z 407fbe77
+  age 3dcccccd
+ damage
+  calls 0
+ stats
+  active 4
+  spawned 4
+  average_speed 41281e39
+step_2
+ p1
+  entity 5 2
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3f7879d9
+    z 407f9dbb
+  velocity
+    x 00000000
+    y be489b88
+    z 419fae1f
+  age 3e4ccccd
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 40464b4f
+    y 3f79b916
+    z 3ffeffbc
+  velocity
+    x 3fc9dfce
+    y bd8c1e83
+    z 411db17a
+  age 3e4ccccd
+ p3
+  entity 7 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3f574781
+    z 3f90992c
+  velocity
+    x 00000000
+    y c0baed2d
+    z 40b4a851
+  age 3e4ccccd
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y bcf0c4ea
+    z 419663f1
+  velocity
+    x 00000000
+    y be489b88
+    z 407f7cff
+  age 3e4ccccd
+ damage
+  calls 0
+ stats
+  active 4
+  spawned 4
+  average_speed 41284078
+step_3
+ p1
+  entity 5 2
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3f70f4fa
+    z 40bf9dc3
+  velocity
+    x 00000000
+    y be966165
+    z 419f853e
+  age 3e99999a
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 405060b7
+    y 3f7576e3
+    z 403e8383
+  velocity
+    x 3ff87c84
+    y bd8c0664
+    z 411c817e
+  age 3e99999a
+ p3
+  entity 7 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3e7d83e8
+    z 3fd8ca00
+  velocity
+    x 00000000
+    y c0bde028
+    z 40b47a12
+  age 3e99999a
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y bd70b060
+    z 419994b0
+  velocity
+    x 00000000
+    y be966165
+    z 407f3b98
+  age 3e99999a
+ damage
+  calls 0
+ stats
+  active 4
+  spawned 4
+  average_speed 41286669
+step_4
+ p1
+  entity 5 2
+  exists 1
+  active 1
+  position
+    x 00000000
+    y 3f66efc4
+    z 40ff5c53
+  velocity
+    x 00000000
+    y bec86834
+    z 419f5c68
+  age 3ecccccd
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 405cca29
+    y 3f7134fd
+    z 407d0daf
+  velocity
+    x 400af374
+    y bd609f5c
+    z 411b9678
+  age 3ecccccd
+ p3
+  entity 7 1
+  exists 1
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 3ff66b83
+  velocity
+    x 00000000
+    y c0c0d262
+    z 40b44bde
+  age 3ecccccd
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y bdc881de
+    z 419cc49e
+  velocity
+    x 00000000
+    y bec86834
+    z 407efa41
+  age 3ecccccd
+ damage
+  calls 0
+ stats
+  active 3
+  spawned 4
+  average_speed 4134c07d
+step_5
+ p1
+  entity 5 2
+  exists 1
+  active 0
+  position
+    x 00000000
+    y 3f5d6345
+    z 4117f74e
+  velocity
+    x 00000000
+    y befa6235
+    z 419f339c
+  age 3f000000
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 406aabc0
+    y 3f6d4bb0
+    z 409d9cf8
+  velocity
+    x 40148c66
+    y bcf8613f
+    z 411ae31f
+  age 3f000000
+ p3
+  entity 7 1
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y be165493
+    z 419ff3bb
+  velocity
+    x 00000000
+    y befa6235
+    z 407eb8fb
+  age 3f000000
+ damage
+  calls 1
+  source 1
+   target 2
+   amount 40e00000
+   type 2
+ stats
+  active 2
+  spawned 3
+  average_speed 40df6ffb
+step_6
+ p1
+  entity 5 2
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 407982ca
+    y 3f6a02eb
+    z 40bc8f43
+  velocity
+    x 401b16b2
+    y 3ba70597
+    z 411a55de
+  age 3f19999a
+ p3
+  entity 7 1
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y be526476
+    z 41a32207
+  velocity
+    x 00000000
+    y bf1627b6
+    z 407e77c6
+  age 3f19999a
+ damage
+  calls 0
+ stats
+  active 2
+  spawned 2
+  average_speed 40df6fc2
+step_7
+ p1
+  entity 5 2
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 4084808b
+    y 3f67a206
+    z 40db6555
+  velocity
+    x 401fd229
+    y 3d5cad38
+    z 4119dfae
+  age 3f333334
+ p3
+  entity 7 1
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y be8c3704
+    z 41a64f83
+  velocity
+    x 00000000
+    y bf2f17ed
+    z 407e36a1
+  age 3f333334
+ damage
+  calls 0
+ stats
+  active 2
+  spawned 2
+  average_speed 40df77b2
+step_8
+ p1
+  entity 5 2
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p2
+  entity 6 1
+  exists 1
+  active 1
+  position
+    x 408c7c35
+    y 3f66807d
+    z 40fa23ca
+  velocity
+    x 40239193
+    y 3dfb85ec
+    z 411973b2
+  age 3f4cccce
+ p3
+  entity 7 1
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+ p4
+  entity 8 1
+  exists 1
+  active 1
+  position
+    x 00000000
+    y beb4375e
+    z 41a97c2e
+  velocity
+    x 00000000
+    y bf4801c1
+    z 407df58d
+  age 3f4cccce
+ damage
+  calls 0
+ stats
+  active 2
+  spawned 2
+  average_speed 40df8722
+p4_expired
+  entity 8 1
+  exists 1
+  active 0
+  position
+    x 00000000
+    y c217d25c
+    z 422e435e
+  velocity
+    x 00000000
+    y c0c88d3c
+    z 406eb8bd
+  age 40d9999a
+p4_removed
+  entity 8 1
+  exists 0
+  active 0
+  position
+    x 00000000
+    y 00000000
+    z 00000000
+  velocity
+    x 00000000
+    y 00000000
+    z 00000000
+  age 00000000
+damage_final
+  calls 0
+stats_final
+  active 0
+  spawned 0
+  average_speed 00000000
+burning_t1 0
+stats_shutdown
+  active 0
+  spawned 0
+  average_speed 00000000
+projectile_initialized 0
+end 0

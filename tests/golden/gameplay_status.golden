@@ -1,0 +1,64 @@
+init 1
+burn1_has 1
+burn1_magnitude 40000000
+burn1_remaining 3f800000
+burn1_stacks 1
+poison1_has 1
+poison1_magnitude 3fc00000
+poison1_remaining 40400000
+poison1_stacks 1
+heal2_has 1
+heal2_magnitude 40800000
+heal2_remaining 3f000000
+heal2_stacks 1
+stats_a_entities 2
+stats_a_effects 3
+stats_a_active 3
+damage_after_tick 3
+burn1_tick_has 1
+burn1_tick_magnitude 40000000
+burn1_tick_remaining 3f400000
+burn1_tick_stacks 1
+poison1_tick_has 1
+poison1_tick_magnitude 3fc00000
+poison1_tick_remaining 40300000
+poison1_tick_stacks 1
+burn1_stacked_has 1
+burn1_stacked_magnitude 40800000
+burn1_stacked_remaining 3f800000
+burn1_stacked_stacks 2
+entity1_active_count 2
+entity1_active_0_type 0
+entity1_active_0_remaining 3f800000
+entity1_active_0_magnitude 40800000
+entity1_active_1_type 1
+entity1_active_1_remaining 40300000
+entity1_active_1_magnitude 3fc00000
+damage_after_update 5
+burn1_late_has 1
+burn1_late_magnitude 40800000
+burn1_late_remaining 3f000000
+burn1_late_stacks 2
+heal2_late_has 0
+heal2_late_magnitude 00000000
+heal2_late_remaining 00000000
+heal2_late_stacks 0
+poison1_removed_has 0
+poison1_removed_magnitude 00000000
+poison1_removed_remaining 00000000
+poison1_removed_stacks 0
+entity1_cleared_active_count 1
+entity1_cleared_active_0_type 0
+entity1_cleared_active_0_remaining 3f000000
+entity1_cleared_active_0_magnitude 40800000
+entity2_expired_active_count 0
+stats_b_entities 2
+stats_b_effects 1
+stats_b_active 0
+damage 0 source 0 target 1 amount 40000000 type 3 flags 0
+damage 1 source 9 target 1 amount 3fc00000 type 5 flags 0
+damage 2 source 0 target 2 amount 40800000 type 10 flags 256
+damage 3 source 0 target 1 amount 40800000 type 3 flags 0
+damage 4 source 9 target 1 amount 3fc00000 type 5 flags 0
+after_shutdown 0
+end 0

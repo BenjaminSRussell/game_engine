@@ -12,6 +12,8 @@
 )]
 
 mod c;
+#[cfg(test)]
+mod golden_tests;
 pub mod status;
 
 /// The logger and the damage system, stubbed for `cargo test`: the stubs

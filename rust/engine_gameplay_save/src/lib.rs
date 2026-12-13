@@ -19,6 +19,9 @@ pub use save::*;
 
 /// The logger, for `cargo test`.
 #[cfg(test)]
+mod golden_tests;
+
+#[cfg(test)]
 mod test_stubs {
     use core::ffi::{c_char, c_int};
 

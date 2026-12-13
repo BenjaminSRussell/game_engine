@@ -13,6 +13,8 @@
 mod c;
 pub mod crafting;
 #[cfg(test)]
+mod golden_tests;
+#[cfg(test)]
 mod tests;
 
 /// The logger, the clock and the database lock, for `cargo test`.
