@@ -511,6 +511,23 @@ set(ENGINE_RS_GAMEPLAY_ABILITIES_SYMBOLS
 set(ENGINE_RS_GAMEPLAY_ABILITIES_C_REFERENCE_SOURCES
     src/engine/gameplay/gameplay_abilities.c)
 
+# src/engine/gameplay/inventory_system.c, now provided by
+# rust/engine_gameplay_inventory. It holds no process-wide state.
+set(ENGINE_RS_INVENTORY_SYMBOLS
+    container_create container_destroy container_init container_cleanup
+    container_add_item container_add_item_to_slot container_remove_item
+    container_remove_item_by_id container_swap_slots container_transfer
+    container_split_stack container_has_item container_count_item container_find_item
+    container_find_empty_slot container_find_stackable_slot container_is_full
+    container_is_empty container_get_used_slots container_get_weight
+    container_sort_by_type container_sort_by_rarity container_sort_by_value
+    container_consolidate_stacks container_clear inventory_component_create
+    inventory_component_destroy inventory_get_main inventory_get_quickslots
+    inventory_add_gold inventory_remove_gold)
+
+set(ENGINE_RS_INVENTORY_C_REFERENCE_SOURCES
+    src/engine/gameplay/inventory_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
