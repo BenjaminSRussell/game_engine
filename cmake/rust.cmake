@@ -539,6 +539,22 @@ set(ENGINE_RS_SAVE_SYMBOLS
 set(ENGINE_RS_SAVE_C_REFERENCE_SOURCES
     src/engine/gameplay/save_system.c)
 
+# src/engine/gameplay/dialogue_system.c, now provided by
+# rust/engine_gameplay_dialogue. The tree table and the session are
+# process-wide, so the parity driver runs the two sides in turn, each from a
+# shut-down state.
+set(ENGINE_RS_DIALOGUE_SYMBOLS
+    dialogue_init dialogue_shutdown dialogue_create_tree dialogue_add_node
+    dialogue_add_choice dialogue_add_condition dialogue_start_conversation
+    dialogue_end_conversation dialogue_is_active dialogue_get_current_text
+    dialogue_get_current_speaker dialogue_get_choice_count dialogue_get_choice_text
+    dialogue_select_choice dialogue_advance_to_next dialogue_find_by_npc
+    dialogue_find_by_id dialogue_set_start_node dialogue_set_end_node
+    dialogue_get_session_info dialogue_export_tree)
+
+set(ENGINE_RS_DIALOGUE_C_REFERENCE_SOURCES
+    src/engine/gameplay/dialogue_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
