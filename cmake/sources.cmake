@@ -56,7 +56,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     # Core systems
     "src/engine/core/window.c"
     "src/engine/core/utils.c"
-    "src/engine/core/string_utils.c"
+    "src/engine/core/string_format.c"  # the rest of string_utils.c is in rust/engine_core_string
     "src/engine/core/thread_pool.c"
     # Additional core systems needed for linking
     "src/engine/core/profiler.c"
@@ -589,7 +589,8 @@ endforeach()
 # Core modules moved to Rust (rust/engine_core_*). The C files stay as the
 # parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_CORE
-    containers/hashmap)
+    containers/hashmap
+    string_utils)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()

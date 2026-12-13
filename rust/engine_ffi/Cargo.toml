@@ -53,6 +53,7 @@ engine_gameplay_dialogue = { path = "../engine_gameplay_dialogue" }
 engine_gameplay_replay = { path = "../engine_gameplay_replay" }
 engine_gameplay_cinematics = { path = "../engine_gameplay_cinematics" }
 engine_core_hashmap = { path = "../engine_core_hashmap" }
+engine_core_string = { path = "../engine_core_string" }
 
 [lints]
 workspace = true
