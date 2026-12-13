@@ -14,6 +14,7 @@ dependencies = [
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
+ "engine_net_content",
  "engine_net_encryption",
  "engine_net_lobby",
  "engine_net_prediction",
@@ -38,6 +39,10 @@ version = "0.1.0"
 dependencies = [
  "engine_math",
 ]
+
+[[package]]
+name = "engine_net_content"
+version = "0.1.0"
 
 [[package]]
 name = "engine_net_encryption"
