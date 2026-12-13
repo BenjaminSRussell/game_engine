@@ -17,6 +17,51 @@ use super::*;
 
 const GOLDEN: &str = include_str!("../../../tests/golden/cinematics.golden");
 
+/// The crate keeps one global sequence table, so these tests run one at a time.
+static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Intentional divergence from C: `cinematic_update_actor`,
+/// `cinematic_check_trigger` and `cinematic_execute_action` dereference the
+/// playing sequence without a NULL check in C, which is undefined behaviour
+/// (a segfault) when no sequence is playing. The port returns without touching
+/// its arguments instead. This test pins that safe behaviour.
+#[test]
+fn no_sequence_playing_is_a_noop() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let pa = v3(1.0, 2.0, 3.0);
+    // SAFETY: each pointer is a live local of the matching type.
+    unsafe {
+        assert!(cinematic_init());
+        cinematic_stop_sequence();
+        assert!(!cinematic_is_playing());
+
+        let mut actor: CinematicActor = zeroed();
+        actor.start_position = pa;
+        actor.is_active = true;
+        actor.duration = 1.0;
+        cinematic_update_actor(&mut actor, 0.5);
+        assert_eq!(lane(&actor.start_position), [1.0, 2.0, 3.0]);
+        assert!(
+            actor.is_active,
+            "actor must not be deactivated with no sequence"
+        );
+
+        let mut trg: CinematicTrigger = zeroed();
+        trg.trigger_time = 0.0;
+        cinematic_check_trigger(&mut trg);
+        assert!(!trg.triggered, "trigger must not fire with no sequence");
+
+        let mut action: CinematicAction = zeroed();
+        action.execution_time = 0.0;
+        action.float_data = 0.75;
+        cinematic_execute_action(&mut action);
+        assert!(!action.executed, "action must not run with no sequence");
+
+        assert_eq!(cinematic_get_progress().to_bits(), 0.0f32.to_bits());
+        cinematic_shutdown();
+    }
+}
+
 fn v3(x: f32, y: f32, z: f32) -> CVec3 {
     CVec3 { e: [x, y, z, 0.0] }
 }
@@ -190,6 +235,7 @@ fn run_scenario() -> String {
 
 #[test]
 fn transcript_matches_c_reference_golden() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let got = run_scenario();
     if got != GOLDEN {
         // Report the first differing line so a failure names the rule that broke.

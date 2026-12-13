@@ -4,6 +4,15 @@
 //!
 //! The crate calls back into C for the unified logger. The logger is stubbed
 //! for `cargo test`.
+//!
+//! # Intentional divergence from C
+//!
+//! In C, `cinematic_update_actor`, `cinematic_check_trigger` and
+//! `cinematic_execute_action` dereference the playing sequence without a NULL
+//! check, so calling them with no sequence playing is undefined behaviour (a
+//! segfault). The port returns without changing its arguments in that case.
+//! The golden tests do not call them with no sequence playing; the
+//! `no_sequence_playing_is_a_noop` test pins the port's behaviour.
 
 #![allow(
     clippy::missing_safety_doc,
