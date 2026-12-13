@@ -153,6 +153,28 @@ set(ENGINE_RS_NET_PREDICTION_SYMBOLS
 set(ENGINE_RS_NET_PREDICTION_C_REFERENCE_SOURCES
     src/engine/network/prediction/net_prediction_impl.c)
 
+# src/engine/network/packet.c and src/engine/network/rpc_system.c, now provided
+# by rust/engine_net_rpc (packet.rs, rpc.rs).
+set(ENGINE_RS_NET_RPC_SYMBOLS
+    packet_init_write packet_init_read
+    packet_write_u8 packet_write_u16 packet_write_u32 packet_write_u64
+    packet_write_i8 packet_write_i16 packet_write_i32 packet_write_float
+    packet_write_string packet_write_bytes
+    packet_read_u8 packet_read_u16 packet_read_u32 packet_read_u64
+    packet_read_i8 packet_read_i16 packet_read_i32 packet_read_float
+    packet_read_string packet_read_bytes
+    packet_get_header packet_read_fragment_header packet_finalize
+    packet_fragment_data packet_reassemble_fragment
+    packet_compress packet_decompress
+    rpc_register rpc_dispatch rpc_params_init rpc_params_from_data
+    rpc_send rpc_broadcast rpc_send_to_client rpc_process_packet rpc_update
+    rpc_send_reliable rpc_broadcast_reliable rpc_send_to_client_reliable
+    rpc_call rpc_reply rpc_init rpc_shutdown)
+
+set(ENGINE_RS_NET_RPC_C_REFERENCE_SOURCES
+    src/engine/network/packet.c
+    src/engine/network/rpc_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
