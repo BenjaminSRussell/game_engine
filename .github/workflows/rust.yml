@@ -28,6 +28,7 @@ on:
       - 'tests/delta_compression_test.c'
       - 'tests/entity_replication_test.c'
       - 'tests/reliable_channel_test.c'
+      - 'tests/net_prediction_test.c'
       - '.github/workflows/rust.yml'
   workflow_dispatch:
 
@@ -129,5 +130,7 @@ jobs:
       run: ./build/test_entity_replication_parity
     - name: Reliable channel parity report
       run: ./build/test_reliable_channel_parity
+    - name: Net prediction parity report
+      run: ./build/test_net_prediction_parity
     - name: Ported C tests against Rust
       run: cd build && ctest -L rust --output-on-failure

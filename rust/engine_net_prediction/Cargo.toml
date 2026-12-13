@@ -1,0 +1,17 @@
+[package]
+name = "engine_net_prediction"
+description = "Client prediction and reconciliation; Rust port of src/engine/network/prediction/net_prediction_impl.c."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_math = { path = "../engine_math" }
+
+[lints]
+workspace = true
