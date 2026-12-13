@@ -1,0 +1,145 @@
+get_before_init_null 1
+register_before_init 0
+init 1
+init_again 0
+register_a 1
+register_b 1
+register_c 1
+register_d 1
+register_duplicate_id 0
+register_full 0
+register_null 0
+count 4
+get_1
+  id 1
+  name iron_sword
+  type 0
+  rarity 1
+  flags 3
+  max_stack_size 1
+  weight 40600000
+  sell_value 150
+  max_durability 200
+  data 41480000 3fa00000 000000c8
+get_3
+  id 3
+  name leather_armor
+  type 1
+  rarity 2
+  flags 16
+  max_stack_size 1
+  weight 41000000
+  sell_value 90
+  max_durability 120
+  data 40b00000 3f800000 00000078
+get_missing
+  null
+exists_3 1
+exists_99 0
+get_by_name_potion
+  id 2
+  name health_potion
+  type 2
+  rarity 0
+  flags 9
+  max_stack_size 20
+  weight 3e800000
+  sell_value 25
+  max_durability 0
+  data 42480000 00000000 00000000
+get_by_name_missing
+  null
+get_by_name_null
+  null
+max_stack_2 20
+max_stack_missing 1
+weight_2 3e800000
+weight_missing 00000000
+value_1 150
+value_missing 0
+by_type_weapon 1 1
+by_type_armor 1 3
+by_rarity_common 2 2 4
+by_rarity_common_capped 1 2
+stack_zero
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+create_1_zero_qty
+  item_id 1
+  quantity 1
+  max_quantity 1
+  durability 200
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+create_2_seven
+  item_id 2
+  quantity 7
+  max_quantity 20
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+create_missing
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+create_by_name_armor
+  item_id 3
+  quantity 2
+  max_quantity 1
+  durability 120
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+create_by_name_missing
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+clone_2
+  item_id 2
+  quantity 7
+  max_quantity 20
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+clone_null
+  item_id 0
+  quantity 0
+  max_quantity 0
+  durability 0
+  item_ptr_null 1
+  instance_id 0
+  is_equipped 0
+get_after_shutdown_null 1
+count_after_shutdown 0
+get_by_name_after_shutdown_null 1
+init_after_shutdown 1
+register_after_reinit 1
+get_4_after_reinit
+  id 4
+  name wood_plank
+  type 3
+  rarity 0
+  flags 1
+  max_stack_size 64
+  weight 3f800000
+  sell_value 2
+  max_durability 0
+  data 00000000 00000000 00000000
+count_after_reinit 1
+end 0
