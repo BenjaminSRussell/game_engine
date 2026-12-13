@@ -12,6 +12,8 @@
 )]
 
 mod c;
+#[cfg(test)]
+mod golden_tests;
 pub mod item;
 #[cfg(test)]
 mod tests;
