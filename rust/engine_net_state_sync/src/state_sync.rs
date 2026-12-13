@@ -13,7 +13,8 @@
 //! - Properties are stored by `state_sync_update_property` and never read.
 //! - Unregistering moves the last entity into the freed slot.
 //! - "Delta compression" copies the state array as is (padding included),
-//!   and decompression copies `size` bytes whatever `entity_count` says.
+//!   and decompression copies the payload. A payload that is not exactly
+//!   `entity_count` states is rejected with -4 (as the C fix in PR #592).
 //! - `bytes_saved_by_delta` is never updated, so the compression ratio is
 //!   always 0 once anything was compressed.
 //! - The interpolated rotation is a normalised lerp, not a slerp.
@@ -751,6 +752,15 @@ pub unsafe extern "C" fn state_sync_delta_decompress(
     let Some(c) = (unsafe { compressed.as_ref() }) else {
         return -1;
     };
+    // The payload must hold exactly `entity_count` states: apply_state reads
+    // `state_count` entries from the decoded buffer, so a mismatch would read
+    // past its end.
+    let state_size = size_of::<EntityState>();
+    if c.size % state_size != 0 || c.size / state_size != c.entity_count as usize {
+        // SAFETY: the caller's out pointer.
+        unsafe { *snapshot = ptr::null_mut() };
+        return -4;
+    }
     // SAFETY: malloc has no preconditions.
     let snap = unsafe { libc::malloc(size_of::<StateSnapshot>()) }.cast::<StateSnapshot>();
     // SAFETY: the caller's out pointer.
