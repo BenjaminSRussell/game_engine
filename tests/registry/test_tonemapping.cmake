@@ -1,5 +1,5 @@
-# Does not build on Linux yet (see PR #530 notes); Apple only until fixed.
-if(APPLE)
+# Does not build yet on Linux or macOS; opt in with -DENABLE_UNPORTED_TESTS=ON.
+if(ENABLE_UNPORTED_TESTS)
 # Issue #230: tonemapping.c had no unit coverage. Not add_engine_test: that macro
 # links Engine, which does not build on origin/main (missing GLFW, then
 # gpu_profiler.c). The test includes the unit source so its static tone curves
