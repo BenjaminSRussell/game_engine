@@ -654,6 +654,20 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/lighting/lumen/surface_cache/card_placement.c, now provided by
+# rust/engine_lighting_card_placement. Its only outside call is libc puts
+# (debug_print).
+set(ENGINE_RS_LIGHTING_CARD_PLACEMENT_SYMBOLS
+    lumen_card_placement_init lumen_card_placement_shutdown
+    lumen_card_placement_create lumen_card_placement_destroy
+    lumen_card_placement_update lumen_card_placement_is_valid
+    lumen_card_placement_get_info lumen_card_placement_mark_dirty
+    lumen_card_placement_process_pending lumen_card_placement_get_count
+    lumen_card_placement_get_memory_usage lumen_card_placement_debug_print)
+
+set(ENGINE_RS_LIGHTING_CARD_PLACEMENT_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/card_placement.c)
+
 # src/engine/lighting/lumen/surface_cache/surface_card.c, now provided by
 # rust/engine_lighting_surface_card. Its only outside call is libc printf.
 set(ENGINE_RS_LIGHTING_SURFACE_CARD_SYMBOLS

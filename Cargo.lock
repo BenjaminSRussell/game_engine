@@ -221,6 +221,7 @@ dependencies = [
  "engine_gameplay_save",
  "engine_gameplay_spell",
  "engine_gameplay_status",
+ "engine_lighting_card_placement",
  "engine_lighting_cascade_resolution",
  "engine_lighting_light_system",
  "engine_lighting_surface_card",
@@ -349,6 +350,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_status"
+version = "0.1.0"
+
+[[package]]
+name = "engine_lighting_card_placement"
 version = "0.1.0"
 
 [[package]]
