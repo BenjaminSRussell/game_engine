@@ -224,8 +224,12 @@ pub fn validate(c: &mut GameConfig) {
     c.render_distance = clamp_u32(c.render_distance, 2, 32, c"render_distance");
 
     c.max_chunks_loaded = clamp_u32(c.max_chunks_loaded, 64, 4096, c"max_chunks_loaded");
-    c.chunk_generation_threads =
-        clamp_u32(c.chunk_generation_threads, 1, 16, c"chunk_generation_threads");
+    c.chunk_generation_threads = clamp_u32(
+        c.chunk_generation_threads,
+        1,
+        16,
+        c"chunk_generation_threads",
+    );
     c.mesh_generation_threads =
         clamp_u32(c.mesh_generation_threads, 1, 16, c"mesh_generation_threads");
 
@@ -247,15 +251,26 @@ pub fn validate(c: &mut GameConfig) {
     c.gravity = clamp_f32(c.gravity, -50.0, -1.0, c"gravity");
     c.ground_check_distance =
         clamp_f32(c.ground_check_distance, 0.05, 1.0, c"ground_check_distance");
-    c.reach_distance_survival =
-        clamp_f32(c.reach_distance_survival, 3.0, 6.0, c"reach_distance_survival");
-    c.reach_distance_creative =
-        clamp_f32(c.reach_distance_creative, 5.0, 12.0, c"reach_distance_creative");
+    c.reach_distance_survival = clamp_f32(
+        c.reach_distance_survival,
+        3.0,
+        6.0,
+        c"reach_distance_survival",
+    );
+    c.reach_distance_creative = clamp_f32(
+        c.reach_distance_creative,
+        5.0,
+        12.0,
+        c"reach_distance_creative",
+    );
     c.controller_deadzone = clamp_f32(c.controller_deadzone, 0.0, 0.5, c"controller_deadzone");
-    c.controller_sensitivity =
-        clamp_f32(c.controller_sensitivity, 0.1, 5.0, c"controller_sensitivity");
-    c.controller_vibration =
-        clamp_f32(c.controller_vibration, 0.0, 1.0, c"controller_vibration");
+    c.controller_sensitivity = clamp_f32(
+        c.controller_sensitivity,
+        0.1,
+        5.0,
+        c"controller_sensitivity",
+    );
+    c.controller_vibration = clamp_f32(c.controller_vibration, 0.0, 1.0, c"controller_vibration");
 }
 
 /// Applies one `key=value` pair as C's `strcmp` chain does; unknown keys are
@@ -409,8 +424,14 @@ pub fn save_to_string(c: &GameConfig) -> String {
     s += &format!("air_control={}\n", f2(c.air_control));
     s += &format!("gravity={}\n", f2(c.gravity));
     s += &format!("ground_check_distance={}\n", f2(c.ground_check_distance));
-    s += &format!("reach_distance_survival={}\n", f2(c.reach_distance_survival));
-    s += &format!("reach_distance_creative={}\n", f2(c.reach_distance_creative));
+    s += &format!(
+        "reach_distance_survival={}\n",
+        f2(c.reach_distance_survival)
+    );
+    s += &format!(
+        "reach_distance_creative={}\n",
+        f2(c.reach_distance_creative)
+    );
     s += &format!("controller_deadzone={}\n", f2(c.controller_deadzone));
     s += &format!("controller_sensitivity={}\n", f2(c.controller_sensitivity));
     s += &format!("controller_vibration={}\n", f2(c.controller_vibration));

@@ -43,7 +43,11 @@ pub(crate) fn scan_key_value(line: &[u8]) -> Option<(&[u8], &[u8])> {
     let rest = line[key_len..].strip_prefix(b"=")?;
     let skip = rest.iter().take_while(|&&b| is_c_space(b)).count();
     let rest = &rest[skip..];
-    let value_len = rest.iter().take(63).take_while(|&&b| !is_c_space(b)).count();
+    let value_len = rest
+        .iter()
+        .take(63)
+        .take_while(|&&b| !is_c_space(b))
+        .count();
     if value_len == 0 {
         return None;
     }

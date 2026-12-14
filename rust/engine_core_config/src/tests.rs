@@ -8,12 +8,18 @@ static SERIAL: Mutex<()> = Mutex::new(());
 
 fn serial() -> MutexGuard<'static, ()> {
     let g = SERIAL.lock().unwrap_or_else(PoisonError::into_inner);
-    LOGGED.lock().unwrap_or_else(PoisonError::into_inner).clear();
+    LOGGED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clear();
     g
 }
 
 fn logged() -> Vec<String> {
-    LOGGED.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    LOGGED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
 }
 
 #[test]
@@ -31,7 +37,10 @@ fn sscanf_key_value() {
     let kv = |s: &[u8]| scan_key_value(s).map(|(k, v)| (k.to_vec(), v.to_vec()));
     assert_eq!(kv(b"fov=90\n"), Some((b"fov".to_vec(), b"90".to_vec())));
     // %[^=] keeps spaces; %s skips the spaces before the value.
-    assert_eq!(kv(b" fov = 90 x\n"), Some((b" fov ".to_vec(), b"90".to_vec())));
+    assert_eq!(
+        kv(b" fov = 90 x\n"),
+        Some((b" fov ".to_vec(), b"90".to_vec()))
+    );
     assert_eq!(kv(b"=1\n"), None);
     assert_eq!(kv(b"fov=\n"), None);
     assert_eq!(kv(b"fov= \t\n"), None);
@@ -111,7 +120,10 @@ fn atof_matches_strtod() {
     assert_eq!(c_atof(b"0x1p1024"), f64::INFINITY);
     assert_eq!(c_atof(b"0x1.fffffffffffffp1023"), f64::MAX);
     assert_eq!(c_atof(b"0x00000000000000000001p0"), 1.0);
-    assert_eq!(c_atof(b"0x123456789abcdef123p-8"), 0x123456789abcdef123u128 as f64 / 256.0);
+    assert_eq!(
+        c_atof(b"0x123456789abcdef123p-8"),
+        0x123456789abcdef123u128 as f64 / 256.0
+    );
 }
 
 #[test]
@@ -179,10 +191,18 @@ fn file_functions() {
 
         let mut stamp = 0u64;
         let mut reloaded = GameConfig::default();
-        assert!(config_reload_if_modified(&mut reloaded, cpath.as_ptr(), &mut stamp));
+        assert!(config_reload_if_modified(
+            &mut reloaded,
+            cpath.as_ptr(),
+            &mut stamp
+        ));
         assert_eq!(reloaded, c);
         assert_ne!(stamp, 0);
-        assert!(!config_reload_if_modified(&mut reloaded, cpath.as_ptr(), &mut stamp));
+        assert!(!config_reload_if_modified(
+            &mut reloaded,
+            cpath.as_ptr(),
+            &mut stamp
+        ));
         assert!(!config_reload_if_modified(
             &mut reloaded,
             core::ptr::null(),
@@ -195,7 +215,11 @@ fn file_functions() {
         config_load(&mut d, missing.as_ptr());
         assert_eq!(d, defaults());
         let mut stamp = 0u64;
-        assert!(!config_reload_if_modified(&mut d, missing.as_ptr(), &mut stamp));
+        assert!(!config_reload_if_modified(
+            &mut d,
+            missing.as_ptr(),
+            &mut stamp
+        ));
 
         // Merge copies, then clamps.
         let mut over = defaults();
