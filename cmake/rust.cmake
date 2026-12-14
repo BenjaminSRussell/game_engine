@@ -621,6 +621,15 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/lighting/cascades/cascade_resolution.c, now provided by
+# rust/engine_lighting_cascade_resolution. Its only outside call is libm ceilf.
+set(ENGINE_RS_LIGHTING_CASCADE_RESOLUTION_SYMBOLS
+    cascade_calculate_resolution cascade_calculate_texel_density
+    cascade_apply_quality_preset)
+
+set(ENGINE_RS_LIGHTING_CASCADE_RESOLUTION_C_REFERENCE_SOURCES
+    src/engine/lighting/cascades/cascade_resolution.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
