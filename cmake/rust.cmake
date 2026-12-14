@@ -621,6 +621,15 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/environment/landscape/terrain/landscape/procedural/terrain_generation.c,
+# now provided by rust/engine_env_terrain_generation. It calls nothing but
+# sqrt, so the parity driver needs no stubs.
+set(ENGINE_RS_ENV_TERRAIN_GENERATION_SYMBOLS
+    terrain_set_params terrain_generate_heightmap)
+
+set(ENGINE_RS_ENV_TERRAIN_GENERATION_C_REFERENCE_SOURCES
+    src/engine/environment/landscape/terrain/landscape/procedural/terrain_generation.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
