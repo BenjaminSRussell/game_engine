@@ -22,6 +22,7 @@
 #![allow(non_camel_case_types, non_upper_case_globals)]
 
 mod log;
+pub mod mass_ecb;
 mod save;
 
 use core::ffi::{CStr, c_char, c_void};

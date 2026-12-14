@@ -83,6 +83,15 @@ set(ENGINE_RS_ECS_SYMBOLS
 
 set(ENGINE_RS_ECS_C_REFERENCE_SOURCES src/engine/ecs/ecs.c)
 
+# src/engine/ecs/mass_ecb.c: the mass command buffer is now provided by
+# rust/engine_ecs (mass_ecb.rs).
+set(ENGINE_RS_ECS_MASS_ECB_SYMBOLS
+    mass_ecb_create mass_ecb_destroy mass_ecb_create_entity
+    mass_ecb_destroy_entity mass_ecb_add_component mass_ecb_remove_component
+    mass_ecb_set_component mass_ecb_playback mass_ecb_clear)
+
+set(ENGINE_RS_ECS_MASS_ECB_C_REFERENCE_SOURCES src/engine/ecs/mass_ecb.c)
+
 # src/engine/network/replication/delta_compression.c, now provided by
 # rust/engine_net (delta_compression.rs).
 set(ENGINE_RS_NET_DELTA_SYMBOLS
