@@ -20,6 +20,14 @@
  * as "which endpoint", where an endpoint is a raw socket, a connection's
  * socket or a server socket, recorded on both sides in lockstep.
  *
+ * A datagram's sender is not looked up by its source port when it is read:
+ * by then the sending socket may be closed and its port reused by another
+ * socket on one side only (an unbound connection's ephemeral port taken by a
+ * server socket, say), which named a different sender on each side. Instead
+ * the sendto below records, per side and per target endpoint, which endpoint
+ * sent each datagram (by descriptor, at send time) and from which port, and
+ * a read takes the oldest record whose port matches the datagram's.
+ *
  * The manager never binds a connection's socket, so nothing could reach
  * it: the driver finds the descriptor (the lowest free one when connect
  * runs) and binds it to a loopback port, on both sides.
@@ -175,12 +183,19 @@ static int g_side;
 /* ---- endpoints: sockets on both sides that datagrams can reach ---- */
 enum { EP_RAW, EP_CONN, EP_SERVER };
 #define MAX_EP 2048
+#define SENT_LOG 256
 typedef struct {
   int fd[2];
   uint16_t port[2];
   int kind;
   bool live;
   int pending[2]; /* datagrams sent to it and not read since */
+  /* Per side, who sent the datagrams queued at it, oldest first. */
+  struct {
+    uint16_t port; /* the sender's port, read after the send */
+    int16_t from;  /* the sending endpoint, or -1 (none of the driver's) */
+  } sent[2][SENT_LOG];
+  int sent_head[2], sent_count[2];
 } Endpoint;
 static Endpoint g_ep[MAX_EP];
 static int g_ep_count;
@@ -215,6 +230,50 @@ static int endpoint_by_port(int side, uint16_t port) {
   return -1;
 }
 
+/* The live endpoint whose socket on this side is fd, or -1. A live
+ * endpoint's socket is open, so its descriptor names it alone. */
+static int endpoint_by_fd(int side, int fd) {
+  for (int i = g_ep_count - 1; i >= 0; i--)
+    if (g_ep[i].live && g_ep[i].fd[side] == fd)
+      return i;
+  return -1;
+}
+
+static void note_sent(int e, int side, int from, uint16_t port) {
+  Endpoint *t = &g_ep[e];
+  if (t->sent_count[side] == SENT_LOG) { /* forget the oldest */
+    t->sent_head[side] = (t->sent_head[side] + 1) % SENT_LOG;
+    t->sent_count[side]--;
+  }
+  int at = (t->sent_head[side] + t->sent_count[side]++) % SENT_LOG;
+  t->sent[side][at].port = port;
+  t->sent[side][at].from = (int16_t)from;
+}
+
+/* Who sent a datagram that endpoint e just read on this side from port:
+ * the endpoint index + 2, 1 for a socket that is none of the driver's
+ * endpoints, 0 if no send from that port was recorded. Records before the
+ * match are datagrams that never arrived, and are dropped. */
+static unsigned take_sender(int e, int side, uint16_t port) {
+  Endpoint *t = &g_ep[e];
+  for (int i = 0; i < t->sent_count[side]; i++) {
+    int at = (t->sent_head[side] + i) % SENT_LOG;
+    if (t->sent[side][at].port == port) {
+      unsigned from = (unsigned)(t->sent[side][at].from + 2);
+      t->sent_head[side] = (at + 1) % SENT_LOG;
+      t->sent_count[side] -= i + 1;
+      return from;
+    }
+  }
+  return 0;
+}
+
+/* Everything queued at e has been read (by the driver or a manager). */
+static void inbox_read(int e) {
+  for (int side = 0; side < 2; side++)
+    g_ep[e].pending[side] = g_ep[e].sent_head[side] = g_ep[e].sent_count[side] = 0;
+}
+
 static int queued_bytes(int fd) {
   int n = 0;
   ioctl(fd, FIONREAD, &n);
@@ -242,6 +301,8 @@ ssize_t sendto(int fd, const void *buf, size_t len, int flags,
   ssize_t r = real(fd, buf, len, flags, to, tolen);
   if (r >= 0 && target >= 0) {
     g_ep[target].pending[g_side]++;
+    /* The port is read after the send, which binds an unbound socket. */
+    note_sent(target, g_side, endpoint_by_fd(g_side, fd), port_of_fd(fd));
 #ifdef __APPLE__
     if (len == 0)
       usleep(2000); /* an empty datagram does not grow the queue */
@@ -387,17 +448,21 @@ static bool read_endpoint(int e) {
       memset(g_got[1] + 11, 0, 5);
     }
     same_bytes(g_got[0], g_got[1], (size_t)n[0], "datagram bytes");
-    same_u64((unsigned)(endpoint_by_port(0, ntohs(from[0].sin_port)) + 1),
-             (unsigned)(endpoint_by_port(1, ntohs(from[1].sin_port)) + 1),
-             "datagram sender");
   }
+  /* Taken on every read, so a mismatch above does not shift the records. */
+  unsigned sender[2] = {0, 0};
+  for (int side = 0; side < 2; side++)
+    if (n[side] >= 0)
+      sender[side] = take_sender(e, side, ntohs(from[side].sin_port));
+  if (n[0] >= 0 && n[0] == n[1])
+    same_u64(sender[0], sender[1], "datagram sender");
   return n[0] >= 0 || n[1] >= 0;
 }
 
 static void read_all(int e) {
   for (int guard = 0; guard < 4096 && read_endpoint(e); guard++) {
   }
-  g_ep[e].pending[0] = g_ep[e].pending[1] = 0;
+  inbox_read(e);
 }
 
 /* ---- closing: disconnect whatever sends to an endpoint first ---- */
@@ -851,7 +916,7 @@ static void after_update(int k) {
   for (int j = 0; j < TRACK; j++) {
     Tracked *t = &g_mgr[k].t[j];
     if (t->id && !t->timed_out && t->ep >= 0)
-      g_ep[t->ep].pending[0] = g_ep[t->ep].pending[1] = 0;
+      inbox_read(t->ep);
   }
 }
 
