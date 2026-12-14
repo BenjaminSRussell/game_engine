@@ -654,6 +654,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/geometry/lod/lod_generator.c, now provided by
+# rust/engine_geometry_lod_generator. Mesh allocation stays in C
+# (geometry/mesh.c: mesh_create, mesh_allocate_buffers, mesh_set_vertices,
+# mesh_set_indices, mesh_calculate_bounds, mesh_destroy); the parity test
+# links mesh.c once for both sides.
+set(ENGINE_RS_GEOMETRY_LOD_GENERATOR_SYMBOLS
+    lod_generate_chain lod_generate_chain_advanced lod_get_default_config
+    lod_chain_destroy qem_simplify qem_simplify_advanced)
+
+set(ENGINE_RS_GEOMETRY_LOD_GENERATOR_C_REFERENCE_SOURCES
+    src/engine/geometry/lod/lod_generator.c)
+
 # src/engine/rendering/core/mesh.c, now provided by
 # rust/engine_rendering_core_mesh. mesh_init/mesh_free allocate and release the
 # vertex and index arrays with the C library's calloc/free (C code fills and

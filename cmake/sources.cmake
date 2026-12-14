@@ -665,7 +665,8 @@ endforeach()
 set(_ENGINE_RS_PORTED_GEOMETRY
     mesh_primitives
     lod/lod_system
-    mesh)
+    mesh
+    lod/lod_generator)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GEOMETRY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/geometry/${_ported}\\.c$")
 endforeach()

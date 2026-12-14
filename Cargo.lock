@@ -249,6 +249,7 @@ dependencies = [
  "engine_gameplay_save",
  "engine_gameplay_spell",
  "engine_gameplay_status",
+ "engine_geometry_lod_generator",
  "engine_geometry_lod_system",
  "engine_geometry_mesh",
  "engine_geometry_mesh_primitives",
@@ -386,6 +387,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_status"
+version = "0.1.0"
+
+[[package]]
+name = "engine_geometry_lod_generator"
 version = "0.1.0"
 
 [[package]]

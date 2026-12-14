@@ -36,6 +36,7 @@ pub use engine_gameplay_replay as gameplay_replay;
 pub use engine_gameplay_save as gameplay_save;
 pub use engine_gameplay_spell as gameplay_spell;
 pub use engine_gameplay_status as gameplay_status;
+pub use engine_geometry_lod_generator as geometry_lod_generator;
 pub use engine_geometry_lod_system as geometry_lod_system;
 pub use engine_geometry_mesh as geometry_mesh;
 pub use engine_geometry_mesh_primitives as geometry_mesh_primitives;
