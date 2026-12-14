@@ -654,6 +654,16 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/rendering/core/mesh.c, now provided by
+# rust/engine_rendering_core_mesh. mesh_init/mesh_free allocate and release the
+# vertex and index arrays with the C library's calloc/free (C code fills and
+# frees them too). The file makes no GPU calls.
+set(ENGINE_RS_RENDERING_MESH_SYMBOLS
+    mesh_init mesh_free mesh_optimize_vertex_cache)
+
+set(ENGINE_RS_RENDERING_MESH_C_REFERENCE_SOURCES
+    src/engine/rendering/core/mesh.c)
+
 # src/engine/ui/layout/constraint_layout.c, now provided by
 # rust/engine_ui_constraint_layout. The module only calls the C allocator and
 # printf, so the parity reference needs no dependency sources.

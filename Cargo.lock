@@ -276,6 +276,7 @@ dependencies = [
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
+ "engine_rendering_core_mesh",
  "engine_scripting_console",
  "engine_scripting_visual",
  "engine_tools_analytics",
@@ -533,6 +534,10 @@ version = "0.1.0"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "engine_rendering_core_mesh"
+version = "0.1.0"
 
 [[package]]
 name = "engine_scripting_console"
