@@ -621,6 +621,21 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/effects/svg_particles/svg_particle_system.c, now provided by
+# rust/engine_effects_svg_particle_system. It calls only the C library
+# (malloc, calloc, free, rand); the renderer (svg_particle_renderer.c) stays
+# in C and reads the structs, which keep the C layout.
+set(ENGINE_RS_EFFECTS_SVG_PARTICLE_SYSTEM_SYMBOLS
+    svg_particle_system_create svg_particle_system_destroy
+    svg_particle_emitter_create svg_particle_emitter_destroy
+    svg_particle_system_add_emitter svg_particle_emitter_start
+    svg_particle_emitter_stop svg_particle_system_update
+    svg_particle_emitter_set_position svg_particle_emitter_burst
+    svg_particle_emitter_get_active_count svg_particle_emitter_get_particles)
+
+set(ENGINE_RS_EFFECTS_SVG_PARTICLE_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/effects/svg_particles/svg_particle_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
