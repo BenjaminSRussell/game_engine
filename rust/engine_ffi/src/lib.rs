@@ -75,6 +75,7 @@ pub use engine_ui_checkbox as ui_checkbox;
 pub use engine_ui_combobox as ui_combobox;
 pub use engine_ui_constraint_layout as ui_constraint_layout;
 pub use engine_ui_context_menu as ui_context_menu;
+pub use engine_ui_layout_engine as ui_layout_engine;
 pub use engine_ui_layout_solver as ui_layout_solver;
 pub use engine_ui_modal_manager as ui_modal_manager;
 pub use engine_ui_progressbar as ui_progressbar;

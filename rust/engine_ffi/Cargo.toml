@@ -97,6 +97,7 @@ engine_geometry_mesh = { path = "../engine_geometry_mesh" }
 engine_ui_constraint_layout = { path = "../engine_ui_constraint_layout" }
 engine_rendering_core_mesh = { path = "../engine_rendering_core_mesh" }
 engine_geometry_lod_generator = { path = "../engine_geometry_lod_generator" }
+engine_ui_layout_engine = { path = "../engine_ui_layout_engine" }
 
 [lints]
 workspace = true

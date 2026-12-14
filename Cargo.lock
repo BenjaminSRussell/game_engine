@@ -288,6 +288,7 @@ dependencies = [
  "engine_ui_combobox",
  "engine_ui_constraint_layout",
  "engine_ui_context_menu",
+ "engine_ui_layout_engine",
  "engine_ui_layout_solver",
  "engine_ui_modal_manager",
  "engine_ui_progressbar",
@@ -589,6 +590,13 @@ dependencies = [
 [[package]]
 name = "engine_ui_context_menu"
 version = "0.1.0"
+
+[[package]]
+name = "engine_ui_layout_engine"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "engine_ui_layout_solver"

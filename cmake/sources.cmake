@@ -747,7 +747,8 @@ set(_ENGINE_RS_PORTED_UI
     widgets/button
     modal_manager
     ui_animation
-    layout/constraint_layout)
+    layout/constraint_layout
+    core/ui_layout_engine)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()

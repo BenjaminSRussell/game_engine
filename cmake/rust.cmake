@@ -654,6 +654,32 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/core/ui_layout_engine.c, now provided by
+# rust/engine_ui_layout_engine. The module only calls the C allocator,
+# printf, fmaxf and clock, so the parity reference needs no dependency
+# sources.
+set(ENGINE_RS_UI_LAYOUT_ENGINE_SYMBOLS
+    ui_layout_engine_create ui_layout_engine_destroy
+    ui_layout_engine_set_viewport ui_layout_engine_set_dpi_scale
+    ui_layout_element_create ui_layout_element_destroy
+    ui_layout_element_add_child ui_layout_element_remove_child
+    ui_layout_measure ui_element_compute_desired_size
+    ui_layout_arrange ui_element_arrange_children ui_layout_invalidate
+    ui_calculate_content_size ui_calculate_border_box_size
+    ui_get_horizontal_spacing ui_get_vertical_spacing ui_apply_box_sizing
+    ui_element_set_anchor_preset ui_element_set_anchor
+    ui_get_anchor_preset_config ui_element_apply_anchor_layout
+    ui_element_set_dock ui_element_apply_dock_layout
+    ui_layout_engine_add_breakpoint ui_layout_engine_get_active_breakpoint
+    ui_layout_engine_update_breakpoint
+    ui_clamp_size ui_element_needs_layout ui_layout_clear_measure_cache
+    ui_layout_engine_set_caching ui_layout_engine_set_profiling
+    ui_layout_engine_set_debug ui_layout_engine_get_stats
+    ui_layout_print_tree ui_layout_print_element)
+
+set(ENGINE_RS_UI_LAYOUT_ENGINE_C_REFERENCE_SOURCES
+    src/engine/ui/core/ui_layout_engine.c)
+
 # src/engine/geometry/lod/lod_generator.c, now provided by
 # rust/engine_geometry_lod_generator. Mesh allocation stays in C
 # (geometry/mesh.c: mesh_create, mesh_allocate_buffers, mesh_set_vertices,
