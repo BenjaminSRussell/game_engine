@@ -621,6 +621,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/core/hot_reload.c, now provided by rust/engine_core_hot_reload.
+# The OS calls (stat, dlopen, dlclose, dlsym, dlerror, usleep) stay C calls;
+# the parity driver stubs and records them for both sides.
+set(ENGINE_RS_CORE_HOT_RELOAD_SYMBOLS
+    hot_reload_init hot_reload_shutdown hot_reload_update
+    hot_reload_register_module hot_reload_check_module hot_reload_get_symbol
+    hot_reload_save_state hot_reload_restore_state)
+
+set(ENGINE_RS_CORE_HOT_RELOAD_C_REFERENCE_SOURCES
+    src/engine/core/hot_reload.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

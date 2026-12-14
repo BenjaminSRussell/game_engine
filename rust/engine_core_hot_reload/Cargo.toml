@@ -1,0 +1,18 @@
+[package]
+name = "engine_core_hot_reload"
+description = "The module hot-reload and reload-state store from core/hot_reload.c, ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_core_hashmap = { path = "../engine_core_hashmap" }
+libc = "0.2"
+
+[lints]
+workspace = true
