@@ -621,6 +621,25 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/ui_animation.c, now provided by rust/engine_ui_animation.
+# The widget base (widget.c), the unified allocator and logger, and libm
+# (powf, sinf) stay in C; the parity driver stubs all but libm and records
+# every call on both sides.
+set(ENGINE_RS_UI_ANIMATION_SYMBOLS
+    ui_animation_init ui_animation_shutdown ui_animation_update
+    ui_animation_create ui_animation_destroy ui_animation_destroy_all
+    ui_animation_chain ui_animation_set_float ui_animation_set_vec2
+    ui_animation_set_vec4 ui_animation_set_easing ui_animation_set_bezier_curve
+    ui_animation_bind_float ui_animation_bind_vec2 ui_animation_bind_vec4
+    ui_animation_add_keyframe_float ui_animation_add_keyframe_vec2
+    ui_animation_add_keyframe_vec4 ui_animation_set_delay ui_animation_set_loop
+    ui_animation_set_callback ui_animation_play ui_animation_stop
+    ui_animation_pause ui_animation_resume ui_animation_cancel
+    ui_animate_fade ui_animate_move ui_animate_resize ui_transition_screen)
+
+set(ENGINE_RS_UI_ANIMATION_C_REFERENCE_SOURCES
+    src/engine/ui/ui_animation.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
