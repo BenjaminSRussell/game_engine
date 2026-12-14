@@ -205,6 +205,7 @@ dependencies = [
  "engine_net_transport",
  "engine_net_udp",
  "engine_scripting_console",
+ "engine_ui_atlas",
  "engine_ui_checkbox",
  "engine_ui_combobox",
  "engine_ui_context_menu",
@@ -423,6 +424,10 @@ dependencies = [
 
 [[package]]
 name = "engine_scripting_console"
+version = "0.1.0"
+
+[[package]]
+name = "engine_ui_atlas"
 version = "0.1.0"
 
 [[package]]

@@ -647,7 +647,8 @@ set(_ENGINE_RS_PORTED_UI
     widgets/slider
     widgets/context_menu
     widgets/tab_widget
-    widgets/combobox)
+    widgets/combobox
+    ui_atlas)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()

@@ -68,6 +68,7 @@ engine_ui_slider = { path = "../engine_ui_slider" }
 engine_ui_context_menu = { path = "../engine_ui_context_menu" }
 engine_ui_tab_widget = { path = "../engine_ui_tab_widget" }
 engine_ui_combobox = { path = "../engine_ui_combobox" }
+engine_ui_atlas = { path = "../engine_ui_atlas" }
 
 [lints]
 workspace = true
