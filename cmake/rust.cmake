@@ -621,6 +621,15 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/environment/season_system.c, now provided by
+# rust/engine_env_season_system. The port prints its messages through the C
+# library's puts, so they share the C stdout stream.
+set(ENGINE_RS_ENV_SEASON_SYSTEM_SYMBOLS
+    season_system_init season_system_update get_current_season)
+
+set(ENGINE_RS_ENV_SEASON_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/environment/season_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

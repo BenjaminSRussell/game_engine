@@ -1,0 +1,14 @@
+[package]
+name = "engine_env_season_system"
+description = "The season clock (src/engine/environment/season_system.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true
