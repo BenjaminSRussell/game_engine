@@ -654,6 +654,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/text_field.c, now provided by rust/engine_ui_text_field.
+# The widget base (widget.c) and the unified allocator stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_TEXT_FIELD_SYMBOLS
+    text_field_create text_field_set_text text_field_get_text
+    text_field_set_placeholder text_field_set_cursor_position
+    text_field_get_cursor_position text_field_select_range)
+
+set(ENGINE_RS_UI_TEXT_FIELD_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/text_field.c)
+
 # src/engine/ui/widgets/radio_button.c, now provided by rust/engine_ui_radio_button.
 # The widget base (widget.c), the unified allocator and the logger stay in C;
 # the parity driver stubs them and records every call on both sides.
