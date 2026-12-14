@@ -3,14 +3,46 @@
 //! bit. Note: `vec3_scale` in C multiplies component by component, so it is
 //! `cmul` here; `vec3_mul` is the scalar multiply, `mul`.
 
+#[cfg(target_arch = "aarch64")]
+use core::arch::aarch64::float32x4_t as SimdVec;
+#[cfg(target_arch = "x86")]
+use core::arch::x86::__m128 as SimdVec;
+#[cfg(target_arch = "x86_64")]
+use core::arch::x86_64::__m128 as SimdVec;
+use core::fmt;
+use core::mem::{align_of, offset_of, size_of};
+use core::ops::Deref;
+
 /// `Vec3`: the C `vec3` (`core/math/types.h`), which is
-/// `union ALIGN(16) { struct { f32 x, y, z, _w; }; f32 e[4]; ... }`. It is 16
-/// bytes and 16-aligned, and every struct that embeds one (such as
+/// `union ALIGN(16) { struct { f32 x, y, z, _w; }; f32 e[4]; simd_vec_t simd; }`.
+/// It is 16 bytes and 16-aligned, and every struct that embeds one (such as
 /// `ProjectileComponent` and `HitboxComponent`) takes that layout from it. The
 /// fourth lane is padding and is always zero here.
+///
+/// It is a union with the SIMD member, as in C, because that member decides
+/// how a `vec3` is passed by value. On AArch64 it stops the type from being a
+/// homogeneous float aggregate, so C passes it in general-purpose registers;
+/// a plain struct of four `f32` would go in `s0`-`s3` instead and every
+/// argument after it would be shifted. On x86-64 both shapes travel in two
+/// SSE registers, so the member changes nothing there. The fields are read
+/// through [`Deref`] to [`Vec3Lanes`], so `v.x` works as on a struct.
 #[repr(C, align(16))]
+#[derive(Clone, Copy)]
+pub union Vec3 {
+    /// `struct { f32 x, y, z, _w; }`.
+    lanes: Vec3Lanes,
+    #[cfg(any(target_arch = "x86_64", target_arch = "x86", target_arch = "aarch64"))]
+    #[allow(
+        dead_code,
+        reason = "present only so the C calling convention matches; never read"
+    )]
+    simd: SimdVec,
+}
+
+/// The named lanes of a [`Vec3`].
+#[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Vec3 {
+pub struct Vec3Lanes {
     /// X.
     pub x: f32,
     /// Y.
@@ -22,13 +54,57 @@ pub struct Vec3 {
     _w: f32,
 }
 
+impl Deref for Vec3 {
+    type Target = Vec3Lanes;
+
+    fn deref(&self) -> &Vec3Lanes {
+        // SAFETY: every member is plain float lanes covering all 16 bytes,
+        // so any bit pattern is a valid `Vec3Lanes`.
+        unsafe { &self.lanes }
+    }
+}
+
+impl Default for Vec3 {
+    fn default() -> Self {
+        ZERO
+    }
+}
+
+impl PartialEq for Vec3 {
+    fn eq(&self, other: &Self) -> bool {
+        **self == **other
+    }
+}
+
+impl fmt::Debug for Vec3 {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Vec3")
+            .field("x", &self.x)
+            .field("y", &self.y)
+            .field("z", &self.z)
+            .finish()
+    }
+}
+
+// The C layout: 16 bytes, 16-aligned, x/y/z at 0/4/8.
+const _: () = {
+    assert!(size_of::<Vec3>() == 16);
+    assert!(align_of::<Vec3>() == 16);
+    assert!(size_of::<Vec3Lanes>() == 16);
+    assert!(offset_of!(Vec3Lanes, x) == 0);
+    assert!(offset_of!(Vec3Lanes, y) == 4);
+    assert!(offset_of!(Vec3Lanes, z) == 8);
+};
+
 /// `vec3_zero()`.
 pub const ZERO: Vec3 = v(0.0, 0.0, 0.0);
 
 /// `vec3(x, y, z)`.
 #[must_use]
 pub const fn v(x: f32, y: f32, z: f32) -> Vec3 {
-    Vec3 { x, y, z, _w: 0.0 }
+    Vec3 {
+        lanes: Vec3Lanes { x, y, z, _w: 0.0 },
+    }
 }
 
 /// `vec3_add`.

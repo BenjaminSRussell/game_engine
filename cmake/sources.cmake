@@ -547,7 +547,14 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
 # file is filtered out here; the C files stay as the parity references in
 # cmake/rust.cmake. replication/rpc_system.c is an older, smaller copy of the
 # RPC registry that defines rpc_register/rpc_dispatch/rpc_send again; it goes
-# too, so Engine has one RPC implementation.
+# too, so Engine has one RPC implementation. network_manager.c moved to
+# rust/engine_net_manager. multiplayer/network_impl.c is an older raw-socket
+# copy of the same network_manager.h API (network_server_start,
+# network_update, ...) with its own wire format and no
+# network_server_get_clients; nothing calls it except its own test
+# (tests/registry/test_network_impl.cmake compiles it directly), and with
+# both in Engine a link that pulled both would fail on duplicate symbols. It
+# goes too, so Engine has one network manager.
 set(_ENGINE_RS_PORTED_NETWORK
     packet rpc_system
     replication/rpc_system
@@ -557,7 +564,8 @@ set(_ENGINE_RS_PORTED_NETWORK
     matchmaking/lobby_system replication/net_replication
     content_sharing_system socket transport/udp_socket connection_manager
     state_sync network_replication server_performance_tracker
-    prediction/net_prediction_impl)
+    prediction/net_prediction_impl
+    network_manager multiplayer/network_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
 endforeach()
