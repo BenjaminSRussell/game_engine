@@ -354,8 +354,9 @@ static uint32_t rnd(void) {
 static uint32_t below(uint32_t n) { return rnd() % n; }
 
 /* Float spellings. The first group is decided by the C standard; the second
- * depends on how the C library's sscanf / printf treat edge cases (glibc's
- * scanf reads "1e" as 1 and rejects "0x" and "infinite"; the Windows CRT
+ * depends on how the C library's sscanf / printf treat edge cases (glibc
+ * 2.39+ fails "1e", "0x.", "0x1p", "nan(" and "infinite" outright and puts a
+ * nan(n-char-sequence) into the payload; the Windows CRT
  * prints the default NaN as "-nan(ind)", and its sscanf reads "nan" as
  * 0x7fffffff where glibc gives 0x7fc00000). */
 static const char *const FLOATS_STD[] = {
@@ -371,7 +372,8 @@ static const char *const FLOATS_LIBC[] = {
     "1e", "1e+", "1e-", "100ergs", "0x", "0xg", "0xp1", "0x.", "-0x.", "0x1p", "0x1.ffffffp127",
     "0x1p-150", "0x1.8p-150", "infinite", "infi", "infx", "in", "na", "nan", "NAN", "nan(1)", "nan(", "-nan",
     "+-1", "--1", "1e5e5", "1.5e+-3", "0e", "0x1e", "0x1ep3", "0x1.p", "0x1.0000010000000000000001p0",
-    "1.000000059604644775390625", "1.00000005960464477539062500000001", "0x1p-126", "0x0.fffffep-126"};
+    "nan()", "nan(1", "-nan(1)", "nan(0x1f)", "nan(010)", "nan(08)", "nan(abc)", "nan(1-2)",
+    "nan(99999999999999999999999)", "0x1.p1", "1e-x", "0x1p+", "1.000000059604644775390625", "1.00000005960464477539062500000001", "0x1p-126", "0x0.fffffep-126"};
 
 #define NSTD (sizeof FLOATS_STD / sizeof *FLOATS_STD)
 #define NLIBC (sizeof FLOATS_LIBC / sizeof *FLOATS_LIBC)

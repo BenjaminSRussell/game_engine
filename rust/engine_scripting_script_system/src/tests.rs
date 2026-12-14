@@ -277,9 +277,15 @@ fn f(s: &str) -> Option<u32> {
 fn percent_f() {
     let some = |v: f32| Some(v.to_bits());
     assert_eq!(f(" 1.5"), some(1.5));
-    assert_eq!(f("1e"), some(1.0));
-    assert_eq!(f("1e+"), some(1.0));
-    assert_eq!(f("100ergs"), some(100.0));
+    // glibc 2.39+: an exponent marker without digits is a matching failure.
+    assert_eq!(f("1e"), None);
+    assert_eq!(f("1e+"), None);
+    assert_eq!(f("1e-"), None);
+    assert_eq!(f("0e"), None);
+    assert_eq!(f("100ergs"), None);
+    assert_eq!(f("1.5e+-3"), None);
+    assert_eq!(f("1e5e5"), some(1e5));
+    assert_eq!(f("--1"), None);
     assert_eq!(f("1.2.3"), some(1.2));
     assert_eq!(f(".5"), some(0.5));
     assert_eq!(f("-.5e-3"), some(-0.0005));
@@ -295,11 +301,17 @@ fn percent_f() {
     assert_eq!(f("0x"), None);
     assert_eq!(f("0xg"), None);
     assert_eq!(f("0xp1"), None);
-    assert_eq!(f("-0x."), some(-0.0));
+    assert_eq!(f("0x."), None);
+    assert_eq!(f("-0x."), None);
+    assert_eq!(f("0x.8"), some(0.5));
     assert_eq!(f("0x1.8p3"), some(12.0));
     assert_eq!(f("0X1P-1"), some(0.5));
     assert_eq!(f("0x1e"), some(30.0));
-    assert_eq!(f("0x1p"), some(1.0));
+    assert_eq!(f("0x1p"), None);
+    assert_eq!(f("0x1.p"), None);
+    assert_eq!(f("0x1p+"), None);
+    assert_eq!(f("0x1.p1"), some(2.0));
+    assert_eq!(f("0x1ep3"), some(240.0));
     assert_eq!(f("0x1p-149"), Some(1));
     assert_eq!(f("0x1p-150"), Some(0));
     assert_eq!(f("0x1.8p-150"), Some(1));
@@ -318,7 +330,18 @@ fn percent_f() {
     assert_eq!(f("infinite"), None);
     assert_eq!(f("infi"), None);
     assert_eq!(f("in"), None);
-    assert_eq!(f("nan(1)"), some(f32::NAN));
+    assert_eq!(f("nan(1)"), Some(0x7fc0_0001));
+    assert_eq!(f("-nan(1)"), Some(0xffc0_0001));
+    assert_eq!(f("nan(0x1f)"), Some(0x7fc0_001f));
+    assert_eq!(f("nan(010)"), Some(0x7fc0_0008));
+    assert_eq!(f("nan(99999999999999999999999)"), Some(0x7fff_ffff));
+    assert_eq!(f("nan(abc)"), some(f32::NAN));
+    assert_eq!(f("nan(08)"), some(f32::NAN));
+    assert_eq!(f("nan()"), some(f32::NAN));
+    assert_eq!(f("nanx"), some(f32::NAN));
+    assert_eq!(f("nan("), None);
+    assert_eq!(f("nan(1"), None);
+    assert_eq!(f("nan(1-2)"), None);
     assert_eq!(f("-NaN"), some(-f32::NAN));
     assert_eq!(f("na"), None);
     let ones = "1".repeat(60);

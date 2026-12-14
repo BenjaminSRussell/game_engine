@@ -1,12 +1,15 @@
 //! The two `sscanf` conversions the C file's results depend on, `%63s` and
-//! `%f`, as glibc implements them in the C locale.
+//! `%f`, as glibc (2.39 and later) implements them in the C locale.
 //!
-//! glibc's `%f` first collects the longest run of characters that can start
-//! a number (sign, `nan`, `inf` / `infinity`, decimal or `0x` hex digits, one
-//! point, an exponent marker and its sign and digits), then converts that run
-//! with `strtof` and fails only if `strtof` converts nothing. So `"1e"` reads
-//! 1 and `"100ergs"` reads 100, but `"0x"`, `"infinite"` and `"nan(1)"`'s
-//! `(1)` part behave as in glibc rather than as `strtof` alone would.
+//! glibc's `%f` collects the longest run of characters that can start a
+//! number (sign, `nan` with an optional `(n-char-sequence)`, `inf` /
+//! `infinity`, decimal or `0x` hex digits, one point, an exponent marker and
+//! its sign and digits), then converts that run with `strtof`. It can push
+//! back only one character, so a run it has started but cannot finish is a
+//! matching failure and nothing is assigned: `"1e"`, `"1e+"`, `"100ergs"`,
+//! `"0x"`, `"0x."`, `"0x1p"`, `"infinite"` and `"nan("` all fail, where
+//! `strtof` alone would read a prefix. `"nan(1)"` carries its sequence into
+//! the NaN payload, as glibc's `strtof` does.
 
 /// `isspace` in the C locale. Bytes 0x80 and up are never space.
 pub(crate) fn is_space(b: u8) -> bool {
@@ -55,7 +58,23 @@ pub(crate) fn scan_float(s: &[u8], mut pos: usize) -> Option<f32> {
     // "infinity".
     match c.to_ascii_lowercase() {
         b'n' => {
-            return expect_word(b"an", &mut next).then(|| signed(f32::NAN));
+            if !expect_word(b"an", &mut next) {
+                return None;
+            }
+            // Optional "(n-char-sequence)": letters, digits and '_' up to a
+            // closing ')'; anything else inside, or the end, fails.
+            if next() != Some(b'(') {
+                return Some(signed(f32::NAN));
+            }
+            let mut seq = Vec::new();
+            loop {
+                match next() {
+                    Some(b')') => break,
+                    Some(ch) if ch.is_ascii_alphanumeric() || ch == b'_' => seq.push(ch),
+                    _ => return None,
+                }
+            }
+            return Some(signed(nan_with_payload(&seq)));
         }
         b'i' => {
             if !expect_word(b"nf", &mut next) {
@@ -108,17 +127,42 @@ pub(crate) fn scan_float(s: &[u8], mut pos: usize) -> Option<f32> {
         }
         cur = next();
     }
-    if hex {
-        // Only "0x" (glibc's conversion error); otherwise strtof reads it.
-        if buf.is_empty() {
-            return None;
-        }
-        return Some(signed(hex_to_f32(&buf)));
-    }
-    if buf.is_empty() {
+    // A run glibc started but could not finish is a matching failure: no
+    // mantissa digit ("0x", "0x.", "."), or an exponent marker (and sign)
+    // without exponent digits ("1e", "1e+", "0x1p").
+    if !got_digit || (got_e && !buf.last().is_some_and(u8::is_ascii_digit)) {
         return None;
     }
+    if hex {
+        return Some(signed(hex_to_f32(&buf)));
+    }
     decimal_to_f32(&buf).map(signed)
+}
+
+/// glibc's `strtof` of `nan(seq)`: the default quiet NaN, with the low 22
+/// mantissa bits set from `seq` read as `strtoull(seq, &end, 0)` when that
+/// reads all of it (decimal, `0` octal or `0x` hex; saturating on overflow).
+fn nan_with_payload(seq: &[u8]) -> f32 {
+    let (radix, digits) = match seq {
+        [b'0', x, rest @ ..] if x.eq_ignore_ascii_case(&b'x') && !rest.is_empty() => (16, rest),
+        [b'0', rest @ ..] if !rest.is_empty() => (8, rest),
+        _ => (10, seq),
+    };
+    let mut mant: u64 = 0;
+    for &d in digits {
+        let Some(v) = char::from(d).to_digit(radix) else {
+            // strtoull stops before the end: no payload.
+            return f32::NAN;
+        };
+        mant = mant
+            .checked_mul(u64::from(radix))
+            .and_then(|m| m.checked_add(u64::from(v)))
+            .unwrap_or(u64::MAX);
+    }
+    if seq.is_empty() {
+        return f32::NAN;
+    }
+    f32::from_bits(f32::NAN.to_bits() | (mant as u32 & 0x3f_ffff))
 }
 
 /// Reads `word` (lowercase) case-insensitively; false at the first byte
