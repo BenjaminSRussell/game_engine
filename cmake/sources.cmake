@@ -645,7 +645,8 @@ endforeach()
 # Geometry files moved to Rust (rust/engine_geometry_*). The C files stay as
 # the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_GEOMETRY
-    mesh_primitives)
+    mesh_primitives
+    lod/lod_system)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_GEOMETRY)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/geometry/${_ported}\\.c$")
 endforeach()

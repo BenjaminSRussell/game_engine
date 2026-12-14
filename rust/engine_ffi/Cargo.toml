@@ -88,6 +88,7 @@ engine_tools_analytics = { path = "../engine_tools_analytics" }
 engine_core_asset_manager = { path = "../engine_core_asset_manager" }
 engine_core_hot_reload = { path = "../engine_core_hot_reload" }
 engine_geometry_mesh_primitives = { path = "../engine_geometry_mesh_primitives" }
+engine_geometry_lod_system = { path = "../engine_geometry_lod_system" }
 
 [lints]
 workspace = true
