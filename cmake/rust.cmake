@@ -621,6 +621,15 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/environment/procedural/procedural_foliage.c, now provided by
+# rust/engine_env_procedural_foliage. The port calls the C library's
+# srand/rand/acosf/calloc, so both sides draw the same numbers.
+set(ENGINE_RS_ENV_PROCEDURAL_FOLIAGE_SYMBOLS
+    foliage_spawner_create foliage_spawner_add_type foliage_spawner_simulate)
+
+set(ENGINE_RS_ENV_PROCEDURAL_FOLIAGE_C_REFERENCE_SOURCES
+    src/engine/environment/procedural/procedural_foliage.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #

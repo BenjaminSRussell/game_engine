@@ -1,0 +1,17 @@
+[package]
+name = "engine_env_procedural_foliage"
+description = "Procedural foliage spawner (src/engine/environment/procedural/procedural_foliage.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_math = { path = "../engine_math" }
+
+[lints]
+workspace = true
