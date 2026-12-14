@@ -621,6 +621,26 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/modal_manager.c, now provided by rust/engine_ui_modal_manager.
+# The unified allocator and the logger stay in C; the parity driver stubs them
+# and records every call on both sides.
+set(ENGINE_RS_UI_MODAL_MANAGER_SYMBOLS
+    modal_manager_get_global modal_manager_create modal_manager_destroy
+    modal_manager_init_global modal_manager_shutdown_global modal_manager_push
+    modal_manager_pop modal_manager_get_top modal_manager_get_count
+    modal_manager_has_active_modal modal_manager_remove modal_manager_clear
+    modal_manager_set_backdrop_color modal_manager_set_backdrop_opacity
+    modal_manager_set_backdrop_visible modal_manager_set_backdrop_intercept_events
+    modal_manager_set_animation_speed modal_manager_handle_event
+    modal_manager_update modal_manager_allocate_z_index
+    modal_manager_set_base_z_index modal_manager_set_z_index_step
+    modal_manager_render_backdrop modal_manager_render_dialogs
+    modal_manager_is_blocking_input modal_manager_get_backdrop_fade
+    modal_manager_get_top_z_index)
+
+set(ENGINE_RS_UI_MODAL_MANAGER_C_REFERENCE_SOURCES
+    src/engine/ui/modal_manager.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
