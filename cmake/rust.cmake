@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/scroll_view.c, now provided by rust/engine_ui_scroll_view.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_SCROLL_VIEW_SYMBOLS
+    scroll_view_create scroll_view_set_content scroll_view_get_content
+    scroll_view_set_scroll_offset scroll_view_get_scroll_offset
+    scroll_view_set_show_scrollbars scroll_view_get_show_scrollbars
+    scroll_view_scroll_to scroll_view_scroll_by)
+
+set(ENGINE_RS_UI_SCROLL_VIEW_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/scroll_view.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
