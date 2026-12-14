@@ -82,6 +82,7 @@ engine_env_atmosphere_lut = { path = "../engine_env_atmosphere_lut" }
 engine_core_subsystem_manager = { path = "../engine_core_subsystem_manager" }
 engine_lighting_cascade_resolution = { path = "../engine_lighting_cascade_resolution" }
 engine_ui_animation = { path = "../engine_ui_animation" }
+engine_lighting_surface_card = { path = "../engine_lighting_surface_card" }
 
 [lints]
 workspace = true

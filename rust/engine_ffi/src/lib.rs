@@ -34,6 +34,7 @@ pub use engine_gameplay_spell as gameplay_spell;
 pub use engine_gameplay_status as gameplay_status;
 pub use engine_lighting_cascade_resolution as lighting_cascade_resolution;
 pub use engine_lighting_light_system as lighting_light_system;
+pub use engine_lighting_surface_card as lighting_surface_card;
 pub use engine_math::ffi as math;
 pub use engine_net as net;
 pub use engine_net_anticheat as net_anticheat;

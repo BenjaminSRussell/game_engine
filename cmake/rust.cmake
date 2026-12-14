@@ -654,6 +654,20 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/lighting/lumen/surface_cache/surface_card.c, now provided by
+# rust/engine_lighting_surface_card. Its only outside call is libc printf.
+set(ENGINE_RS_LIGHTING_SURFACE_CARD_SYMBOLS
+    lumen_surface_card_init lumen_surface_card_shutdown
+    lumen_surface_card_create lumen_surface_card_destroy
+    lumen_surface_card_generate_for_mesh lumen_surface_card_update
+    lumen_surface_card_is_valid lumen_surface_card_get_info
+    lumen_surface_card_mark_dirty lumen_surface_card_process_pending
+    lumen_surface_card_get_count lumen_surface_card_get_memory_usage
+    lumen_surface_card_debug_print)
+
+set(ENGINE_RS_LIGHTING_SURFACE_CARD_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/surface_card.c)
+
 # src/engine/ui/ui_animation.c, now provided by rust/engine_ui_animation.
 # The widget base (widget.c), the unified allocator and logger, and libm
 # (powf, sinf) stay in C; the parity driver stubs all but libm and records

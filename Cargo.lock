@@ -223,6 +223,7 @@ dependencies = [
  "engine_gameplay_status",
  "engine_lighting_cascade_resolution",
  "engine_lighting_light_system",
+ "engine_lighting_surface_card",
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
@@ -356,6 +357,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_lighting_light_system"
+version = "0.1.0"
+
+[[package]]
+name = "engine_lighting_surface_card"
 version = "0.1.0"
 
 [[package]]
