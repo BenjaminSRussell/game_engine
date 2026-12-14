@@ -450,7 +450,10 @@ fn mass_ecb_records_then_plays_back_in_order() {
         mass_ecb_add_component(b, e, position, ptr::from_ref(&p).cast());
         p.x = 9.0; // the value was copied when recorded
         mass_ecb_playback(b);
-        assert_eq!(get::<Position>(world, e, position), Some(Position { x: 1.0, y: 2.0 }));
+        assert_eq!(
+            get::<Position>(world, e, position),
+            Some(Position { x: 1.0, y: 2.0 })
+        );
         mass_ecb_set_component(b, e, position, ptr::from_ref(&p).cast());
         mass_ecb_add_component(b, e, health, ptr::from_ref(&Health { hp: 4 }).cast());
         mass_ecb_playback(b);
