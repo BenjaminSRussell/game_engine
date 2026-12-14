@@ -5,6 +5,7 @@
 //! static library. Add a line per module as modules move to Rust.
 
 pub use engine_core_hashmap as core_hashmap;
+pub use engine_core_init_sequence as core_init_sequence;
 pub use engine_core_string as core_string;
 pub use engine_core_utils as core_utils;
 pub use engine_ecs as ecs;
