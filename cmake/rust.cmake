@@ -621,6 +621,20 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/geometry/mesh.c, now provided by rust/engine_geometry_mesh. The
+# port allocates with the C library's calloc/realloc/free (C callers such as
+# lod_generator.c and mesh_loader.c free meshes and arrays) and prints through
+# C printf with the C format strings. mesh_upload/mesh_unload were never wired
+# to a GPU backend in C and still only print a warning.
+set(ENGINE_RS_GEOMETRY_MESH_SYMBOLS
+    mesh_create mesh_destroy mesh_allocate_buffers mesh_set_vertices
+    mesh_set_indices mesh_add_submesh mesh_clear_submeshes mesh_set_material
+    mesh_calculate_bounds mesh_calculate_normals mesh_calculate_tangents
+    mesh_upload mesh_unload mesh_print_stats mesh_validate)
+
+set(ENGINE_RS_GEOMETRY_MESH_C_REFERENCE_SOURCES
+    src/engine/geometry/mesh.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
