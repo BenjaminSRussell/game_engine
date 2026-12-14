@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/checkbox.c, now provided by rust/engine_ui_checkbox.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_CHECKBOX_SYMBOLS
+    ui_checkbox_create ui_checkbox_destroy ui_checkbox_set_checked
+    ui_checkbox_is_checked ui_checkbox_toggle ui_checkbox_set_label
+    ui_checkbox_set_colors ui_checkbox_set_box_size ui_checkbox_set_on_toggled
+    ui_checkbox_get_widget)
+
+set(ENGINE_RS_UI_CHECKBOX_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/checkbox.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
