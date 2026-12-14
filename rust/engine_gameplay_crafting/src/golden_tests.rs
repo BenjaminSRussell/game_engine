@@ -41,6 +41,10 @@ fn run_scenario() -> String {
     // SAFETY: srand has no preconditions.
     unsafe { srand(1) };
     NOW_MS.store(0, Ordering::SeqCst);
+    // The C transcript starts in a fresh process. The crafting tables are
+    // process-wide, and a test that panics before its shutdown can leave them
+    // initialised, so start from shutdown (a no-op when they are down).
+    crafting_shutdown();
 
     kb(&mut out, "init", crafting_init());
 
@@ -190,4 +194,13 @@ fn golden_matches_c_driver() {
             ),
         }
     }
+}
+
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    crafting_init();
+    // SAFETY: the name is a NUL-terminated literal, alive for the call.
+    unsafe { crafting_add_recipe(c"left_over".as_ptr(), 1, STATION_WORKBENCH, 0, 1.0) };
+    assert_eq!(run_scenario(), GOLDEN);
 }
