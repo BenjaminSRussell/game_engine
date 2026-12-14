@@ -146,6 +146,13 @@ name = "engine_ecs"
 version = "0.1.0"
 
 [[package]]
+name = "engine_env_landscape_spline"
+version = "0.1.0"
+dependencies = [
+ "engine_math",
+]
+
+[[package]]
 name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
@@ -153,6 +160,7 @@ dependencies = [
  "engine_core_string",
  "engine_core_utils",
  "engine_ecs",
+ "engine_env_landscape_spline",
  "engine_gameplay_abilities",
  "engine_gameplay_cinematics",
  "engine_gameplay_combat",
