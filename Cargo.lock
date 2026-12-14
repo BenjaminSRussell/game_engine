@@ -250,6 +250,7 @@ dependencies = [
  "engine_gameplay_spell",
  "engine_gameplay_status",
  "engine_geometry_lod_system",
+ "engine_geometry_mesh",
  "engine_geometry_mesh_primitives",
  "engine_lighting_card_placement",
  "engine_lighting_cascade_resolution",
@@ -387,6 +388,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_geometry_lod_system"
+version = "0.1.0"
+
+[[package]]
+name = "engine_geometry_mesh"
 version = "0.1.0"
 
 [[package]]
