@@ -169,6 +169,7 @@ dependencies = [
  "engine_gameplay_save",
  "engine_gameplay_spell",
  "engine_gameplay_status",
+ "engine_lighting_surface_atlas",
  "engine_math",
  "engine_net",
  "engine_net_anticheat",
@@ -277,6 +278,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_gameplay_status"
+version = "0.1.0"
+
+[[package]]
+name = "engine_lighting_surface_atlas"
 version = "0.1.0"
 
 [[package]]
