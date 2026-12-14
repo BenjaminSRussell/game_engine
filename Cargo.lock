@@ -176,6 +176,7 @@ dependencies = [
  "engine_net_content",
  "engine_net_encryption",
  "engine_net_lobby",
+ "engine_net_manager",
  "engine_net_perf",
  "engine_net_prediction",
  "engine_net_protocol",
@@ -321,6 +322,16 @@ dependencies = [
 [[package]]
 name = "engine_net_lobby"
 version = "0.1.0"
+
+[[package]]
+name = "engine_net_manager"
+version = "0.1.0"
+dependencies = [
+ "engine_net_rpc",
+ "engine_net_snapshots",
+ "engine_net_socket",
+ "libc",
+]
 
 [[package]]
 name = "engine_net_perf"
