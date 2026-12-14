@@ -635,7 +635,8 @@ set(_ENGINE_RS_PORTED_CORE
     string_utils
     utils
     config
-    initialization/private/subsystem_manager)
+    initialization/private/subsystem_manager
+    resource/asset_manager)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()

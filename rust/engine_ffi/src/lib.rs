@@ -4,6 +4,7 @@
 //! headers already declare. Re-exporting them here makes them part of this
 //! static library. Add a line per module as modules move to Rust.
 
+pub use engine_core_asset_manager as core_asset_manager;
 pub use engine_core_config as core_config;
 pub use engine_core_hashmap as core_hashmap;
 pub use engine_core_string as core_string;
