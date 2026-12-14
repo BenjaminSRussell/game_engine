@@ -654,6 +654,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/environment/landscape_spline.c (and its byte-identical copy
+# src/engine/environment/landscape/landscape_spline.c), now provided by
+# rust/engine_env_landscape_spline. The port allocates with the C library's
+# calloc/free, so either side can release a spline from the other.
+set(ENGINE_RS_ENV_LANDSCAPE_SPLINE_SYMBOLS
+    landscape_spline_create landscape_spline_add_point landscape_spline_destroy
+    landscape_spline_eval_position landscape_spline_eval_tangent
+    landscape_spline_generate_mesh)
+
+set(ENGINE_RS_ENV_LANDSCAPE_SPLINE_C_REFERENCE_SOURCES
+    src/engine/environment/landscape_spline.c)
+
 # src/engine/environment/season_system.c, now provided by
 # rust/engine_env_season_system. The port prints its messages through the C
 # library's puts, so they share the C stdout stream.

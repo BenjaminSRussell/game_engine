@@ -651,7 +651,9 @@ endforeach()
 # the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_ENVIRONMENT
     procedural/procedural_foliage
-    season_system)
+    season_system
+    landscape/landscape_spline
+    landscape_spline)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_ENVIRONMENT)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/${_ported}\\.c$")
 endforeach()

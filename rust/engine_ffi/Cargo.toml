@@ -77,6 +77,7 @@ engine_scripting_visual = { path = "../engine_scripting_visual" }
 engine_env_procedural_foliage = { path = "../engine_env_procedural_foliage" }
 engine_effects_svg_particle_system = { path = "../engine_effects_svg_particle_system" }
 engine_env_season_system = { path = "../engine_env_season_system" }
+engine_env_landscape_spline = { path = "../engine_env_landscape_spline" }
 
 [lints]
 workspace = true
