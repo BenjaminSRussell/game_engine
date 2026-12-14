@@ -160,6 +160,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_env_procedural_foliage"
+version = "0.1.0"
+dependencies = [
+ "engine_math",
+]
+
+[[package]]
 name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
@@ -169,6 +176,7 @@ dependencies = [
  "engine_core_utils",
  "engine_ecs",
  "engine_ecs_mass_system",
+ "engine_env_procedural_foliage",
  "engine_gameplay_abilities",
  "engine_gameplay_cinematics",
  "engine_gameplay_combat",

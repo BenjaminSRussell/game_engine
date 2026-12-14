@@ -10,6 +10,7 @@ pub use engine_core_string as core_string;
 pub use engine_core_utils as core_utils;
 pub use engine_ecs as ecs;
 pub use engine_ecs_mass_system as ecs_mass_system;
+pub use engine_env_procedural_foliage as env_procedural_foliage;
 pub use engine_gameplay_abilities as gameplay_abilities;
 pub use engine_gameplay_cinematics as gameplay_cinematics;
 pub use engine_gameplay_combat as gameplay_combat;
