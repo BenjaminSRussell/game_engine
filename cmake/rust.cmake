@@ -621,6 +621,16 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/lighting/light_system.c, now provided by
+# rust/engine_lighting_light_system. Its only outside call is libc printf.
+set(ENGINE_RS_LIGHTING_LIGHT_SYSTEM_SYMBOLS
+    light_system_init light_system_shutdown light_system_update
+    light_system_create_light light_system_destroy_light
+    light_system_get_light light_system_get_all_lights light_system_prune)
+
+set(ENGINE_RS_LIGHTING_LIGHT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/lighting/light_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
