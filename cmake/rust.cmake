@@ -621,6 +621,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/tab_widget.c, now provided by rust/engine_ui_tab_widget.
+# The widget base (widget.c), the button (button.c), the unified allocator and
+# the logger stay in C; the parity driver stubs them and records every call on
+# both sides.
+set(ENGINE_RS_UI_TAB_WIDGET_SYMBOLS
+    tab_widget_create tab_widget_add_tab tab_widget_set_active_tab
+    tab_widget_get_active_tab)
+
+set(ENGINE_RS_UI_TAB_WIDGET_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/tab_widget.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
