@@ -11,6 +11,7 @@ pub use engine_core_utils as core_utils;
 pub use engine_ecs as ecs;
 pub use engine_ecs_mass_system as ecs_mass_system;
 pub use engine_effects_svg_particle_system as effects_svg_particle_system;
+pub use engine_env_atmosphere_lut as env_atmosphere_lut;
 pub use engine_env_landscape_spline as env_landscape_spline;
 pub use engine_env_procedural_foliage as env_procedural_foliage;
 pub use engine_env_season_system as env_season_system;

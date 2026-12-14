@@ -639,6 +639,17 @@ foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()
 
+# Environment files moved to Rust (rust/engine_env_*). The C files stay as the
+# parity references in cmake/rust.cmake. Apple keeps the C: there simd_float3
+# is Apple's vector type, which the Rust ports do not mirror yet.
+if(NOT APPLE)
+    set(_ENGINE_RS_PORTED_ENVIRONMENT_NOT_APPLE
+        atmosphere/sky/atmosphere_lut)
+    foreach(_ported IN LISTS _ENGINE_RS_PORTED_ENVIRONMENT_NOT_APPLE)
+        list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/${_ported}\\.c$")
+    endforeach()
+endif()
+
 # Effects modules moved to Rust (rust/engine_effects_*). The C files stay as
 # the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_EFFECTS

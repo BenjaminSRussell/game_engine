@@ -654,6 +654,25 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/environment/atmosphere/sky/atmosphere_lut.c, now provided by
+# rust/engine_env_atmosphere_lut (off Apple only; on Apple the crate exports
+# nothing and Engine keeps the C file). The scattering physics and the LUT
+# parameterization stay in C: both sides of the parity test call the same real
+# code, so those two files are in the reference list but their names are not
+# renamed.
+set(ENGINE_RS_ENV_ATMOSPHERE_LUT_SYMBOLS
+    atmosphere_lut_init atmosphere_lut_shutdown
+    atmosphere_lut_generate_transmittance atmosphere_lut_generate_sky_view
+    atmosphere_lut_version atmosphere_lut_memory_bytes
+    atmosphere_lut_transmittance_size atmosphere_lut_sky_view_size
+    atmosphere_lut_transmittance_data atmosphere_lut_sky_view_data
+    atmosphere_lut_sample_transmittance atmosphere_lut_sample_sky_view)
+
+set(ENGINE_RS_ENV_ATMOSPHERE_LUT_C_REFERENCE_SOURCES
+    src/engine/environment/atmosphere/sky/atmosphere_lut.c
+    src/engine/environment/atmosphere/sky/atmosphere_lut_parameterization.c
+    src/engine/environment/atmosphere/sky/atmosphere_scattering.c)
+
 # src/engine/environment/landscape_spline.c (and its byte-identical copy
 # src/engine/environment/landscape/landscape_spline.c), now provided by
 # rust/engine_env_landscape_spline. The port allocates with the C library's
