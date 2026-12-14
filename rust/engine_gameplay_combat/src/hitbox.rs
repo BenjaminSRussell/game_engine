@@ -916,6 +916,14 @@ pub extern "C" fn hitbox_system_shutdown() {
     clog!(INFO, c"Hitbox system shutdown");
 }
 
+/// Test-only: empties the hit trackers, which `hitbox_system_shutdown` keeps
+/// (as C's file-scope tracker array does). A golden scenario that must start
+/// from a fresh process calls this after the shutdowns. Not part of the C API.
+#[cfg(test)]
+pub(crate) fn reset_hit_trackers_for_tests() {
+    state().trackers = [HitTracker::EMPTY; MAX_HITBOXES];
+}
+
 /// `hitbox_system_update`: moves the hitboxes, expires the temporary ones
 /// (destroying their entities), then tests every pair of active hitboxes.
 ///
