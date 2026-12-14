@@ -613,6 +613,16 @@ foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()
 
+# Environment files moved to Rust (rust/engine_env_*). The C files stay as the
+# parity references in cmake/rust.cmake. landscape/landscape_spline.c is a
+# byte-identical duplicate of landscape_spline.c.
+set(_ENGINE_RS_PORTED_ENVIRONMENT
+    landscape/landscape_spline
+    landscape_spline)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_ENVIRONMENT)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/${_ported}\\.c$")
+endforeach()
+
 # Cinematic subsystems (currently broken)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematic/.*\\.c$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematics/.*\\.c$")
