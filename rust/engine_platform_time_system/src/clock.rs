@@ -45,9 +45,9 @@ mod os {
     pub(super) fn nanos() -> u64 {
         static FREQUENCY: AtomicI64 = AtomicI64::new(0);
         let frequency = cached_frequency(&FREQUENCY);
-        // C converts an out-of-range double to u64 (undefined); `as`
-        // saturates. Only reachable with a counter far beyond 584 years.
-        (counter() as f64 * 1e9 / frequency as f64) as u64
+        // Out-of-range values (only reachable with a counter far beyond
+        // 584 years) convert as the C cast does; see `c_f64_to_u64`.
+        super::c_f64_to_u64(counter() as f64 * 1e9 / frequency as f64)
     }
 }
 
@@ -155,11 +155,62 @@ pub extern "C" fn time_get_elapsed_seconds(start_time: f64) -> f64 {
 }
 
 /// The high-resolution clock in whole milliseconds. Out-of-range values
-/// (negative, NaN, too large) are undefined in C; `as` saturates, which is
-/// what the C conversion does on aarch64.
+/// (negative, NaN, too large) convert as the C cast does on this target; see
+/// `c_f64_to_u64`.
 #[unsafe(no_mangle)]
 pub extern "C" fn time_get_current_ms() -> u64 {
-    (time_get_high_res_time() * 1000.0) as u64
+    c_f64_to_u64(time_get_high_res_time() * 1000.0)
+}
+
+/// The C cast `(u64)x` from `double`, including the out-of-range inputs
+/// (negative, NaN, at least 2^64) for which C leaves the result undefined.
+/// The port reproduces what the compiled C actually returns:
+/// - x86_64: GCC's sequence, see `gcc_x86_64_f64_to_u64`.
+/// - aarch64 and everything else: `fcvtzu` saturates (NaN gives 0), which
+///   is exactly Rust's `as`.
+pub fn c_f64_to_u64(x: f64) -> u64 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        gcc_x86_64_f64_to_u64(x)
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        x as u64
+    }
+}
+
+/// GCC's x86_64 code for `(uint64_t)x`, read from `objdump -d` of GCC 16.2
+/// at `-O0` and `-O2` (both emit the same branch):
+///
+/// ```text
+/// comisd  2^63, x ; jae big
+/// cvttsd2si x, rax                    ; x < 2^63, or NaN (unordered: CF=1)
+/// ret
+/// big: subsd 2^63, x ; cvttsd2si x, rax ; btc/xor 63, rax
+/// ```
+///
+/// `cvttsd2si` gives `0x8000_0000_0000_0000` for NaN and for anything
+/// outside the `i64` range. So negatives in range wrap as two's complement,
+/// NaN and values below -2^63 give `0x8000_0000_0000_0000`, and values of
+/// 2^64 and above give 0. Clang's x86_64 sequence differs out of range; GCC
+/// is the compiler the engine's C builds use.
+pub fn gcc_x86_64_f64_to_u64(x: f64) -> u64 {
+    /// 2^63 as a double.
+    const TWO_63: f64 = 9_223_372_036_854_775_808.0;
+    /// `cvttsd2si` to a 64-bit register.
+    fn cvttsd2si(x: f64) -> i64 {
+        if x.is_nan() || !(-TWO_63..TWO_63).contains(&x) {
+            i64::MIN
+        } else {
+            x as i64
+        }
+    }
+    // `comisd` + `jae`: taken only when ordered and x >= 2^63.
+    if x >= TWO_63 {
+        (cvttsd2si(x - TWO_63) as u64) ^ (1 << 63)
+    } else {
+        cvttsd2si(x) as u64
+    }
 }
 
 /// The monotonic clock in nanoseconds, computed in integers.

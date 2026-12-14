@@ -242,3 +242,80 @@ fn timestamp_fields_are_in_range() {
     assert!((0..=23).contains(&ts.hour));
     assert!((0..=999).contains(&ts.millisecond));
 }
+
+/// Inputs on both sides of every branch of the x86_64 cast, with what GCC's
+/// code returns for them (values from the CI mismatches included).
+const GCC_X86_64_CASTS: &[(f64, u64)] = &[
+    (0.0, 0),
+    (-0.0, 0),
+    (1.9, 1),
+    (-0.5, 0),
+    (-1.5, 0xffff_ffff_ffff_ffff),
+    (-1129.7, 0xffff_ffff_ffff_fb97),
+    (-9_223_372_036_854_775_808.0, 0x8000_0000_0000_0000),
+    (-1e19, 0x8000_0000_0000_0000),
+    (f64::NEG_INFINITY, 0x8000_0000_0000_0000),
+    (f64::NAN, 0x8000_0000_0000_0000),
+    (9_223_372_036_854_774_784.0, 0x7fff_ffff_ffff_fc00),
+    (9_223_372_036_854_775_808.0, 0x8000_0000_0000_0000),
+    (9_223_372_036_854_777_856.0, 0x8000_0000_0000_0800),
+    (18_446_744_073_709_549_568.0, 0xffff_ffff_ffff_f800),
+    (18_446_744_073_709_551_616.0, 0),
+    (1e20, 0),
+    (f64::INFINITY, 0),
+];
+
+#[test]
+fn gcc_x86_64_cast_matches_the_disassembled_sequence() {
+    for &(x, want) in GCC_X86_64_CASTS {
+        assert_eq!(gcc_x86_64_f64_to_u64(x), want, "x = {x:e}");
+    }
+}
+
+#[test]
+fn c_cast_follows_the_target() {
+    for &(x, gcc) in GCC_X86_64_CASTS {
+        let want = if cfg!(target_arch = "x86_64") {
+            gcc
+        } else {
+            x as u64 // aarch64 fcvtzu saturates, NaN to 0
+        };
+        assert_eq!(c_f64_to_u64(x), want, "x = {x:e}");
+    }
+}
+
+/// On an x86_64 host, checks the emulation against the real `cvttsd2si`
+/// instruction in GCC's branch structure, over random bit patterns.
+#[cfg(target_arch = "x86_64")]
+#[test]
+fn gcc_x86_64_cast_matches_the_hardware() {
+    use std::arch::x86_64::{_mm_cvttsd_si64, _mm_set_sd};
+    #[allow(unused_unsafe, reason = "the intrinsic is safe on newer toolchains")]
+    fn hardware(x: f64) -> u64 {
+        const TWO_63: f64 = 9_223_372_036_854_775_808.0;
+        // SAFETY: SSE2 is part of the x86_64 baseline.
+        let cvt = |v: f64| unsafe { _mm_cvttsd_si64(_mm_set_sd(v)) } as u64;
+        if x >= TWO_63 {
+            cvt(x - TWO_63) ^ (1 << 63)
+        } else {
+            cvt(x)
+        }
+    }
+    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    for i in 0..200_000u32 {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        // Half raw bit patterns, half magnitudes near the i64/u64 limits.
+        let x = if i % 2 == 0 {
+            f64::from_bits(state)
+        } else {
+            let sign = if state & 1 == 0 { 1.0 } else { -1.0 };
+            sign * (state >> 1) as f64 * f64::from(1u32 << (state % 3))
+        };
+        assert_eq!(gcc_x86_64_f64_to_u64(x), hardware(x), "x = {x:e}");
+    }
+    for &(x, _) in GCC_X86_64_CASTS {
+        assert_eq!(gcc_x86_64_f64_to_u64(x), hardware(x), "x = {x:e}");
+    }
+}
