@@ -19,7 +19,8 @@ use engine_ecs::{
     ecs_register_component_simple, ecs_world_create, ecs_world_destroy,
 };
 use engine_gameplay_status::status::{
-    EFFECT_BURNING, status_sys_has_effect, status_sys_init, status_sys_shutdown,
+    EFFECT_BURNING, status_sys_apply_effect, status_sys_has_effect, status_sys_init,
+    status_sys_shutdown,
 };
 
 use crate::c::{DAMAGE_COMPONENT_ID, DAMAGE_TYPE_FIRE, PROJECTILE_COMPONENT_ID};
@@ -27,8 +28,9 @@ use crate::hitbox::{
     HitboxComponent, HitboxShape, TimerComponent, hitbox_activate, hitbox_create_box,
     hitbox_create_capsule, hitbox_create_sphere, hitbox_create_temporary, hitbox_deactivate,
     hitbox_set_active, hitbox_system_init, hitbox_system_query_sphere, hitbox_system_raycast,
-    hitbox_system_shutdown, hitbox_system_update, hitbox_timer_create, timer_destroy,
-    timer_get_progress, timer_is_expired, timer_reset, timer_set_duration, timer_update,
+    hitbox_system_shutdown, hitbox_system_update, hitbox_timer_create,
+    reset_hit_trackers_for_tests, timer_destroy, timer_get_progress, timer_is_expired, timer_reset,
+    timer_set_duration, timer_update,
 };
 use crate::projectile::{
     ProjectileBehavior, ProjectileComponent, projectile_create, projectile_create_arrow,
@@ -511,11 +513,13 @@ fn run_scenario() -> String {
     // process-wide, and a test that panics before its shutdown can leave them
     // initialised, so start from shutdown (a no-op for each that is down).
     // Shutdown logs, so it runs before the stubs are cleared. The hit
-    // trackers survive shutdown (as in C), so the scenario still has to run
-    // only once per process.
+    // trackers survive shutdown (as in C, where they are file-scope statics),
+    // so a test-only reset empties them too; the scenario can then run more
+    // than once per process.
     hitbox_system_shutdown();
     projectile_system_shutdown();
     status_sys_shutdown();
+    reset_hit_trackers_for_tests();
     reset();
     let mut t = Transcript {
         out: String::new(),
@@ -527,10 +531,8 @@ fn run_scenario() -> String {
     t.out
 }
 
-#[test]
-fn transcript_matches_c_reference_golden() {
-    let _guard = serial();
-    let got = run_scenario();
+/// Panics naming the first line where `got` differs from the C golden.
+fn assert_matches_golden(got: &str) {
     if got != GOLDEN {
         // Report the first differing line so a failure names the rule that broke.
         let first = got
@@ -550,4 +552,32 @@ fn transcript_matches_c_reference_golden() {
             ),
         }
     }
+}
+
+#[test]
+fn transcript_matches_c_reference_golden() {
+    let _guard = serial();
+    assert_matches_golden(&run_scenario());
+}
+
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    // A prior run leaves entries in the hit trackers, which shutdown keeps.
+    let _ = run_scenario();
+    // SAFETY: a null config asks for the defaults; the world is live until it
+    // is destroyed below, and the systems are used from this thread only
+    // (serial guard).
+    unsafe {
+        let w = ecs_world_create(ptr::null());
+        hitbox_system_init(w);
+        projectile_system_init(w);
+        status_sys_init();
+        let left = hitbox_create_temporary(w, v(1.0, 2.0, 3.0), v(0.0, 0.0, 1.0), 2.0, 50.0);
+        assert_ne!(left.id(), 0);
+        status_sys_apply_effect(u64::from(left.id()), EFFECT_BURNING, 5.0, 1.0);
+        hitbox_system_update(w, 0.1);
+        ecs_world_destroy(w);
+    }
+    assert_matches_golden(&run_scenario());
 }

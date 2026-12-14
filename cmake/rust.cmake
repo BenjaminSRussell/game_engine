@@ -83,6 +83,23 @@ set(ENGINE_RS_ECS_SYMBOLS
 
 set(ENGINE_RS_ECS_C_REFERENCE_SOURCES src/engine/ecs/ecs.c)
 
+# src/engine/ecs/mass_system.c, now provided by rust/engine_ecs_mass_system.
+set(ENGINE_RS_ECS_MASS_SYSTEM_SYMBOLS
+    mass_system_init mass_system_shutdown mass_entity_spawn
+    mass_entity_set_target mass_entity_get_transform mass_system_update)
+
+set(ENGINE_RS_ECS_MASS_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/ecs/mass_system.c)
+
+# src/engine/ecs/mass_ecb.c: the mass command buffer is now provided by
+# rust/engine_ecs (mass_ecb.rs).
+set(ENGINE_RS_ECS_MASS_ECB_SYMBOLS
+    mass_ecb_create mass_ecb_destroy mass_ecb_create_entity
+    mass_ecb_destroy_entity mass_ecb_add_component mass_ecb_remove_component
+    mass_ecb_set_component mass_ecb_playback mass_ecb_clear)
+
+set(ENGINE_RS_ECS_MASS_ECB_C_REFERENCE_SOURCES src/engine/ecs/mass_ecb.c)
+
 # src/engine/network/replication/delta_compression.c, now provided by
 # rust/engine_net (delta_compression.rs).
 set(ENGINE_RS_NET_DELTA_SYMBOLS
@@ -369,6 +386,22 @@ set(ENGINE_RS_NET_PERF_SYMBOLS
 set(ENGINE_RS_NET_PERF_C_REFERENCE_SOURCES
     src/engine/network/server_performance_tracker.c)
 
+# src/engine/network/network_manager.c (server, client, failover), now
+# provided by rust/engine_net_manager (manager.rs). The duplicate
+# src/engine/network/multiplayer/network_impl.c is not ported (see
+# cmake/sources.cmake).
+set(ENGINE_RS_NET_MANAGER_SYMBOLS
+    network_server_start network_server_stop network_server_broadcast
+    network_server_send_to_client network_server_get_client_count
+    network_server_get_clients network_client_connect
+    network_client_disconnect network_client_send network_client_is_connected
+    network_client_get_id network_client_add_backup network_update
+    network_get_error_string network_is_valid_address network_is_valid_port
+    network_get_local_ip)
+
+set(ENGINE_RS_NET_MANAGER_C_REFERENCE_SOURCES
+    src/engine/network/network_manager.c)
+
 # src/engine/gameplay/combat/status_effects.c, now provided by
 # rust/engine_gameplay_status (status.rs).
 set(ENGINE_RS_GAMEPLAY_STATUS_SYMBOLS
@@ -620,6 +653,599 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
+
+# src/engine/platform/time_system.c, now provided by
+# rust/engine_platform_time_system.
+set(ENGINE_RS_PLATFORM_TIME_SYSTEM_SYMBOLS
+    time_system_init time_system_shutdown time_system_update
+    time_system_pause time_system_resume time_system_set_time_scale
+    time_system_set_slow_motion time_system_get_delta_time
+    time_system_get_fixed_delta_time time_system_get_time
+    time_system_get_total_time time_system_get_fps
+    time_system_get_interpolation_factor time_system_is_paused
+    time_get_high_res_time time_get_elapsed_seconds time_get_current_ms
+    get_time_nanos nanos_to_ms time_get_timestamp time_format_timestamp)
+
+set(ENGINE_RS_PLATFORM_TIME_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/platform/time_system.c)
+
+# src/engine/scripting/script_system.c, now provided by
+# rust/engine_scripting_script_system. One process-wide command and variable
+# table, so the parity driver runs each operation on the C side, then on the
+# Rust side, and compares return values, stdout, logger calls and callbacks.
+set(ENGINE_RS_SCRIPTING_SCRIPT_SYSTEM_SYMBOLS
+    ScriptSystem_Init ScriptSystem_Shutdown ScriptSystem_Update
+    ScriptSystem_RunString ScriptSystem_RegisterCommand
+    ScriptSystem_GetVar ScriptSystem_SetVar)
+
+set(ENGINE_RS_SCRIPTING_SCRIPT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/scripting/script_system.c)
+
+# src/engine/ui/core/ui_layout_engine.c, now provided by
+# rust/engine_ui_layout_engine. The module only calls the C allocator,
+# printf, fmaxf and clock, so the parity reference needs no dependency
+# sources.
+set(ENGINE_RS_UI_LAYOUT_ENGINE_SYMBOLS
+    ui_layout_engine_create ui_layout_engine_destroy
+    ui_layout_engine_set_viewport ui_layout_engine_set_dpi_scale
+    ui_layout_element_create ui_layout_element_destroy
+    ui_layout_element_add_child ui_layout_element_remove_child
+    ui_layout_measure ui_element_compute_desired_size
+    ui_layout_arrange ui_element_arrange_children ui_layout_invalidate
+    ui_calculate_content_size ui_calculate_border_box_size
+    ui_get_horizontal_spacing ui_get_vertical_spacing ui_apply_box_sizing
+    ui_element_set_anchor_preset ui_element_set_anchor
+    ui_get_anchor_preset_config ui_element_apply_anchor_layout
+    ui_element_set_dock ui_element_apply_dock_layout
+    ui_layout_engine_add_breakpoint ui_layout_engine_get_active_breakpoint
+    ui_layout_engine_update_breakpoint
+    ui_clamp_size ui_element_needs_layout ui_layout_clear_measure_cache
+    ui_layout_engine_set_caching ui_layout_engine_set_profiling
+    ui_layout_engine_set_debug ui_layout_engine_get_stats
+    ui_layout_print_tree ui_layout_print_element)
+
+set(ENGINE_RS_UI_LAYOUT_ENGINE_C_REFERENCE_SOURCES
+    src/engine/ui/core/ui_layout_engine.c)
+
+# src/engine/geometry/lod/lod_generator.c, now provided by
+# rust/engine_geometry_lod_generator. Mesh allocation stays in C
+# (geometry/mesh.c: mesh_create, mesh_allocate_buffers, mesh_set_vertices,
+# mesh_set_indices, mesh_calculate_bounds, mesh_destroy); the parity test
+# links mesh.c once for both sides.
+set(ENGINE_RS_GEOMETRY_LOD_GENERATOR_SYMBOLS
+    lod_generate_chain lod_generate_chain_advanced lod_get_default_config
+    lod_chain_destroy qem_simplify qem_simplify_advanced)
+
+set(ENGINE_RS_GEOMETRY_LOD_GENERATOR_C_REFERENCE_SOURCES
+    src/engine/geometry/lod/lod_generator.c)
+
+# src/engine/rendering/core/mesh.c, now provided by
+# rust/engine_rendering_core_mesh. mesh_init/mesh_free allocate and release the
+# vertex and index arrays with the C library's calloc/free (C code fills and
+# frees them too). The file makes no GPU calls.
+set(ENGINE_RS_RENDERING_MESH_SYMBOLS
+    mesh_init mesh_free mesh_optimize_vertex_cache)
+
+set(ENGINE_RS_RENDERING_MESH_C_REFERENCE_SOURCES
+    src/engine/rendering/core/mesh.c)
+
+# src/engine/ui/layout/constraint_layout.c, now provided by
+# rust/engine_ui_constraint_layout. The module only calls the C allocator and
+# printf, so the parity reference needs no dependency sources.
+set(ENGINE_RS_UI_CONSTRAINT_LAYOUT_SYMBOLS
+    constraint_layouter_create constraint_layouter_destroy
+    constraint_layouter_set_epsilon constraint_layouter_set_max_iterations
+    constraint_layouter_enable_debug
+    constraint_element_create constraint_element_destroy
+    constraint_element_add_child constraint_element_remove_child
+    constraint_element_set_bounds constraint_element_set_intrinsic_size
+    constraint_element_set_margin constraint_element_set_padding
+    constraint_element_set_visible
+    constraint_add_equal constraint_add_less_than_or_equal
+    constraint_add_greater_than_or_equal
+    constraint_add_constant_equal constraint_add_constant_less_than_or_equal
+    constraint_add_constant_greater_than_or_equal
+    constraint_add_linear constraint_remove
+    constraint_layout_solve constraint_element_get_layout
+    constraint_element_invalidate constraint_layouter_invalidate_all
+    constraint_layout_is_cached constraint_layout_cache_clear
+    constraint_layouter_get_stats constraint_layouter_get_constraint_count
+    constraint_layouter_get_variable_count constraint_layouter_get_element_count
+    constraint_layouter_print_state constraint_element_print_layout)
+
+set(ENGINE_RS_UI_CONSTRAINT_LAYOUT_C_REFERENCE_SOURCES
+    src/engine/ui/layout/constraint_layout.c)
+
+# src/engine/geometry/mesh.c, now provided by rust/engine_geometry_mesh. The
+# port allocates with the C library's calloc/realloc/free (C callers such as
+# lod_generator.c and mesh_loader.c free meshes and arrays) and prints through
+# C printf with the C format strings. mesh_upload/mesh_unload were never wired
+# to a GPU backend in C and still only print a warning.
+set(ENGINE_RS_GEOMETRY_MESH_SYMBOLS
+    mesh_create mesh_destroy mesh_allocate_buffers mesh_set_vertices
+    mesh_set_indices mesh_add_submesh mesh_clear_submeshes mesh_set_material
+    mesh_calculate_bounds mesh_calculate_normals mesh_calculate_tangents
+    mesh_upload mesh_unload mesh_print_stats mesh_validate)
+
+set(ENGINE_RS_GEOMETRY_MESH_C_REFERENCE_SOURCES
+    src/engine/geometry/mesh.c)
+
+# src/engine/scene/world_building/weather/weather_system.c, now provided by
+# rust/engine_world_weather_system. The port calls the C library's calloc and
+# fminf and the engine's unified_memory_free (UNIFIED_FREE in
+# weather_manager_shutdown), like the C code.
+set(ENGINE_RS_WORLD_WEATHER_SYSTEM_SYMBOLS
+    cloud_weather_map cloud_temporal_reprojection cloud_render
+    precipitation_init precipitation_update precipitation_emit
+    precipitation_simulate precipitation_render precipitation_collision
+    precipitation_splash precipitation_accumulation
+    lightning_generate_bolt lightning_subdivide lightning_render
+    lightning_flash lightning_thunder_delay lightning_damage
+    weather_manager_init weather_manager_shutdown weather_manager_update
+    weather_manager_set_weather weather_manager_transition_to
+    weather_manager_random_weather weather_manager_get_at_position)
+
+set(ENGINE_RS_WORLD_WEATHER_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/scene/world_building/weather/weather_system.c)
+
+# src/engine/core/initialization/private/init_sequence.c, now provided by
+# rust/engine_core_init_sequence. The driver stubs and records every C
+# function the sequence calls (logger, error recovery, platform, subsystem
+# registry) and compares the C and Rust event streams per operation.
+set(ENGINE_RS_CORE_INIT_SEQUENCE_SYMBOLS
+    engine_init engine_shutdown engine_is_running
+    engine_register_error_handler)
+
+set(ENGINE_RS_CORE_INIT_SEQUENCE_C_REFERENCE_SOURCES
+    src/engine/core/initialization/private/init_sequence.c)
+
+# src/engine/lighting/lumen/surface_cache/surface_atlas.c, now provided by
+# rust/engine_lighting_surface_atlas. It calls lighting_lightmap_packer_init /
+# _shutdown (declared in lightmap_packer.h, defined nowhere yet, as for the C
+# original) and unified_logger_log, all as C externs.
+set(ENGINE_RS_LIGHTING_SURFACE_ATLAS_SYMBOLS
+    surface_atlas_init surface_atlas_shutdown surface_atlas_allocate)
+
+set(ENGINE_RS_LIGHTING_SURFACE_ATLAS_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/surface_atlas.c)
+
+# src/engine/audio/audio_core.c, now provided by rust/engine_audio_core.
+# audio_core_init resets the state, so the parity driver runs every seed in
+# one process and compares each operation's log, return values, probes and
+# mixed samples of the C and Rust sides.
+set(ENGINE_RS_AUDIO_CORE_SYMBOLS
+    audio_core_init audio_core_shutdown audio_core_load_sound
+    audio_core_generate_test_tone audio_core_play_sfx audio_core_stop_sound
+    audio_core_set_sound_volume audio_core_set_sound_pitch
+    audio_core_set_sound_pan audio_core_mix audio_core_update
+    audio_core_set_master_volume audio_core_get_master_volume
+    audio_core_set_sfx_volume audio_core_get_sfx_volume
+    audio_core_set_music_volume audio_core_get_music_volume
+    audio_core_is_initialized audio_core_get_playing_count
+    audio_core_stop_all_sounds audio_core_pause_all audio_core_resume_all)
+
+set(ENGINE_RS_AUDIO_CORE_C_REFERENCE_SOURCES
+    src/engine/audio/audio_core.c)
+
+# src/engine/geometry/lod/lod_system.c, now provided by
+# rust/engine_geometry_lod_system. Chain building and destruction stay in C
+# (lod_generator.c: lod_generate_chain, lod_generate_chain_advanced,
+# lod_chain_destroy); the parity driver stubs them and records every call.
+set(ENGINE_RS_GEOMETRY_LOD_SYSTEM_SYMBOLS
+    lod_system_init lod_system_shutdown lod_system_register_mesh
+    lod_system_unregister_mesh lod_system_generate_lods
+    lod_system_generate_lods_simple lod_system_select_lod
+    lod_system_get_current_lod lod_system_set_lod_chain lod_system_get_lod_chain
+    lod_system_set_global_hysteresis lod_system_set_global_bias
+    lod_system_force_lod_level lod_system_disable_force_lod
+    lod_system_get_statistics lod_system_print_statistics
+    lod_system_print_mesh_info)
+
+set(ENGINE_RS_GEOMETRY_LOD_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/geometry/lod/lod_system.c)
+
+# src/engine/geometry/mesh_primitives.c, now provided by
+# rust/engine_geometry_mesh_primitives. The port allocates with the C
+# library's calloc (callers free the mesh) and calls its sinf/cosf, so the
+# meshes match the C ones bit for bit.
+set(ENGINE_RS_GEOMETRY_MESH_PRIMITIVES_SYMBOLS
+    mesh_create_cube mesh_create_sphere mesh_create_cylinder
+    mesh_create_plane mesh_create_cone mesh_create_torus)
+
+set(ENGINE_RS_GEOMETRY_MESH_PRIMITIVES_C_REFERENCE_SOURCES
+    src/engine/geometry/mesh_primitives.c)
+
+# src/engine/core/hot_reload.c, now provided by rust/engine_core_hot_reload.
+# The OS calls (stat, dlopen, dlclose, dlsym, dlerror, usleep) stay C calls;
+# the parity driver stubs and records them for both sides.
+set(ENGINE_RS_CORE_HOT_RELOAD_SYMBOLS
+    hot_reload_init hot_reload_shutdown hot_reload_update
+    hot_reload_register_module hot_reload_check_module hot_reload_get_symbol
+    hot_reload_save_state hot_reload_restore_state)
+
+set(ENGINE_RS_CORE_HOT_RELOAD_C_REFERENCE_SOURCES
+    src/engine/core/hot_reload.c)
+
+# src/engine/core/resource/asset_manager.c, now provided by
+# rust/engine_core_asset_manager. The VFS, the instance registry
+# (core/resource/asset_instance.c) and the logger stay in C.
+set(ENGINE_RS_CORE_ASSET_MANAGER_SYMBOLS
+    asset_manager_create asset_manager_destroy asset_manager_load
+    asset_manager_get asset_manager_unload asset_manager_retain
+    asset_manager_release asset_manager_register_asset asset_manager_preload
+    asset_manager_report asset_manager_enable_hot_reload
+    asset_manager_disable_hot_reload asset_manager_register_reload_callback
+    asset_manager_reload_asset asset_manager_update asset_manager_preload_async
+    asset_manager_set_lod_config asset_manager_enable_lod
+    asset_manager_get_mesh_lod asset_manager_get_texture_lod
+    asset_manager_create_instance asset_manager_destroy_instance
+    asset_manager_get_instance asset_manager_get_instances_for_asset)
+
+set(ENGINE_RS_CORE_ASSET_MANAGER_C_REFERENCE_SOURCES
+    src/engine/core/resource/asset_manager.c)
+
+# src/engine/tools/analytics.c, now provided by rust/engine_tools_analytics.
+# The logger and time() stay in C; the parity driver replaces both with
+# recording stubs (time with a scripted clock) that serve both sides.
+set(ENGINE_RS_TOOLS_ANALYTICS_SYMBOLS
+    analytics_init analytics_shutdown analytics_set_enabled
+    analytics_set_offline_mode analytics_track_event
+    analytics_track_player_action analytics_track_performance_metric
+    analytics_track_error analytics_track_session_start
+    analytics_track_session_end analytics_update_session_duration
+    analytics_update_fps analytics_update_memory_usage
+    analytics_update_gpu_usage analytics_track_quest_completion
+    analytics_track_item_usage analytics_track_death analytics_track_level_up
+    analytics_add_heatmap_point analytics_upload_events
+    analytics_process_offline_cache analytics_get_performance_metrics
+    analytics_get_engagement_metrics analytics_get_event_count
+    analytics_ab_test_init analytics_ab_track_conversion
+    analytics_ab_get_variant)
+
+set(ENGINE_RS_TOOLS_ANALYTICS_C_REFERENCE_SOURCES
+    src/engine/tools/analytics.c)
+
+# src/engine/lighting/lumen/surface_cache/card_placement.c, now provided by
+# rust/engine_lighting_card_placement. Its only outside call is libc puts
+# (debug_print).
+set(ENGINE_RS_LIGHTING_CARD_PLACEMENT_SYMBOLS
+    lumen_card_placement_init lumen_card_placement_shutdown
+    lumen_card_placement_create lumen_card_placement_destroy
+    lumen_card_placement_update lumen_card_placement_is_valid
+    lumen_card_placement_get_info lumen_card_placement_mark_dirty
+    lumen_card_placement_process_pending lumen_card_placement_get_count
+    lumen_card_placement_get_memory_usage lumen_card_placement_debug_print)
+
+set(ENGINE_RS_LIGHTING_CARD_PLACEMENT_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/card_placement.c)
+
+# src/engine/lighting/lumen/surface_cache/surface_card.c, now provided by
+# rust/engine_lighting_surface_card. Its only outside call is libc printf.
+set(ENGINE_RS_LIGHTING_SURFACE_CARD_SYMBOLS
+    lumen_surface_card_init lumen_surface_card_shutdown
+    lumen_surface_card_create lumen_surface_card_destroy
+    lumen_surface_card_generate_for_mesh lumen_surface_card_update
+    lumen_surface_card_is_valid lumen_surface_card_get_info
+    lumen_surface_card_mark_dirty lumen_surface_card_process_pending
+    lumen_surface_card_get_count lumen_surface_card_get_memory_usage
+    lumen_surface_card_debug_print)
+
+set(ENGINE_RS_LIGHTING_SURFACE_CARD_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/surface_card.c)
+
+# src/engine/ui/ui_animation.c, now provided by rust/engine_ui_animation.
+# The widget base (widget.c), the unified allocator and logger, and libm
+# (powf, sinf) stay in C; the parity driver stubs all but libm and records
+# every call on both sides.
+set(ENGINE_RS_UI_ANIMATION_SYMBOLS
+    ui_animation_init ui_animation_shutdown ui_animation_update
+    ui_animation_create ui_animation_destroy ui_animation_destroy_all
+    ui_animation_chain ui_animation_set_float ui_animation_set_vec2
+    ui_animation_set_vec4 ui_animation_set_easing ui_animation_set_bezier_curve
+    ui_animation_bind_float ui_animation_bind_vec2 ui_animation_bind_vec4
+    ui_animation_add_keyframe_float ui_animation_add_keyframe_vec2
+    ui_animation_add_keyframe_vec4 ui_animation_set_delay ui_animation_set_loop
+    ui_animation_set_callback ui_animation_play ui_animation_stop
+    ui_animation_pause ui_animation_resume ui_animation_cancel
+    ui_animate_fade ui_animate_move ui_animate_resize ui_transition_screen)
+
+set(ENGINE_RS_UI_ANIMATION_C_REFERENCE_SOURCES
+    src/engine/ui/ui_animation.c)
+
+# src/engine/lighting/cascades/cascade_resolution.c, now provided by
+# rust/engine_lighting_cascade_resolution. Its only outside call is libm ceilf.
+set(ENGINE_RS_LIGHTING_CASCADE_RESOLUTION_SYMBOLS
+    cascade_calculate_resolution cascade_calculate_texel_density
+    cascade_apply_quality_preset)
+
+set(ENGINE_RS_LIGHTING_CASCADE_RESOLUTION_C_REFERENCE_SOURCES
+    src/engine/lighting/cascades/cascade_resolution.c)
+
+# src/engine/core/initialization/private/subsystem_manager.c, now provided by
+# rust/engine_core_subsystem_manager. One process-wide table with no reset, so
+# the parity driver runs each seed in a fresh child process and compares the
+# recorded logger, callback and lookup streams of the C and Rust sides.
+set(ENGINE_RS_CORE_SUBSYSTEM_MANAGER_SYMBOLS
+    subsystem_registry_register subsystem_registry_initialize_all
+    subsystem_registry_shutdown_all subsystem_registry_update_all
+    subsystem_registry_get)
+
+set(ENGINE_RS_CORE_SUBSYSTEM_MANAGER_C_REFERENCE_SOURCES
+    src/engine/core/initialization/private/subsystem_manager.c)
+
+# src/engine/environment/atmosphere/sky/atmosphere_lut.c, now provided by
+# rust/engine_env_atmosphere_lut (off Apple only; on Apple the crate exports
+# nothing and Engine keeps the C file). The scattering physics and the LUT
+# parameterization stay in C: both sides of the parity test call the same real
+# code, so those two files are in the reference list but their names are not
+# renamed.
+set(ENGINE_RS_ENV_ATMOSPHERE_LUT_SYMBOLS
+    atmosphere_lut_init atmosphere_lut_shutdown
+    atmosphere_lut_generate_transmittance atmosphere_lut_generate_sky_view
+    atmosphere_lut_version atmosphere_lut_memory_bytes
+    atmosphere_lut_transmittance_size atmosphere_lut_sky_view_size
+    atmosphere_lut_transmittance_data atmosphere_lut_sky_view_data
+    atmosphere_lut_sample_transmittance atmosphere_lut_sample_sky_view)
+
+set(ENGINE_RS_ENV_ATMOSPHERE_LUT_C_REFERENCE_SOURCES
+    src/engine/environment/atmosphere/sky/atmosphere_lut.c
+    src/engine/environment/atmosphere/sky/atmosphere_lut_parameterization.c
+    src/engine/environment/atmosphere/sky/atmosphere_scattering.c)
+
+# src/engine/environment/landscape_spline.c (and its byte-identical copy
+# src/engine/environment/landscape/landscape_spline.c), now provided by
+# rust/engine_env_landscape_spline. The port allocates with the C library's
+# calloc/free, so either side can release a spline from the other.
+set(ENGINE_RS_ENV_LANDSCAPE_SPLINE_SYMBOLS
+    landscape_spline_create landscape_spline_add_point landscape_spline_destroy
+    landscape_spline_eval_position landscape_spline_eval_tangent
+    landscape_spline_generate_mesh)
+
+set(ENGINE_RS_ENV_LANDSCAPE_SPLINE_C_REFERENCE_SOURCES
+    src/engine/environment/landscape_spline.c)
+
+# src/engine/environment/season_system.c, now provided by
+# rust/engine_env_season_system. The port prints its messages through the C
+# library's puts, so they share the C stdout stream.
+set(ENGINE_RS_ENV_SEASON_SYSTEM_SYMBOLS
+    season_system_init season_system_update get_current_season)
+
+set(ENGINE_RS_ENV_SEASON_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/environment/season_system.c)
+
+# src/engine/effects/svg_particles/svg_particle_system.c, now provided by
+# rust/engine_effects_svg_particle_system. It calls only the C library
+# (malloc, calloc, free, rand); the renderer (svg_particle_renderer.c) stays
+# in C and reads the structs, which keep the C layout.
+set(ENGINE_RS_EFFECTS_SVG_PARTICLE_SYSTEM_SYMBOLS
+    svg_particle_system_create svg_particle_system_destroy
+    svg_particle_emitter_create svg_particle_emitter_destroy
+    svg_particle_system_add_emitter svg_particle_emitter_start
+    svg_particle_emitter_stop svg_particle_system_update
+    svg_particle_emitter_set_position svg_particle_emitter_burst
+    svg_particle_emitter_get_active_count svg_particle_emitter_get_particles)
+
+set(ENGINE_RS_EFFECTS_SVG_PARTICLE_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/effects/svg_particles/svg_particle_system.c)
+
+# src/engine/environment/procedural/procedural_foliage.c, now provided by
+# rust/engine_env_procedural_foliage. The port calls the C library's
+# srand/rand/acosf/calloc, so both sides draw the same numbers.
+set(ENGINE_RS_ENV_PROCEDURAL_FOLIAGE_SYMBOLS
+    foliage_spawner_create foliage_spawner_add_type foliage_spawner_simulate)
+
+set(ENGINE_RS_ENV_PROCEDURAL_FOLIAGE_C_REFERENCE_SOURCES
+    src/engine/environment/procedural/procedural_foliage.c)
+
+# src/engine/scripting/visual_scripting.c, now provided by
+# rust/engine_scripting_visual. The graph structs keep the C layout; the
+# parity driver compares every field, the allocator calls and the stdout /
+# stderr trace.
+set(ENGINE_RS_SCRIPTING_VISUAL_SYMBOLS
+    vs_graph_create vs_graph_destroy vs_graph_add_node vs_graph_connect
+    vs_graph_execute)
+
+set(ENGINE_RS_SCRIPTING_VISUAL_C_REFERENCE_SOURCES
+    src/engine/scripting/visual_scripting.c)
+
+# src/engine/lighting/light_system.c, now provided by
+# rust/engine_lighting_light_system. Its only outside call is libc printf.
+set(ENGINE_RS_LIGHTING_LIGHT_SYSTEM_SYMBOLS
+    light_system_init light_system_shutdown light_system_update
+    light_system_create_light light_system_destroy_light
+    light_system_get_light light_system_get_all_lights light_system_prune)
+
+set(ENGINE_RS_LIGHTING_LIGHT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/lighting/light_system.c)
+
+# src/engine/ui/modal_manager.c, now provided by rust/engine_ui_modal_manager.
+# The unified allocator and the logger stay in C; the parity driver stubs them
+# and records every call on both sides.
+set(ENGINE_RS_UI_MODAL_MANAGER_SYMBOLS
+    modal_manager_get_global modal_manager_create modal_manager_destroy
+    modal_manager_init_global modal_manager_shutdown_global modal_manager_push
+    modal_manager_pop modal_manager_get_top modal_manager_get_count
+    modal_manager_has_active_modal modal_manager_remove modal_manager_clear
+    modal_manager_set_backdrop_color modal_manager_set_backdrop_opacity
+    modal_manager_set_backdrop_visible modal_manager_set_backdrop_intercept_events
+    modal_manager_set_animation_speed modal_manager_handle_event
+    modal_manager_update modal_manager_allocate_z_index
+    modal_manager_set_base_z_index modal_manager_set_z_index_step
+    modal_manager_render_backdrop modal_manager_render_dialogs
+    modal_manager_is_blocking_input modal_manager_get_backdrop_fade
+    modal_manager_get_top_z_index)
+
+set(ENGINE_RS_UI_MODAL_MANAGER_C_REFERENCE_SOURCES
+    src/engine/ui/modal_manager.c)
+
+# src/engine/ui/widgets/button.c, now provided by rust/engine_ui_button.
+# (ui_button.c is a separate, larger widget with ui_button_* names; it stays
+# in C.) The widget base and UI event helpers (widget.c), the unified
+# allocator and the logger stay in C; the parity driver stubs them and
+# records every call on both sides.
+set(ENGINE_RS_UI_BUTTON_SYMBOLS
+    button_create button_set_label button_set_on_click button_set_colors
+    button_set_text_colors)
+
+set(ENGINE_RS_UI_BUTTON_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/button.c)
+
+# src/engine/ui/widgets/scroll_view.c, now provided by rust/engine_ui_scroll_view.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_SCROLL_VIEW_SYMBOLS
+    scroll_view_create scroll_view_set_content scroll_view_get_content
+    scroll_view_set_scroll_offset scroll_view_get_scroll_offset
+    scroll_view_set_show_scrollbars scroll_view_get_show_scrollbars
+    scroll_view_scroll_to scroll_view_scroll_by)
+
+set(ENGINE_RS_UI_SCROLL_VIEW_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/scroll_view.c)
+
+# src/engine/ui/ui_atlas.c, now provided by rust/engine_ui_atlas. The unified
+# allocator and logger and the HashMap (rust/engine_core_hashmap) stay where
+# they are; the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_ATLAS_SYMBOLS
+    ui_atlas_create ui_atlas_destroy ui_atlas_clear ui_atlas_resize
+    ui_atlas_get_width ui_atlas_get_height ui_atlas_get_texture_id
+    ui_atlas_get_data ui_atlas_alloc ui_atlas_set_region_data
+    ui_atlas_get_glyph ui_atlas_add_glyph ui_atlas_debug_save)
+
+set(ENGINE_RS_UI_ATLAS_C_REFERENCE_SOURCES
+    src/engine/ui/ui_atlas.c)
+
+# src/engine/ui/widgets/combobox.c, now provided by rust/engine_ui_combobox.
+# The widget base (widget.c) and the unified allocator stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_COMBOBOX_SYMBOLS
+    combobox_create combobox_add_item combobox_remove_item combobox_clear_items
+    combobox_select_index combobox_get_selected_index combobox_get_selected_text
+    combobox_set_on_select combobox_set_max_height combobox_toggle)
+
+set(ENGINE_RS_UI_COMBOBOX_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/combobox.c)
+
+# src/engine/ui/widgets/tab_widget.c, now provided by rust/engine_ui_tab_widget.
+# The widget base (widget.c), the button (button.c), the unified allocator and
+# the logger stay in C; the parity driver stubs them and records every call on
+# both sides.
+set(ENGINE_RS_UI_TAB_WIDGET_SYMBOLS
+    tab_widget_create tab_widget_add_tab tab_widget_set_active_tab
+    tab_widget_get_active_tab)
+
+set(ENGINE_RS_UI_TAB_WIDGET_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/tab_widget.c)
+
+# src/engine/ui/widgets/context_menu.c, now provided by
+# rust/engine_ui_context_menu. The widget base (widget.c), the button widget
+# (ui_button.c), the unified allocator and the logger stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_CONTEXT_MENU_SYMBOLS
+    ui_context_menu_create ui_context_menu_destroy ui_context_menu_add_item
+    ui_context_menu_add_separator ui_context_menu_set_callback
+    ui_context_menu_show ui_context_menu_hide ui_context_menu_is_visible)
+
+set(ENGINE_RS_UI_CONTEXT_MENU_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/context_menu.c)
+
+# src/engine/ui/widgets/slider.c, now provided by rust/engine_ui_slider.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_SLIDER_SYMBOLS
+    ui_slider_create ui_slider_destroy ui_slider_set_value ui_slider_get_value
+    ui_slider_set_range ui_slider_set_step ui_slider_set_orientation
+    ui_slider_set_colors ui_slider_set_handle_size ui_slider_set_on_value_changed
+    ui_slider_get_widget)
+
+set(ENGINE_RS_UI_SLIDER_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/slider.c)
+
+# src/engine/ui/widgets/text_field.c, now provided by rust/engine_ui_text_field.
+# The widget base (widget.c) and the unified allocator stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_TEXT_FIELD_SYMBOLS
+    text_field_create text_field_set_text text_field_get_text
+    text_field_set_placeholder text_field_set_cursor_position
+    text_field_get_cursor_position text_field_select_range)
+
+set(ENGINE_RS_UI_TEXT_FIELD_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/text_field.c)
+
+# src/engine/ui/widgets/radio_button.c, now provided by rust/engine_ui_radio_button.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_RADIO_BUTTON_SYMBOLS
+    ui_radio_button_create ui_radio_button_destroy ui_radio_button_set_selected
+    ui_radio_button_is_selected ui_radio_button_set_group ui_radio_button_set_label
+    ui_radio_button_set_colors ui_radio_button_set_circle_size
+    ui_radio_button_set_on_selected ui_radio_button_get_widget)
+
+set(ENGINE_RS_UI_RADIO_BUTTON_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/radio_button.c)
+
+# src/engine/ui/layout/layout_solver.c, now provided by rust/engine_ui_layout_solver.
+# The port calls the flexbox and grid layouts, the invalidation system, the
+# clock and the logger by their C names; in Engine they come from the C
+# objects. The parity test compiles the C dependencies once, un-renamed, so
+# the C solver and the Rust port call the same code.
+set(ENGINE_RS_UI_LAYOUT_SOLVER_SYMBOLS
+    layout_solver_create layout_solver_destroy
+    layout_solver_set_invalidation_system layout_solver_set_debug
+    layout_solver_solve layout_solver_update
+    layout_solver_reset_stats layout_solver_get_stats)
+
+set(ENGINE_RS_UI_LAYOUT_SOLVER_C_REFERENCE_SOURCES
+    src/engine/ui/layout/layout_solver.c)
+
+set(ENGINE_RS_UI_LAYOUT_SOLVER_C_DEPENDENCY_SOURCES
+    src/engine/ui/layout/flexbox_layout.c
+    src/engine/ui/layout/grid_layout.c
+    src/engine/ui/layout/layout_invalidation.c)
+
+# src/engine/ui/widgets/checkbox.c, now provided by rust/engine_ui_checkbox.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_CHECKBOX_SYMBOLS
+    ui_checkbox_create ui_checkbox_destroy ui_checkbox_set_checked
+    ui_checkbox_is_checked ui_checkbox_toggle ui_checkbox_set_label
+    ui_checkbox_set_colors ui_checkbox_set_box_size ui_checkbox_set_on_toggled
+    ui_checkbox_get_widget)
+
+set(ENGINE_RS_UI_CHECKBOX_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/checkbox.c)
+
+# src/engine/scripting/console.c, now provided by rust/engine_scripting_console.
+# One process-wide console, so the parity driver runs each operation on the C
+# side, then on the Rust side, and compares the recorded call streams.
+set(ENGINE_RS_SCRIPTING_CONSOLE_SYMBOLS
+    console_init console_shutdown console_update console_render
+    console_register_command console_execute console_print console_print_error
+    console_clear console_is_visible console_toggle)
+
+set(ENGINE_RS_SCRIPTING_CONSOLE_C_REFERENCE_SOURCES
+    src/engine/scripting/console.c)
+
+# src/engine/ui/widgets/progressbar.c, now provided by rust/engine_ui_progressbar.
+# The widget base (widget.c), the memory allocator and the logger stay in C; the
+# parity driver stubs and records them for both sides.
+set(ENGINE_RS_UI_PROGRESSBAR_SYMBOLS
+    ui_progressbar_create ui_progressbar_destroy ui_progressbar_set_value
+    ui_progressbar_get_value ui_progressbar_set_fraction ui_progressbar_set_range
+    ui_progressbar_set_indeterminate ui_progressbar_set_colors
+    ui_progressbar_set_show_text ui_progressbar_set_text_color
+    ui_progressbar_get_widget)
+
+set(ENGINE_RS_UI_PROGRESSBAR_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/progressbar.c)
+
+# src/engine/core/config.c: the game configuration (defaults, clamping, INI
+# load and save) is now provided by rust/engine_core_config.
+set(ENGINE_RS_CORE_CONFIG_SYMBOLS
+    config_set_defaults config_validate config_load config_save
+    config_reload_if_modified config_merge)
+
+set(ENGINE_RS_CORE_CONFIG_C_REFERENCE_SOURCES
+    src/engine/core/config.c)
 
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])

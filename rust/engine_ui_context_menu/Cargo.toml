@@ -1,0 +1,14 @@
+[package]
+name = "engine_ui_context_menu"
+description = "The context menu widget (src/engine/ui/widgets/context_menu.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true

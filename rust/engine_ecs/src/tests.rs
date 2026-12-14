@@ -428,3 +428,105 @@ fn component_ids_are_looked_up_by_name() {
         ecs_world_destroy(world);
     }
 }
+
+#[test]
+fn mass_ecb_records_then_plays_back_in_order() {
+    use crate::mass_ecb::*;
+    let _g = serial();
+    // SAFETY: one world and one buffer, used and destroyed here.
+    unsafe {
+        let world = ecs_world_create(ptr::null());
+        let (position, health) = register(world);
+        let b = mass_ecb_create(world);
+        assert_eq!(mass_ecb_create_entity(b), Entity::new(0, 0));
+        mass_ecb_create_entity(b);
+        assert_eq!((*world).entity_count, 0, "nothing applies before playback");
+        mass_ecb_playback(b);
+        assert_eq!((*world).entity_count, 2);
+        assert!(b.as_ref().unwrap().commands.is_empty(), "playback clears");
+
+        let e = ecs_create_entity(world);
+        let mut p = Position { x: 1.0, y: 2.0 };
+        mass_ecb_add_component(b, e, position, ptr::from_ref(&p).cast());
+        p.x = 9.0; // the value was copied when recorded
+        mass_ecb_playback(b);
+        assert_eq!(
+            get::<Position>(world, e, position),
+            Some(Position { x: 1.0, y: 2.0 })
+        );
+        mass_ecb_set_component(b, e, position, ptr::from_ref(&p).cast());
+        mass_ecb_add_component(b, e, health, ptr::from_ref(&Health { hp: 4 }).cast());
+        mass_ecb_playback(b);
+        assert_eq!(get::<Position>(world, e, position), Some(p));
+        assert_eq!(get::<Health>(world, e, health), Some(Health { hp: 4 }));
+        mass_ecb_remove_component(b, e, health);
+        mass_ecb_playback(b);
+        assert_eq!(get::<Health>(world, e, health), None);
+
+        // Cleared commands never apply; played-back ones do.
+        mass_ecb_destroy_entity(b, e);
+        mass_ecb_clear(b);
+        mass_ecb_playback(b);
+        assert!(ecs_is_valid(world, e));
+        mass_ecb_destroy_entity(b, e);
+        mass_ecb_playback(b);
+        assert!(!ecs_is_valid(world, e));
+
+        // Past the initial 1024 slots, then destroyed with commands pending.
+        let before = (*world).entity_count;
+        for _ in 0..3000 {
+            mass_ecb_create_entity(b);
+            mass_ecb_add_component(b, e, position, ptr::null());
+        }
+        mass_ecb_destroy(b);
+        assert_eq!((*world).entity_count, before);
+        ecs_world_destroy(world);
+    }
+}
+
+#[test]
+fn mass_ecb_null_buffers_and_uncopied_data() {
+    use crate::mass_ecb::*;
+    let _g = serial();
+    // SAFETY: NULL buffers are ignored; the world and buffer are live.
+    unsafe {
+        let n = ptr::null_mut();
+        let e1 = Entity::new(1, 1);
+        assert_eq!(mass_ecb_create_entity(n), Entity::new(0, 0));
+        mass_ecb_destroy_entity(n, e1);
+        mass_ecb_add_component(n, e1, 0, ptr::null());
+        mass_ecb_set_component(n, e1, 0, ptr::null());
+        mass_ecb_remove_component(n, e1, 0);
+        mass_ecb_playback(n);
+        mass_ecb_clear(n);
+        mass_ecb_destroy(n);
+
+        let world = ecs_world_create(ptr::null());
+        let (position, _) = register(world);
+        let b = mass_ecb_create(world);
+        let e = ecs_create_entity(world);
+        // NULL data, and an unregistered component, record no copy.
+        mass_ecb_add_component(b, e, position, ptr::null());
+        let junk = [7u8; 64];
+        mass_ecb_add_component(b, e, 999, junk.as_ptr().cast());
+        let p = Position { x: 3.0, y: 4.0 };
+        mass_ecb_set_component(b, e, position, ptr::from_ref(&p).cast());
+        let datas: Vec<Option<usize>> = b
+            .as_ref()
+            .unwrap()
+            .commands
+            .iter()
+            .map(|c| c.data.as_ref().map(|d| d.len()))
+            .collect();
+        assert_eq!(datas, [None, None, Some(size_of::<Position>())]);
+        // The ECS itself does not support unregistered ids, so drop those
+        // commands and play back only the set.
+        mass_ecb_clear(b);
+        mass_ecb_set_component(b, e, position, ptr::from_ref(&p).cast());
+        mass_ecb_add_component(b, e, position, ptr::from_ref(&p).cast());
+        mass_ecb_playback(b);
+        assert_eq!(get::<Position>(world, e, position), Some(p));
+        mass_ecb_destroy(b);
+        ecs_world_destroy(world);
+    }
+}

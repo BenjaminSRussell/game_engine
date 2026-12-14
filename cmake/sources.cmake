@@ -139,7 +139,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/threading/job.c"
     
     # Platform and time systems
-    "src/engine/platform/time_system.c"
+    # "src/engine/platform/time_system.c"  # now rust/engine_platform_time_system
     "src/engine/platform/window/window.c"
     
     # VFS and core systems
@@ -541,13 +541,26 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/asset_loader\\.c$")
 # ecs.c moved to Rust (rust/engine_ecs, linked through engine_rs). The C file
 # stays as the reference for tests/parity/ecs_parity_test.c.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
+# mass_system.c moved to Rust (rust/engine_ecs_mass_system). The C file stays as
+# the reference for tests/parity/mass_system_parity_test.c.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/mass_system\\.c$")
+# mass_ecb.c moved to Rust too (rust/engine_ecs/src/mass_ecb.rs); the C file
+# is the reference for tests/parity/mass_ecb_parity_test.c.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/mass_ecb\\.c$")
 
 # Network modules moved to Rust (rust/engine_net*, linked through engine_rs).
 # The "src/engine/network/*.c" entry above is a GLOB_RECURSE, so each ported
 # file is filtered out here; the C files stay as the parity references in
 # cmake/rust.cmake. replication/rpc_system.c is an older, smaller copy of the
 # RPC registry that defines rpc_register/rpc_dispatch/rpc_send again; it goes
-# too, so Engine has one RPC implementation.
+# too, so Engine has one RPC implementation. network_manager.c moved to
+# rust/engine_net_manager. multiplayer/network_impl.c is an older raw-socket
+# copy of the same network_manager.h API (network_server_start,
+# network_update, ...) with its own wire format and no
+# network_server_get_clients; nothing calls it except its own test
+# (tests/registry/test_network_impl.cmake compiles it directly), and with
+# both in Engine a link that pulled both would fail on duplicate symbols. It
+# goes too, so Engine has one network manager.
 set(_ENGINE_RS_PORTED_NETWORK
     packet rpc_system
     replication/rpc_system
@@ -557,7 +570,8 @@ set(_ENGINE_RS_PORTED_NETWORK
     matchmaking/lobby_system replication/net_replication
     content_sharing_system socket transport/udp_socket connection_manager
     state_sync network_replication server_performance_tracker
-    prediction/net_prediction_impl)
+    prediction/net_prediction_impl
+    network_manager multiplayer/network_impl)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
 endforeach()
@@ -577,6 +591,17 @@ endforeach()
 # ABI. It is excluded so Engine has one state_sync_* implementation; the file
 # stays for its standalone test.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/state/state_synchronization\\.c$")
+
+# environment/procedural/procedural_city.c is a stubbed duplicate of
+# scene/world/procedural_city/city_generator.c: all 60 of its exported names
+# are also defined there, with different, incompatible signatures (for example
+# generate_castle returns bool in one and uint32_t in the other). About 51 of
+# the 60 are return-false/return-0 stubs. The link only stays clean because
+# nothing calls them yet; the first caller would get whichever definition the
+# linker picked. Its only user is tests/procedural_city_test.c, which
+# compiles it directly (tests/registry/test_procedural_city.cmake) and still
+# works. city_generator.c stays as the one implementation in Engine.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/procedural/procedural_city\\.c$")
 
 # Gameplay modules moved to Rust (rust/engine_gameplay_*, linked through
 # engine_rs). The C files stay as the parity references in cmake/rust.cmake.
@@ -608,9 +633,125 @@ endforeach()
 set(_ENGINE_RS_PORTED_CORE
     containers/hashmap
     string_utils
-    utils)
+    utils
+    config
+    initialization/private/subsystem_manager
+    resource/asset_manager
+    hot_reload
+    initialization/private/init_sequence)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
+endforeach()
+
+# src/engine/rendering/core/mesh.c moved to Rust
+# (rust/engine_rendering_core_mesh); the C file stays as the parity reference
+# in cmake/rust.cmake.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/rendering/core/mesh\\.c$")
+
+# Weather system moved to Rust (rust/engine_world_weather_system). The C file
+# stays as the parity reference in cmake/rust.cmake.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/scene/world_building/weather/weather_system\\.c$")
+
+# Audio modules moved to Rust (rust/engine_audio_*). The C files stay as the
+# parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_AUDIO
+    audio_core)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_AUDIO)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/audio/${_ported}\\.c$")
+endforeach()
+
+# Geometry files moved to Rust (rust/engine_geometry_*). The C files stay as
+# the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_GEOMETRY
+    mesh_primitives
+    lod/lod_system
+    mesh
+    lod/lod_generator)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_GEOMETRY)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/geometry/${_ported}\\.c$")
+endforeach()
+
+# Tools modules moved to Rust (rust/engine_tools_*). The C files stay as the
+# parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_TOOLS
+    analytics)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_TOOLS)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/tools/${_ported}\\.c$")
+endforeach()
+
+# Environment files moved to Rust (rust/engine_env_*). The C files stay as the
+# parity references in cmake/rust.cmake. Apple keeps the C: there simd_float3
+# is Apple's vector type, which the Rust ports do not mirror yet.
+if(NOT APPLE)
+    set(_ENGINE_RS_PORTED_ENVIRONMENT_NOT_APPLE
+        atmosphere/sky/atmosphere_lut)
+    foreach(_ported IN LISTS _ENGINE_RS_PORTED_ENVIRONMENT_NOT_APPLE)
+        list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/${_ported}\\.c$")
+    endforeach()
+endif()
+
+# Effects modules moved to Rust (rust/engine_effects_*). The C files stay as
+# the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_EFFECTS
+    svg_particles/svg_particle_system)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_EFFECTS)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/effects/${_ported}\\.c$")
+endforeach()
+
+# Environment sources moved to Rust (rust/engine_env_*). The C files stay as
+# the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_ENVIRONMENT
+    procedural/procedural_foliage
+    season_system
+    landscape/landscape_spline
+    landscape_spline)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_ENVIRONMENT)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/${_ported}\\.c$")
+endforeach()
+
+# Lighting modules moved to Rust (rust/engine_lighting_*). The C files stay as
+# the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_LIGHTING
+    light_system
+    cascades/cascade_resolution
+    lumen/surface_cache/surface_card
+    lumen/surface_cache/card_placement
+    lumen/surface_cache/surface_atlas)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_LIGHTING)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/lighting/${_ported}\\.c$")
+endforeach()
+
+# Scripting modules moved to Rust (rust/engine_scripting_*). The C files stay
+# as the parity references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_SCRIPTING
+    console
+    visual_scripting
+    script_system)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_SCRIPTING)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/scripting/${_ported}\\.c$")
+endforeach()
+
+# UI modules moved to Rust (rust/engine_ui_*). The C files stay as the parity
+# references in cmake/rust.cmake.
+set(_ENGINE_RS_PORTED_UI
+    widgets/progressbar
+    widgets/checkbox
+    layout/layout_solver
+    widgets/radio_button
+    widgets/text_field
+    widgets/slider
+    widgets/context_menu
+    widgets/tab_widget
+    widgets/combobox
+    ui_atlas
+    widgets/scroll_view
+    widgets/button
+    modal_manager
+    ui_animation
+    layout/constraint_layout
+    core/ui_layout_engine)
+foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
+    list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()
 
 # Cinematic subsystems (currently broken)

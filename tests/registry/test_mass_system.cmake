@@ -1,10 +1,10 @@
-# Runs against the Rust port of the math module (libengine_rs, rust/engine_math).
-# Issue #331: unit test for src/engine/ecs/mass_system.c. Compiles the unit directly, not Engine,
-# because Engine does not build on main. engine_rs supplies quat_look_rotation and the
-# quaternion helpers that mass_system.c calls.
+# Issue #331: unit test for the mass system. mass_system.c moved to Rust
+# (rust/engine_ecs_mass_system), so the test now runs against libengine_rs,
+# which supplies the mass_system_* / mass_entity_* exports and the quaternion
+# helpers. It still compiles directly, not against Engine, because Engine does
+# not build on main.
 add_executable(test_mass_system
-    tests/unit/ecs/mass_system_test.c
-    src/engine/ecs/mass_system.c)
+    tests/unit/ecs/mass_system_test.c)
 target_include_directories(test_mass_system PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/include
     ${CMAKE_SOURCE_DIR}/src/engine
