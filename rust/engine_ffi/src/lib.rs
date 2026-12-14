@@ -47,6 +47,7 @@ pub use engine_net_transport as net_transport;
 pub use engine_net_udp as net_udp;
 pub use engine_scripting_console as scripting_console;
 pub use engine_ui_checkbox as ui_checkbox;
+pub use engine_ui_combobox as ui_combobox;
 pub use engine_ui_context_menu as ui_context_menu;
 pub use engine_ui_layout_solver as ui_layout_solver;
 pub use engine_ui_progressbar as ui_progressbar;

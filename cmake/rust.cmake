@@ -654,6 +654,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/combobox.c, now provided by rust/engine_ui_combobox.
+# The widget base (widget.c) and the unified allocator stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_COMBOBOX_SYMBOLS
+    combobox_create combobox_add_item combobox_remove_item combobox_clear_items
+    combobox_select_index combobox_get_selected_index combobox_get_selected_text
+    combobox_set_on_select combobox_set_max_height combobox_toggle)
+
+set(ENGINE_RS_UI_COMBOBOX_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/combobox.c)
+
 # src/engine/ui/widgets/tab_widget.c, now provided by rust/engine_ui_tab_widget.
 # The widget base (widget.c), the button (button.c), the unified allocator and
 # the logger stay in C; the parity driver stubs them and records every call on
