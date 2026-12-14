@@ -621,6 +621,24 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/core/resource/asset_manager.c, now provided by
+# rust/engine_core_asset_manager. The VFS, the instance registry
+# (core/resource/asset_instance.c) and the logger stay in C.
+set(ENGINE_RS_CORE_ASSET_MANAGER_SYMBOLS
+    asset_manager_create asset_manager_destroy asset_manager_load
+    asset_manager_get asset_manager_unload asset_manager_retain
+    asset_manager_release asset_manager_register_asset asset_manager_preload
+    asset_manager_report asset_manager_enable_hot_reload
+    asset_manager_disable_hot_reload asset_manager_register_reload_callback
+    asset_manager_reload_asset asset_manager_update asset_manager_preload_async
+    asset_manager_set_lod_config asset_manager_enable_lod
+    asset_manager_get_mesh_lod asset_manager_get_texture_lod
+    asset_manager_create_instance asset_manager_destroy_instance
+    asset_manager_get_instance asset_manager_get_instances_for_asset)
+
+set(ENGINE_RS_CORE_ASSET_MANAGER_C_REFERENCE_SOURCES
+    src/engine/core/resource/asset_manager.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
