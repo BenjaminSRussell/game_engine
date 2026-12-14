@@ -1,0 +1,18 @@
+[package]
+name = "engine_platform_time_system"
+description = "The frame clock and timers from platform/time_system.c, ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+# Windows reads QueryPerformanceCounter and GetLocalTime from kernel32 instead.
+[target.'cfg(not(windows))'.dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true

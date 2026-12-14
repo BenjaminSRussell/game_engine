@@ -621,6 +621,21 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/platform/time_system.c, now provided by
+# rust/engine_platform_time_system.
+set(ENGINE_RS_PLATFORM_TIME_SYSTEM_SYMBOLS
+    time_system_init time_system_shutdown time_system_update
+    time_system_pause time_system_resume time_system_set_time_scale
+    time_system_set_slow_motion time_system_get_delta_time
+    time_system_get_fixed_delta_time time_system_get_time
+    time_system_get_total_time time_system_get_fps
+    time_system_get_interpolation_factor time_system_is_paused
+    time_get_high_res_time time_get_elapsed_seconds time_get_current_ms
+    get_time_nanos nanos_to_ms time_get_timestamp time_format_timestamp)
+
+set(ENGINE_RS_PLATFORM_TIME_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/platform/time_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
