@@ -607,6 +607,7 @@ endforeach()
 # parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_CORE
     containers/hashmap
+    initialization/private/init_sequence
     string_utils
     utils)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
