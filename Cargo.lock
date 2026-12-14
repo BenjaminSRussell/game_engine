@@ -187,6 +187,7 @@ dependencies = [
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
+ "engine_ui_button",
 ]
 
 [[package]]
@@ -383,6 +384,10 @@ version = "0.1.0"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "engine_ui_button"
+version = "0.1.0"
 
 [[package]]
 name = "generic-array"
