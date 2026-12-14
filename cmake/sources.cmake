@@ -578,6 +578,17 @@ endforeach()
 # stays for its standalone test.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/state/state_synchronization\\.c$")
 
+# environment/procedural/procedural_city.c is a stubbed duplicate of
+# scene/world/procedural_city/city_generator.c: all 60 of its exported names
+# are also defined there, with different, incompatible signatures (for example
+# generate_castle returns bool in one and uint32_t in the other). About 51 of
+# the 60 are return-false/return-0 stubs. The link only stays clean because
+# nothing calls them yet; the first caller would get whichever definition the
+# linker picked. Its only user is tests/procedural_city_test.c, which
+# compiles it directly (tests/registry/test_procedural_city.cmake) and still
+# works. city_generator.c stays as the one implementation in Engine.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/environment/procedural/procedural_city\\.c$")
+
 # Gameplay modules moved to Rust (rust/engine_gameplay_*, linked through
 # engine_rs). The C files stay as the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_GAMEPLAY
