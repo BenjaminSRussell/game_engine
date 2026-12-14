@@ -654,6 +654,27 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/tools/analytics.c, now provided by rust/engine_tools_analytics.
+# The logger and time() stay in C; the parity driver replaces both with
+# recording stubs (time with a scripted clock) that serve both sides.
+set(ENGINE_RS_TOOLS_ANALYTICS_SYMBOLS
+    analytics_init analytics_shutdown analytics_set_enabled
+    analytics_set_offline_mode analytics_track_event
+    analytics_track_player_action analytics_track_performance_metric
+    analytics_track_error analytics_track_session_start
+    analytics_track_session_end analytics_update_session_duration
+    analytics_update_fps analytics_update_memory_usage
+    analytics_update_gpu_usage analytics_track_quest_completion
+    analytics_track_item_usage analytics_track_death analytics_track_level_up
+    analytics_add_heatmap_point analytics_upload_events
+    analytics_process_offline_cache analytics_get_performance_metrics
+    analytics_get_engagement_metrics analytics_get_event_count
+    analytics_ab_test_init analytics_ab_track_conversion
+    analytics_ab_get_variant)
+
+set(ENGINE_RS_TOOLS_ANALYTICS_C_REFERENCE_SOURCES
+    src/engine/tools/analytics.c)
+
 # src/engine/lighting/lumen/surface_cache/card_placement.c, now provided by
 # rust/engine_lighting_card_placement. Its only outside call is libc puts
 # (debug_print).

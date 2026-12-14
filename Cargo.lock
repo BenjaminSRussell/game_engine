@@ -246,6 +246,7 @@ dependencies = [
  "engine_net_udp",
  "engine_scripting_console",
  "engine_scripting_visual",
+ "engine_tools_analytics",
  "engine_ui_animation",
  "engine_ui_atlas",
  "engine_ui_button",
@@ -490,6 +491,13 @@ version = "0.1.0"
 [[package]]
 name = "engine_scripting_visual"
 version = "0.1.0"
+
+[[package]]
+name = "engine_tools_analytics"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "engine_ui_animation"
