@@ -139,7 +139,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/engine/core/threading/job.c"
     
     # Platform and time systems
-    "src/engine/platform/time_system.c"
+    # "src/engine/platform/time_system.c"  # now rust/engine_platform_time_system
     "src/engine/platform/window/window.c"
     
     # VFS and core systems

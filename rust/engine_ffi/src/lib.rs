@@ -64,6 +64,7 @@ pub use engine_net_state_sync as net_state_sync;
 pub use engine_net_tcp as net_tcp;
 pub use engine_net_transport as net_transport;
 pub use engine_net_udp as net_udp;
+pub use engine_platform_time_system as platform_time_system;
 pub use engine_rendering_core_mesh as rendering_core_mesh;
 pub use engine_scripting_console as scripting_console;
 pub use engine_scripting_script_system as scripting_script_system;

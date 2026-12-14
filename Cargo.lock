@@ -277,6 +277,7 @@ dependencies = [
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
+ "engine_platform_time_system",
  "engine_rendering_core_mesh",
  "engine_scripting_console",
  "engine_scripting_script_system",
@@ -537,6 +538,13 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_net_udp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "engine_platform_time_system"
 version = "0.1.0"
 dependencies = [
  "libc",
