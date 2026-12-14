@@ -20,3 +20,14 @@ engine_rs_add_parity_test(test_net_manager_parity STRICT
 # The driver's bind() forwards to the real one through dlsym.
 target_link_libraries(test_net_manager_parity PRIVATE ${CMAKE_DL_LIBS})
 set_tests_properties(test_net_manager_parity PROPERTIES TIMEOUT 600)
+# macOS only: the C reference has to run without the SDK's default
+# _FORTIFY_SOURCE. On failover, C's network_client_connect copies the stored
+# user name onto itself (strncpy(g_network.current_username,
+# g_network.current_username, ...), an overlapping copy). glibc lets that
+# through, but macOS's checked __strncpy_chk traps on overlap (SIGTRAP, no
+# message), so every seed with a failover died in the C reference. Plain
+# strncpy copies the string onto itself, which is what the Rust port does.
+if(APPLE)
+    target_compile_options(test_net_manager_parity_c_reference PRIVATE
+        -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0)
+endif()
