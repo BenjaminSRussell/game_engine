@@ -621,6 +621,15 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/core/config.c: the game configuration (defaults, clamping, INI
+# load and save) is now provided by rust/engine_core_config.
+set(ENGINE_RS_CORE_CONFIG_SYMBOLS
+    config_set_defaults config_validate config_load config_save
+    config_reload_if_modified config_merge)
+
+set(ENGINE_RS_CORE_CONFIG_C_REFERENCE_SOURCES
+    src/engine/core/config.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
