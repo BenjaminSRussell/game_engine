@@ -42,3 +42,4 @@ pub use engine_net_state_sync as net_state_sync;
 pub use engine_net_tcp as net_tcp;
 pub use engine_net_transport as net_transport;
 pub use engine_net_udp as net_udp;
+pub use engine_ui_modal_manager as ui_modal_manager;
