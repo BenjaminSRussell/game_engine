@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/context_menu.c, now provided by
+# rust/engine_ui_context_menu. The widget base (widget.c), the button widget
+# (ui_button.c), the unified allocator and the logger stay in C; the parity
+# driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_CONTEXT_MENU_SYMBOLS
+    ui_context_menu_create ui_context_menu_destroy ui_context_menu_add_item
+    ui_context_menu_add_separator ui_context_menu_set_callback
+    ui_context_menu_show ui_context_menu_hide ui_context_menu_is_visible)
+
+set(ENGINE_RS_UI_CONTEXT_MENU_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/context_menu.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
