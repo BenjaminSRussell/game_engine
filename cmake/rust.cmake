@@ -621,6 +621,24 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/audio/audio_core.c, now provided by rust/engine_audio_core.
+# audio_core_init resets the state, so the parity driver runs every seed in
+# one process and compares each operation's log, return values, probes and
+# mixed samples of the C and Rust sides.
+set(ENGINE_RS_AUDIO_CORE_SYMBOLS
+    audio_core_init audio_core_shutdown audio_core_load_sound
+    audio_core_generate_test_tone audio_core_play_sfx audio_core_stop_sound
+    audio_core_set_sound_volume audio_core_set_sound_pitch
+    audio_core_set_sound_pan audio_core_mix audio_core_update
+    audio_core_set_master_volume audio_core_get_master_volume
+    audio_core_set_sfx_volume audio_core_get_sfx_volume
+    audio_core_set_music_volume audio_core_get_music_volume
+    audio_core_is_initialized audio_core_get_playing_count
+    audio_core_stop_all_sounds audio_core_pause_all audio_core_resume_all)
+
+set(ENGINE_RS_AUDIO_CORE_C_REFERENCE_SOURCES
+    src/engine/audio/audio_core.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
