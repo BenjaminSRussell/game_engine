@@ -80,6 +80,7 @@ engine_env_season_system = { path = "../engine_env_season_system" }
 engine_env_landscape_spline = { path = "../engine_env_landscape_spline" }
 engine_env_atmosphere_lut = { path = "../engine_env_atmosphere_lut" }
 engine_core_subsystem_manager = { path = "../engine_core_subsystem_manager" }
+engine_lighting_cascade_resolution = { path = "../engine_lighting_cascade_resolution" }
 
 [lints]
 workspace = true

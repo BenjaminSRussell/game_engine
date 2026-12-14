@@ -673,7 +673,8 @@ endforeach()
 # Lighting modules moved to Rust (rust/engine_lighting_*). The C files stay as
 # the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_LIGHTING
-    light_system)
+    light_system
+    cascades/cascade_resolution)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_LIGHTING)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/lighting/${_ported}\\.c$")
 endforeach()
