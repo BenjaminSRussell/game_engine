@@ -621,6 +621,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/scripting/visual_scripting.c, now provided by
+# rust/engine_scripting_visual. The graph structs keep the C layout; the
+# parity driver compares every field, the allocator calls and the stdout /
+# stderr trace.
+set(ENGINE_RS_SCRIPTING_VISUAL_SYMBOLS
+    vs_graph_create vs_graph_destroy vs_graph_add_node vs_graph_connect
+    vs_graph_execute)
+
+set(ENGINE_RS_SCRIPTING_VISUAL_C_REFERENCE_SOURCES
+    src/engine/scripting/visual_scripting.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
