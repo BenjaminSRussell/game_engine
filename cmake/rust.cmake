@@ -654,6 +654,25 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/layout/layout_solver.c, now provided by rust/engine_ui_layout_solver.
+# The port calls the flexbox and grid layouts, the invalidation system, the
+# clock and the logger by their C names; in Engine they come from the C
+# objects. The parity test compiles the C dependencies once, un-renamed, so
+# the C solver and the Rust port call the same code.
+set(ENGINE_RS_UI_LAYOUT_SOLVER_SYMBOLS
+    layout_solver_create layout_solver_destroy
+    layout_solver_set_invalidation_system layout_solver_set_debug
+    layout_solver_solve layout_solver_update
+    layout_solver_reset_stats layout_solver_get_stats)
+
+set(ENGINE_RS_UI_LAYOUT_SOLVER_C_REFERENCE_SOURCES
+    src/engine/ui/layout/layout_solver.c)
+
+set(ENGINE_RS_UI_LAYOUT_SOLVER_C_DEPENDENCY_SOURCES
+    src/engine/ui/layout/flexbox_layout.c
+    src/engine/ui/layout/grid_layout.c
+    src/engine/ui/layout/layout_invalidation.c)
+
 # src/engine/ui/widgets/checkbox.c, now provided by rust/engine_ui_checkbox.
 # The widget base (widget.c), the unified allocator and the logger stay in C;
 # the parity driver stubs them and records every call on both sides.

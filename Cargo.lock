@@ -206,6 +206,7 @@ dependencies = [
  "engine_net_udp",
  "engine_scripting_console",
  "engine_ui_checkbox",
+ "engine_ui_layout_solver",
  "engine_ui_progressbar",
 ]
 
@@ -421,6 +422,13 @@ version = "0.1.0"
 [[package]]
 name = "engine_ui_checkbox"
 version = "0.1.0"
+
+[[package]]
+name = "engine_ui_layout_solver"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "engine_ui_progressbar"

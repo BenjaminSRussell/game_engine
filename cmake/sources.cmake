@@ -640,7 +640,8 @@ endforeach()
 # references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_UI
     widgets/progressbar
-    widgets/checkbox)
+    widgets/checkbox
+    layout/layout_solver)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()
