@@ -621,6 +621,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/geometry/mesh_primitives.c, now provided by
+# rust/engine_geometry_mesh_primitives. The port allocates with the C
+# library's calloc (callers free the mesh) and calls its sinf/cosf, so the
+# meshes match the C ones bit for bit.
+set(ENGINE_RS_GEOMETRY_MESH_PRIMITIVES_SYMBOLS
+    mesh_create_cube mesh_create_sphere mesh_create_cylinder
+    mesh_create_plane mesh_create_cone mesh_create_torus)
+
+set(ENGINE_RS_GEOMETRY_MESH_PRIMITIVES_C_REFERENCE_SOURCES
+    src/engine/geometry/mesh_primitives.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
