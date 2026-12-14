@@ -19,13 +19,19 @@ use core::arch::x86_64::__m128 as SimdVec;
 /// `union ALIGN(16) { struct { f32 x, y; }; f32 e[2]; simd_vec_t simd; }`.
 /// Sixteen bytes; the SIMD member is copied so that passing it by value uses
 /// the same registers as C (on AArch64 it is not a float aggregate).
+///
+/// The members must stay exactly these two. On x86_64 System V the union is
+/// classified per eightbyte: `e[2]` gives (SSE), `simd` gives (SSE, SSEUP),
+/// so the whole union travels in one XMM register. Any member that covers
+/// the upper eight bytes with floats (say `[f32; 4]`) turns the second
+/// eightbyte into SSE, and Rust would then pass and return the union in two
+/// XMM registers while C uses one. The upper lanes are read and written
+/// through [`Vec2::to_lanes`] / [`Vec2::from_lanes`] instead.
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 pub union Vec2 {
     /// `e[2]`: `x`, `y`.
     pub e: [f32; 2],
-    /// All four lanes (C copies the whole 16-byte union on assignment).
-    pub lanes: [f32; 4],
     #[cfg(any(target_arch = "x86_64", target_arch = "x86", target_arch = "aarch64"))]
     #[allow(
         dead_code,
@@ -35,23 +41,46 @@ pub union Vec2 {
 }
 
 impl Vec2 {
+    /// A vector from all sixteen bytes as four float lanes (C copies the
+    /// whole union on assignment, upper lanes included).
+    pub const fn from_lanes(lanes: [f32; 4]) -> Self {
+        // SAFETY: both are sixteen bytes of plain floats; the union's
+        // alignment is restored by the by-value return.
+        unsafe { core::mem::transmute::<[f32; 4], Self>(lanes) }
+    }
+
+    /// All sixteen bytes as four float lanes.
+    pub const fn to_lanes(self) -> [f32; 4] {
+        // SAFETY: every Vec2 here is built from four initialised lanes or
+        // received from C, where all sixteen bytes are register contents.
+        unsafe { core::mem::transmute::<Self, [f32; 4]>(self) }
+    }
+
     /// A vector with the given lanes and the upper eight bytes zeroed.
     pub const fn new(x: f32, y: f32) -> Self {
-        Self {
-            lanes: [x, y, 0.0, 0.0],
-        }
+        Self::from_lanes([x, y, 0.0, 0.0])
+    }
+
+    /// Replaces lane `i` (0 = `x`, 1 = `y`), keeping the other bytes.
+    pub fn set_lane(&mut self, i: usize, value: f32) {
+        let mut l = self.to_lanes();
+        l[i] = value;
+        *self = Self::from_lanes(l);
+    }
+
+    /// Lane `i`.
+    pub fn lane(self, i: usize) -> f32 {
+        self.to_lanes()[i]
     }
 
     /// `x`.
     pub fn x(self) -> f32 {
-        // SAFETY: every member is plain floats over the same bytes.
-        unsafe { self.lanes[0] }
+        self.lane(0)
     }
 
     /// `y`.
     pub fn y(self) -> f32 {
-        // SAFETY: as in `x`.
-        unsafe { self.lanes[1] }
+        self.lane(1)
     }
 }
 

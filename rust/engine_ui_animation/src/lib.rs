@@ -127,9 +127,7 @@ fn lerp4(a: &[f32], b: &[f32], t: f32) -> Vec4 {
 }
 
 fn lanes_to_vec2(l: &[f32]) -> Vec2 {
-    Vec2 {
-        lanes: [l[0], l[1], l[2], l[3]],
-    }
+    Vec2::from_lanes([l[0], l[1], l[2], l[3]])
 }
 
 fn lanes_to_vec4(l: &[f32]) -> Vec4 {
@@ -289,10 +287,8 @@ pub unsafe extern "C" fn ui_animation_set_vec2(anim: *mut UIAnimation, start: Ve
     // SAFETY: NULL or a live animation; every Vec2 lane is a float.
     if let Some(a) = unsafe { anim.as_mut() } {
         a.mode = UI_ANIM_MODE_TWEEN;
-        unsafe {
-            a.values.lanes[0..4].copy_from_slice(&start.lanes);
-            a.values.lanes[4..8].copy_from_slice(&end.lanes);
-        }
+        a.values.lanes[0..4].copy_from_slice(&start.to_lanes());
+        a.values.lanes[4..8].copy_from_slice(&end.to_lanes());
     }
 }
 
@@ -449,7 +445,7 @@ pub unsafe extern "C" fn ui_animation_add_keyframe_vec2(
     easing: u32,
 ) {
     // SAFETY: forwarded; every Vec2 lane is a float.
-    unsafe { add_keyframe(anim, time, value.lanes, easing) }
+    unsafe { add_keyframe(anim, time, value.to_lanes(), easing) }
 }
 
 /// `ui_animation_add_keyframe_vec4`.
@@ -583,22 +579,22 @@ unsafe fn apply_float_value(anim: *mut UIAnimation, val: f32) {
             UI_ANIM_OPACITY => c::widget_set_opacity(w, val),
             UI_ANIM_POSITION_X => {
                 let mut pos = c::widget_get_position(w);
-                pos.lanes[0] = val;
+                pos.set_lane(0, val);
                 c::widget_set_position(w, pos);
             }
             UI_ANIM_POSITION_Y => {
                 let mut pos = c::widget_get_position(w);
-                pos.lanes[1] = val;
+                pos.set_lane(1, val);
                 c::widget_set_position(w, pos);
             }
             UI_ANIM_WIDTH => {
                 let mut size = c::widget_get_size(w);
-                size.lanes[0] = val;
+                size.set_lane(0, val);
                 c::widget_set_size(w, size);
             }
             UI_ANIM_HEIGHT => {
                 let mut size = c::widget_get_size(w);
-                size.lanes[1] = val;
+                size.set_lane(1, val);
                 c::widget_set_size(w, size);
             }
             _ => {}
@@ -944,18 +940,18 @@ unsafe fn slide(
 ) {
     // SAFETY: `next` is live; `current` is NULL or live.
     unsafe {
-        let mut extent = (*next).size.lanes[axis];
+        let mut extent = (*next).size.lane(axis);
         if !current.is_null() {
-            extent = (*current).size.lanes[axis];
+            extent = (*current).size.lane(axis);
         }
 
         let mut out: *mut UIAnimation = ptr::null_mut();
         if !current.is_null() {
             let mut target = c::widget_get_position(current);
             if sign < 0.0 {
-                target.lanes[axis] -= extent;
+                target.set_lane(axis, target.lane(axis) - extent);
             } else {
-                target.lanes[axis] += extent;
+                target.set_lane(axis, target.lane(axis) + extent);
             }
             out = ui_animate_move(current, target, duration, UI_EASE_IN_QUAD);
         }
@@ -963,9 +959,9 @@ unsafe fn slide(
 
         let mut start = c::widget_get_position(next);
         // The incoming screen starts on the opposite side.
-        start.lanes[axis] = if sign < 0.0 { extent } else { -extent };
+        start.set_lane(axis, if sign < 0.0 { extent } else { -extent });
         let mut end = start;
-        end.lanes[axis] = 0.0;
+        end.set_lane(axis, 0.0);
 
         c::widget_set_position(next, start);
         let anim2 = ui_animate_move(next, end, duration, UI_EASE_OUT_QUAD);
