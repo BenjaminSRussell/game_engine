@@ -22,8 +22,9 @@
  * manager, socket.c, packet.c, rpc_system.c and network_replication.c
  * together (c_ref_*), so the C manager calls the C RPC system, which calls
  * the C manager back. The Rust side is all Rust. No state is shared between
- * the two (the fragment id counter, the RPC registry, replication, errno
- * texts aside).
+ * the two (the fragment id counter, the RPC registry, replication aside).
+ * errno is process-wide, so each step gives both sides the errno it started
+ * with (see BOTH).
  *
  * Ports: each side has its own sockets, so their ports differ. The driver
  * hands out fixed ports from slots (slot k is port BASE + 2k on the C side
@@ -221,13 +222,23 @@ static uint64_t fnv(uint64_t h, const void *data, size_t n) {
 static int g_side;
 static bool g_in_world;
 /* Runs the statement once per side, C first. Random choices are made
- * before it, never inside, so both sides get the same arguments. */
+ * before it, never inside, so both sides get the same arguments.
+ *
+ * errno is one process-wide value, so whatever the C side's calls leave in
+ * it would be what the Rust side starts from (network_get_error_string is
+ * strerror(errno)). Each side starts from the errno the step began with.
+ * This matters on macOS, where the libc calls the C side makes after its
+ * error_string (valid_address's address parsing) can leave ENXIO, so the
+ * Rust side read "Device not configured" where C read "Resource temporarily
+ * unavailable"; glibc leaves errno alone there. */
 #define BOTH(...)                                                              \
   do {                                                                         \
+    const int both_errno = errno;                                              \
     g_in_world = true;                                                         \
     for (g_side = 0; g_side < 2; g_side++) {                                   \
       const Api *api = &g_api[g_side];                                         \
       (void)api;                                                               \
+      errno = both_errno;                                                      \
       __VA_ARGS__;                                                             \
     }                                                                          \
     g_in_world = false;                                                        \
