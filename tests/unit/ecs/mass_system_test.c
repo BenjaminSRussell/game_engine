@@ -1,7 +1,8 @@
 /* Unit tests for src/engine/ecs/mass_system.c (issue #331).
  *
- * Compiles the unit directly, not Engine: add_engine_test links Engine, which
- * does not build on main. Registered in tests/registry/test_mass_system.cmake.
+ * Runs against the Rust port (rust/engine_ecs_mass_system, through
+ * engine_rs), not Engine: add_engine_test links Engine, which does not build
+ * on main. Registered in tests/registry/test_mass_system.cmake.
  */
 
 #include "ecs/mass_system.h"
