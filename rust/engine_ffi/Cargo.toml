@@ -56,6 +56,7 @@ engine_core_hashmap = { path = "../engine_core_hashmap" }
 engine_core_string = { path = "../engine_core_string" }
 engine_core_utils = { path = "../engine_core_utils" }
 engine_core_config = { path = "../engine_core_config" }
+engine_net_manager = { path = "../engine_net_manager" }
 
 [lints]
 workspace = true

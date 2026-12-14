@@ -378,6 +378,22 @@ set(ENGINE_RS_NET_PERF_SYMBOLS
 set(ENGINE_RS_NET_PERF_C_REFERENCE_SOURCES
     src/engine/network/server_performance_tracker.c)
 
+# src/engine/network/network_manager.c (server, client, failover), now
+# provided by rust/engine_net_manager (manager.rs). The duplicate
+# src/engine/network/multiplayer/network_impl.c is not ported (see
+# cmake/sources.cmake).
+set(ENGINE_RS_NET_MANAGER_SYMBOLS
+    network_server_start network_server_stop network_server_broadcast
+    network_server_send_to_client network_server_get_client_count
+    network_server_get_clients network_client_connect
+    network_client_disconnect network_client_send network_client_is_connected
+    network_client_get_id network_client_add_backup network_update
+    network_get_error_string network_is_valid_address network_is_valid_port
+    network_get_local_ip)
+
+set(ENGINE_RS_NET_MANAGER_C_REFERENCE_SOURCES
+    src/engine/network/network_manager.c)
+
 # src/engine/gameplay/combat/status_effects.c, now provided by
 # rust/engine_gameplay_status (status.rs).
 set(ENGINE_RS_GAMEPLAY_STATUS_SYMBOLS
