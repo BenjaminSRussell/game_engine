@@ -53,6 +53,7 @@ pub use engine_ui_context_menu as ui_context_menu;
 pub use engine_ui_layout_solver as ui_layout_solver;
 pub use engine_ui_progressbar as ui_progressbar;
 pub use engine_ui_radio_button as ui_radio_button;
+pub use engine_ui_scroll_view as ui_scroll_view;
 pub use engine_ui_slider as ui_slider;
 pub use engine_ui_tab_widget as ui_tab_widget;
 pub use engine_ui_text_field as ui_text_field;
