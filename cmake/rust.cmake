@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/radio_button.c, now provided by rust/engine_ui_radio_button.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_RADIO_BUTTON_SYMBOLS
+    ui_radio_button_create ui_radio_button_destroy ui_radio_button_set_selected
+    ui_radio_button_is_selected ui_radio_button_set_group ui_radio_button_set_label
+    ui_radio_button_set_colors ui_radio_button_set_circle_size
+    ui_radio_button_set_on_selected ui_radio_button_get_widget)
+
+set(ENGINE_RS_UI_RADIO_BUTTON_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/radio_button.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
