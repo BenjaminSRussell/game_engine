@@ -621,6 +621,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/scripting/console.c, now provided by rust/engine_scripting_console.
+# One process-wide console, so the parity driver runs each operation on the C
+# side, then on the Rust side, and compares the recorded call streams.
+set(ENGINE_RS_SCRIPTING_CONSOLE_SYMBOLS
+    console_init console_shutdown console_update console_render
+    console_register_command console_execute console_print console_print_error
+    console_clear console_is_visible console_toggle)
+
+set(ENGINE_RS_SCRIPTING_CONSOLE_C_REFERENCE_SOURCES
+    src/engine/scripting/console.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
