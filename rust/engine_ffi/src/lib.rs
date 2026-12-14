@@ -40,6 +40,7 @@ pub use engine_geometry_mesh_primitives as geometry_mesh_primitives;
 pub use engine_lighting_card_placement as lighting_card_placement;
 pub use engine_lighting_cascade_resolution as lighting_cascade_resolution;
 pub use engine_lighting_light_system as lighting_light_system;
+pub use engine_lighting_surface_atlas as lighting_surface_atlas;
 pub use engine_lighting_surface_card as lighting_surface_card;
 pub use engine_math::ffi as math;
 pub use engine_net as net;

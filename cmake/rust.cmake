@@ -654,6 +654,16 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/lighting/lumen/surface_cache/surface_atlas.c, now provided by
+# rust/engine_lighting_surface_atlas. It calls lighting_lightmap_packer_init /
+# _shutdown (declared in lightmap_packer.h, defined nowhere yet, as for the C
+# original) and unified_logger_log, all as C externs.
+set(ENGINE_RS_LIGHTING_SURFACE_ATLAS_SYMBOLS
+    surface_atlas_init surface_atlas_shutdown surface_atlas_allocate)
+
+set(ENGINE_RS_LIGHTING_SURFACE_ATLAS_C_REFERENCE_SOURCES
+    src/engine/lighting/lumen/surface_cache/surface_atlas.c)
+
 # src/engine/audio/audio_core.c, now provided by rust/engine_audio_core.
 # audio_core_init resets the state, so the parity driver runs every seed in
 # one process and compares each operation's log, return values, probes and

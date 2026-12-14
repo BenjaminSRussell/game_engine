@@ -703,7 +703,8 @@ set(_ENGINE_RS_PORTED_LIGHTING
     light_system
     cascades/cascade_resolution
     lumen/surface_cache/surface_card
-    lumen/surface_cache/card_placement)
+    lumen/surface_cache/card_placement
+    lumen/surface_cache/surface_atlas)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_LIGHTING)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/lighting/${_ported}\\.c$")
 endforeach()
