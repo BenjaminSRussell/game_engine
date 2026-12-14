@@ -1,0 +1,22 @@
+[package]
+name = "engine_net_manager"
+description = "High-level network manager (server, client, failover); Rust port of src/engine/network/network_manager.c."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+engine_net_rpc = { path = "../engine_net_rpc" }
+engine_net_snapshots = { path = "../engine_net_snapshots" }
+
+[target.'cfg(unix)'.dependencies]
+engine_net_socket = { path = "../engine_net_socket" }
+libc = "0.2"
+
+[lints]
+workspace = true
