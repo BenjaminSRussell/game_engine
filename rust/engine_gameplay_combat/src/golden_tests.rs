@@ -507,6 +507,15 @@ fn part_world(t: &mut Transcript) {
 }
 
 fn run_scenario() -> String {
+    // The C transcript starts in a fresh process. These systems are
+    // process-wide, and a test that panics before its shutdown can leave them
+    // initialised, so start from shutdown (a no-op for each that is down).
+    // Shutdown logs, so it runs before the stubs are cleared. The hit
+    // trackers survive shutdown (as in C), so the scenario still has to run
+    // only once per process.
+    hitbox_system_shutdown();
+    projectile_system_shutdown();
+    status_sys_shutdown();
     reset();
     let mut t = Transcript {
         out: String::new(),

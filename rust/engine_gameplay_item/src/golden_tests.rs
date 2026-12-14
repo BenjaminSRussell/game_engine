@@ -95,6 +95,11 @@ fn run_scenario() -> String {
     // SAFETY: every pointer is null or points at a live value from this
     // scenario, and the registry is used from one thread (process-wide).
     unsafe {
+        // The C transcript starts in a fresh process. The item database is
+        // process-wide, and a test that panics before its shutdown can leave
+        // it initialised, so start from shutdown (on an empty database it only
+        // logs).
+        item_database_shutdown();
         t.flag("get_before_init_null", item_database_get(1).is_null());
         t.flag("register_before_init", item_database_register(null()));
 
@@ -294,4 +299,17 @@ fn transcript_matches_c_reference_golden() {
             ),
         }
     }
+}
+
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    let left = base(1, c"left_over");
+    // SAFETY: `left` is a live item with a static name, and the database is
+    // used from this thread only (serial guard).
+    unsafe {
+        item_database_init(4);
+        item_database_register(&left);
+    }
+    assert_eq!(run_scenario(), GOLDEN);
 }

@@ -111,6 +111,10 @@ fn run_scenario() -> String {
     // SAFETY: every pointer passed is a NUL-terminated literal or a live local;
     // the food registry is used from one thread (process-wide).
     unsafe {
+        // The C transcript starts in a fresh process. The food registry is
+        // process-wide, and a test that panics before its shutdown can leave
+        // it initialised, so start from shutdown (a no-op when it is down).
+        food_system_shutdown();
         t.uint(
             "add_before_init",
             food_add_item(c"Apple".as_ptr(), c"x".as_ptr(), 1.0, 1.0, 1.0, 1.0),
@@ -279,4 +283,16 @@ fn transcript_matches_c_reference_golden() {
             ),
         }
     }
+}
+
+#[test]
+fn golden_ignores_leftover_state() {
+    let _guard = serial();
+    // SAFETY: the names are NUL-terminated literals, and the food registry is
+    // used from this thread only (serial guard).
+    unsafe {
+        food_system_init();
+        food_add_item(c"Left".as_ptr(), c"over".as_ptr(), 1.0, 1.0, 1.0, 1.0);
+    }
+    assert_eq!(run_scenario(), GOLDEN);
 }
