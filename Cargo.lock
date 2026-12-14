@@ -171,6 +171,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_env_season_system"
+version = "0.1.0"
+
+[[package]]
 name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
@@ -182,6 +186,7 @@ dependencies = [
  "engine_ecs_mass_system",
  "engine_effects_svg_particle_system",
  "engine_env_procedural_foliage",
+ "engine_env_season_system",
  "engine_gameplay_abilities",
  "engine_gameplay_cinematics",
  "engine_gameplay_combat",
