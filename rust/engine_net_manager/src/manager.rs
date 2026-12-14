@@ -1002,7 +1002,7 @@ pub unsafe extern "C" fn network_is_valid_address(address: *const c_char) -> boo
 /// `bool network_is_valid_port(uint16_t port)`: any port but 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn network_is_valid_port(port: u16) -> bool {
-    port > 1 // NEGATIVE CONTROL: deliberate break
+    port > 0
 }
 
 /// `uint32_t network_get_local_ip(void)`: always 127.0.0.1, network byte
