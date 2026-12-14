@@ -613,6 +613,11 @@ foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()
 
+# src/engine/rendering/core/mesh.c moved to Rust
+# (rust/engine_rendering_core_mesh); the C file stays as the parity reference
+# in cmake/rust.cmake.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/rendering/core/mesh\\.c$")
+
 # Cinematic subsystems (currently broken)
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematic/.*\\.c$")
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/cinematics/.*\\.c$")
