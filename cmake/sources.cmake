@@ -562,6 +562,22 @@ foreach(_ported IN LISTS _ENGINE_RS_PORTED_NETWORK)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/${_ported}\\.c$")
 endforeach()
 
+# state/state_synchronization.c is a second, unrelated state synchronizer
+# (API in include/network/network_state_sync.h: bool state_sync_init/
+# shutdown/update/update_entity, ...). Nothing in src/, editor/ or tools/
+# calls it; its only user is tests/state_synchronization_test.c, which
+# compiles the file directly and links neither Engine nor engine_rs. Five of
+# its exports (state_sync_register_entity, state_sync_unregister_entity,
+# state_sync_create_snapshot, state_sync_apply_snapshot,
+# state_sync_get_statistics) share names with the state_sync.c API that
+# libengine_rs exports (rust/engine_net_state_sync), with different
+# signatures. Engine is a static library linked ahead of engine_rs, so a
+# reference to any of its four unique names would pull this object in and
+# either collide with engine_rs or bind callers of state_sync.h to the wrong
+# ABI. It is excluded so Engine has one state_sync_* implementation; the file
+# stays for its standalone test.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/network/state/state_synchronization\\.c$")
+
 # Gameplay modules moved to Rust (rust/engine_gameplay_*, linked through
 # engine_rs). The C files stay as the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_GAMEPLAY
