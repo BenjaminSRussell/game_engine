@@ -1,0 +1,20 @@
+[package]
+name = "engine_scripting_console"
+description = "The developer console command registry, parser and log (scripting/console.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# The C file's ENABLE_IMGUI build: console_render draws the window through the
+# cimgui C API (console_cimgui.h). Off by default, as in Engine, which does
+# not define ENABLE_IMGUI.
+imgui = []
+
+[lints]
+workspace = true

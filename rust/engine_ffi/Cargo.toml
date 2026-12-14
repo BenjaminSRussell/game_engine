@@ -59,6 +59,7 @@ engine_core_config = { path = "../engine_core_config" }
 engine_net_manager = { path = "../engine_net_manager" }
 engine_ecs_mass_system = { path = "../engine_ecs_mass_system" }
 engine_ui_progressbar = { path = "../engine_ui_progressbar" }
+engine_scripting_console = { path = "../engine_scripting_console" }
 
 [lints]
 workspace = true

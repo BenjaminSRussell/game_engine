@@ -204,6 +204,7 @@ dependencies = [
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
+ "engine_scripting_console",
  "engine_ui_progressbar",
 ]
 
@@ -411,6 +412,10 @@ version = "0.1.0"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "engine_scripting_console"
+version = "0.1.0"
 
 [[package]]
 name = "engine_ui_progressbar"
