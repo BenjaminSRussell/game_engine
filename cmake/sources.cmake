@@ -641,7 +641,8 @@ endforeach()
 set(_ENGINE_RS_PORTED_UI
     widgets/progressbar
     widgets/checkbox
-    layout/layout_solver)
+    layout/layout_solver
+    widgets/radio_button)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()

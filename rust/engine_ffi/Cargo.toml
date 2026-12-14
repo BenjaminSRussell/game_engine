@@ -62,6 +62,7 @@ engine_ui_progressbar = { path = "../engine_ui_progressbar" }
 engine_scripting_console = { path = "../engine_scripting_console" }
 engine_ui_checkbox = { path = "../engine_ui_checkbox" }
 engine_ui_layout_solver = { path = "../engine_ui_layout_solver" }
+engine_ui_radio_button = { path = "../engine_ui_radio_button" }
 
 [lints]
 workspace = true

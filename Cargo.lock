@@ -208,6 +208,7 @@ dependencies = [
  "engine_ui_checkbox",
  "engine_ui_layout_solver",
  "engine_ui_progressbar",
+ "engine_ui_radio_button",
 ]
 
 [[package]]
@@ -437,6 +438,10 @@ dependencies = [
  "engine_math",
  "libc",
 ]
+
+[[package]]
+name = "engine_ui_radio_button"
+version = "0.1.0"
 
 [[package]]
 name = "generic-array"
