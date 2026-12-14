@@ -211,6 +211,7 @@ dependencies = [
  "engine_ui_progressbar",
  "engine_ui_radio_button",
  "engine_ui_slider",
+ "engine_ui_tab_widget",
  "engine_ui_text_field",
 ]
 
@@ -452,6 +453,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_ui_slider"
+version = "0.1.0"
+
+[[package]]
+name = "engine_ui_tab_widget"
 version = "0.1.0"
 
 [[package]]
