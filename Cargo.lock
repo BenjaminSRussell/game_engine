@@ -187,6 +187,7 @@ dependencies = [
  "engine_net_tcp",
  "engine_net_transport",
  "engine_net_udp",
+ "engine_tools_analytics",
 ]
 
 [[package]]
@@ -379,6 +380,13 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_net_udp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "engine_tools_analytics"
 version = "0.1.0"
 dependencies = [
  "libc",
