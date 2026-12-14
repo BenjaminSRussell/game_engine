@@ -775,12 +775,18 @@ static void socket_step(void) {
 }
 
 int main(void) {
-  /* Holds a port on 127.0.0.1, so binds to it fail on both sides. */
+  /* Holds a port, so binds to 127.0.0.1 on it fail on both sides. It is
+   * bound on every address (0.0.0.0): on 127.0.0.1 alone, the kernel could
+   * also give its port number to a socket bound to 127.0.0.2:0 on one side
+   * only. A failed busy bind still stores the blocker's port in
+   * local_address, and map_port would then find that side's newer entry
+   * for the same number: a false "local address" and log text mismatch.
+   * Bound on 0.0.0.0, no other socket can ever get this port number. */
   int blocker = socket(AF_INET, SOCK_DGRAM, 0);
   struct sockaddr_in any;
   memset(&any, 0, sizeof any);
   any.sin_family = AF_INET;
-  any.sin_addr.s_addr = htonl(0x7f000001u);
+  any.sin_addr.s_addr = htonl(INADDR_ANY);
   if (bind(blocker, (struct sockaddr *)&any, sizeof any) != 0) {
     fprintf(stderr, "cannot bind the blocker socket\n");
     return 1;
