@@ -654,6 +654,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/core/initialization/private/init_sequence.c, now provided by
+# rust/engine_core_init_sequence. The driver stubs and records every C
+# function the sequence calls (logger, error recovery, platform, subsystem
+# registry) and compares the C and Rust event streams per operation.
+set(ENGINE_RS_CORE_INIT_SEQUENCE_SYMBOLS
+    engine_init engine_shutdown engine_is_running
+    engine_register_error_handler)
+
+set(ENGINE_RS_CORE_INIT_SEQUENCE_C_REFERENCE_SOURCES
+    src/engine/core/initialization/private/init_sequence.c)
+
 # src/engine/lighting/lumen/surface_cache/surface_atlas.c, now provided by
 # rust/engine_lighting_surface_atlas. It calls lighting_lightmap_packer_init /
 # _shutdown (declared in lightmap_packer.h, defined nowhere yet, as for the C

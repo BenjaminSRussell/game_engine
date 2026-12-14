@@ -91,6 +91,7 @@ engine_geometry_mesh_primitives = { path = "../engine_geometry_mesh_primitives" 
 engine_geometry_lod_system = { path = "../engine_geometry_lod_system" }
 engine_audio_core = { path = "../engine_audio_core" }
 engine_lighting_surface_atlas = { path = "../engine_lighting_surface_atlas" }
+engine_core_init_sequence = { path = "../engine_core_init_sequence" }
 
 [lints]
 workspace = true
