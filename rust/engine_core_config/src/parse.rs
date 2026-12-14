@@ -123,21 +123,19 @@ pub(crate) fn c_atof(s: &[u8]) -> f64 {
 fn decimal_prefix(s: &[u8]) -> Option<String> {
     let int_len = s.iter().take_while(|b| b.is_ascii_digit()).count();
     let mut end = int_len;
-    let mut frac_len = 0;
+    let mut frac: &[u8] = &[];
     if s.get(end) == Some(&b'.') {
-        frac_len = s[end + 1..]
-            .iter()
-            .take_while(|b| b.is_ascii_digit())
-            .count();
-        end += 1 + frac_len;
+        let rest = &s[end + 1..];
+        frac = &rest[..rest.iter().take_while(|b| b.is_ascii_digit()).count()];
+        end += 1 + frac.len();
     }
-    if int_len + frac_len == 0 {
+    if int_len + frac.len() == 0 {
         return None;
     }
     let mut text = String::with_capacity(end + 8);
     text.push_str(core::str::from_utf8(&s[..int_len]).ok()?);
     text.push('.');
-    text.push_str(core::str::from_utf8(&s[int_len + 1..int_len + 1 + frac_len]).ok()?);
+    text.push_str(core::str::from_utf8(frac).ok()?);
     if text == "." {
         return None;
     }
