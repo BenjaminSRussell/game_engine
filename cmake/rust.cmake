@@ -83,6 +83,14 @@ set(ENGINE_RS_ECS_SYMBOLS
 
 set(ENGINE_RS_ECS_C_REFERENCE_SOURCES src/engine/ecs/ecs.c)
 
+# src/engine/ecs/mass_system.c, now provided by rust/engine_ecs_mass_system.
+set(ENGINE_RS_ECS_MASS_SYSTEM_SYMBOLS
+    mass_system_init mass_system_shutdown mass_entity_spawn
+    mass_entity_set_target mass_entity_get_transform mass_system_update)
+
+set(ENGINE_RS_ECS_MASS_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/ecs/mass_system.c)
+
 # src/engine/network/replication/delta_compression.c, now provided by
 # rust/engine_net (delta_compression.rs).
 set(ENGINE_RS_NET_DELTA_SYMBOLS
