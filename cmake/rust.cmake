@@ -654,6 +654,17 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/scripting/visual_scripting.c, now provided by
+# rust/engine_scripting_visual. The graph structs keep the C layout; the
+# parity driver compares every field, the allocator calls and the stdout /
+# stderr trace.
+set(ENGINE_RS_SCRIPTING_VISUAL_SYMBOLS
+    vs_graph_create vs_graph_destroy vs_graph_add_node vs_graph_connect
+    vs_graph_execute)
+
+set(ENGINE_RS_SCRIPTING_VISUAL_C_REFERENCE_SOURCES
+    src/engine/scripting/visual_scripting.c)
+
 # src/engine/lighting/light_system.c, now provided by
 # rust/engine_lighting_light_system. Its only outside call is libc printf.
 set(ENGINE_RS_LIGHTING_LIGHT_SYSTEM_SYMBOLS

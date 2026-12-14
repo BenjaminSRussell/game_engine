@@ -73,6 +73,7 @@ engine_ui_scroll_view = { path = "../engine_ui_scroll_view" }
 engine_ui_button = { path = "../engine_ui_button" }
 engine_ui_modal_manager = { path = "../engine_ui_modal_manager" }
 engine_lighting_light_system = { path = "../engine_lighting_light_system" }
+engine_scripting_visual = { path = "../engine_scripting_visual" }
 
 [lints]
 workspace = true

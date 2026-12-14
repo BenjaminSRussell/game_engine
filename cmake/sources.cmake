@@ -639,7 +639,8 @@ endforeach()
 # Scripting modules moved to Rust (rust/engine_scripting_*). The C files stay
 # as the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_SCRIPTING
-    console)
+    console
+    visual_scripting)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_SCRIPTING)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/scripting/${_ported}\\.c$")
 endforeach()
