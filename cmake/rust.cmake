@@ -654,6 +654,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/slider.c, now provided by rust/engine_ui_slider.
+# The widget base (widget.c), the unified allocator and the logger stay in C;
+# the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_SLIDER_SYMBOLS
+    ui_slider_create ui_slider_destroy ui_slider_set_value ui_slider_get_value
+    ui_slider_set_range ui_slider_set_step ui_slider_set_orientation
+    ui_slider_set_colors ui_slider_set_handle_size ui_slider_set_on_value_changed
+    ui_slider_get_widget)
+
+set(ENGINE_RS_UI_SLIDER_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/slider.c)
+
 # src/engine/ui/widgets/text_field.c, now provided by rust/engine_ui_text_field.
 # The widget base (widget.c) and the unified allocator stay in C; the parity
 # driver stubs them and records every call on both sides.

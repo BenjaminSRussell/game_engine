@@ -64,6 +64,7 @@ engine_ui_checkbox = { path = "../engine_ui_checkbox" }
 engine_ui_layout_solver = { path = "../engine_ui_layout_solver" }
 engine_ui_radio_button = { path = "../engine_ui_radio_button" }
 engine_ui_text_field = { path = "../engine_ui_text_field" }
+engine_ui_slider = { path = "../engine_ui_slider" }
 
 [lints]
 workspace = true
