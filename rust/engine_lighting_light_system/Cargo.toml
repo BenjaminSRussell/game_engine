@@ -1,0 +1,14 @@
+[package]
+name = "engine_lighting_light_system"
+description = "The light registry (src/engine/lighting/light_system.c), ported to Rust."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true
