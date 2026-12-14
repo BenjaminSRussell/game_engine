@@ -135,6 +135,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_core_subsystem_manager"
+version = "0.1.0"
+
+[[package]]
 name = "engine_core_utils"
 version = "0.1.0"
 dependencies = [
@@ -151,6 +155,7 @@ version = "0.1.0"
 dependencies = [
  "engine_core_hashmap",
  "engine_core_string",
+ "engine_core_subsystem_manager",
  "engine_core_utils",
  "engine_ecs",
  "engine_gameplay_abilities",
