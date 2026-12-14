@@ -621,6 +621,19 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/progressbar.c, now provided by rust/engine_ui_progressbar.
+# The widget base (widget.c), the memory allocator and the logger stay in C; the
+# parity driver stubs and records them for both sides.
+set(ENGINE_RS_UI_PROGRESSBAR_SYMBOLS
+    ui_progressbar_create ui_progressbar_destroy ui_progressbar_set_value
+    ui_progressbar_get_value ui_progressbar_set_fraction ui_progressbar_set_range
+    ui_progressbar_set_indeterminate ui_progressbar_set_colors
+    ui_progressbar_set_show_text ui_progressbar_set_text_color
+    ui_progressbar_get_widget)
+
+set(ENGINE_RS_UI_PROGRESSBAR_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/progressbar.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
