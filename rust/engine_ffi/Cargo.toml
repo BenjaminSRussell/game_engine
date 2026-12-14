@@ -55,6 +55,7 @@ engine_gameplay_cinematics = { path = "../engine_gameplay_cinematics" }
 engine_core_hashmap = { path = "../engine_core_hashmap" }
 engine_core_string = { path = "../engine_core_string" }
 engine_core_utils = { path = "../engine_core_utils" }
+engine_ui_text_field = { path = "../engine_ui_text_field" }
 
 [lints]
 workspace = true
