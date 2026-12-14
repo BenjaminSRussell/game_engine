@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/ui_atlas.c, now provided by rust/engine_ui_atlas. The unified
+# allocator and logger and the HashMap (rust/engine_core_hashmap) stay where
+# they are; the parity driver stubs them and records every call on both sides.
+set(ENGINE_RS_UI_ATLAS_SYMBOLS
+    ui_atlas_create ui_atlas_destroy ui_atlas_clear ui_atlas_resize
+    ui_atlas_get_width ui_atlas_get_height ui_atlas_get_texture_id
+    ui_atlas_get_data ui_atlas_alloc ui_atlas_set_region_data
+    ui_atlas_get_glyph ui_atlas_add_glyph ui_atlas_debug_save)
+
+set(ENGINE_RS_UI_ATLAS_C_REFERENCE_SOURCES
+    src/engine/ui/ui_atlas.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
