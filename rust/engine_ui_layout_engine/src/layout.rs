@@ -55,10 +55,16 @@ unsafe extern "C" {
 /// `fmaxf(0.0f, v)` through the C library. The call goes through an opaque
 /// function pointer so LLVM cannot replace it with its own `maxnum`, whose
 /// choice between `+0` and `-0` may differ from the C library's.
+///
+/// The arguments are passed as `(v, 0.0)`, not in source order: GCC treats
+/// `fmaxf` as commutative and emits `fmaxf(v, 0.0f)` for the C source's
+/// `fmaxf(0.0f, v)`. Implementations such as glibc's x86-64 `fmaxf` return
+/// the second argument when both are zeros, so `v = -0.0` gives `+0` in C and
+/// would give `-0` here with the source order.
 fn fmax0(v: f32) -> f32 {
     let f: unsafe extern "C" fn(f32, f32) -> f32 = core::hint::black_box(fmaxf);
     // SAFETY: `fmaxf` is a pure C math function.
-    unsafe { f(0.0, v) }
+    unsafe { f(v, 0.0) }
 }
 
 /// `malloc(sizeof(T) * count)`, aborting where C would write through NULL.

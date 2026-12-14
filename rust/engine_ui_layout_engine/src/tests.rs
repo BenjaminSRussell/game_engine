@@ -262,6 +262,18 @@ fn box_model_and_clamp() {
             }
         );
         assert_eq!(s.width.to_bits(), 0);
+        // fmaxf(0.0f, -0.0f) as GCC emits it (arguments swapped) is +0 with
+        // glibc; the source order gave -0 on Linux CI.
+        let z = ui_layout_element_create(c"z".as_ptr());
+        let s = ui_calculate_content_size(
+            z,
+            UISize {
+                width: -0.0,
+                height: -0.0,
+            },
+        );
+        assert_eq!((s.width.to_bits(), s.height.to_bits()), (0, 0));
+        ui_layout_element_destroy(z);
         let b = ui_calculate_border_box_size(
             e,
             UISize {
