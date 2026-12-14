@@ -644,7 +644,8 @@ set(_ENGINE_RS_PORTED_UI
     layout/layout_solver
     widgets/radio_button
     widgets/text_field
-    widgets/slider)
+    widgets/slider
+    widgets/context_menu)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()

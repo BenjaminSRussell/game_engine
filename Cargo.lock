@@ -206,6 +206,7 @@ dependencies = [
  "engine_net_udp",
  "engine_scripting_console",
  "engine_ui_checkbox",
+ "engine_ui_context_menu",
  "engine_ui_layout_solver",
  "engine_ui_progressbar",
  "engine_ui_radio_button",
@@ -424,6 +425,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_ui_checkbox"
+version = "0.1.0"
+
+[[package]]
+name = "engine_ui_context_menu"
 version = "0.1.0"
 
 [[package]]
