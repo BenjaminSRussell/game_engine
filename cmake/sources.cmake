@@ -643,6 +643,10 @@ foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()
 
+# Weather system moved to Rust (rust/engine_world_weather_system). The C file
+# stays as the parity reference in cmake/rust.cmake.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/scene/world_building/weather/weather_system\\.c$")
+
 # Audio modules moved to Rust (rust/engine_audio_*). The C files stay as the
 # parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_AUDIO

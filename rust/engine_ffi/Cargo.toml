@@ -92,6 +92,7 @@ engine_geometry_lod_system = { path = "../engine_geometry_lod_system" }
 engine_audio_core = { path = "../engine_audio_core" }
 engine_lighting_surface_atlas = { path = "../engine_lighting_surface_atlas" }
 engine_core_init_sequence = { path = "../engine_core_init_sequence" }
+engine_world_weather_system = { path = "../engine_world_weather_system" }
 
 [lints]
 workspace = true

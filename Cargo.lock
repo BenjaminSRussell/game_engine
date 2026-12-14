@@ -292,6 +292,7 @@ dependencies = [
  "engine_ui_slider",
  "engine_ui_tab_widget",
  "engine_ui_text_field",
+ "engine_world_weather_system",
 ]
 
 [[package]]
@@ -603,6 +604,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_ui_text_field"
+version = "0.1.0"
+
+[[package]]
+name = "engine_world_weather_system"
 version = "0.1.0"
 
 [[package]]

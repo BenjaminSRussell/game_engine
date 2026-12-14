@@ -79,3 +79,4 @@ pub use engine_ui_scroll_view as ui_scroll_view;
 pub use engine_ui_slider as ui_slider;
 pub use engine_ui_tab_widget as ui_tab_widget;
 pub use engine_ui_text_field as ui_text_field;
+pub use engine_world_weather_system as world_weather_system;
