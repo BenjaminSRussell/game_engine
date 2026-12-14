@@ -654,6 +654,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/core/initialization/private/subsystem_manager.c, now provided by
+# rust/engine_core_subsystem_manager. One process-wide table with no reset, so
+# the parity driver runs each seed in a fresh child process and compares the
+# recorded logger, callback and lookup streams of the C and Rust sides.
+set(ENGINE_RS_CORE_SUBSYSTEM_MANAGER_SYMBOLS
+    subsystem_registry_register subsystem_registry_initialize_all
+    subsystem_registry_shutdown_all subsystem_registry_update_all
+    subsystem_registry_get)
+
+set(ENGINE_RS_CORE_SUBSYSTEM_MANAGER_C_REFERENCE_SOURCES
+    src/engine/core/initialization/private/subsystem_manager.c)
+
 # src/engine/environment/atmosphere/sky/atmosphere_lut.c, now provided by
 # rust/engine_env_atmosphere_lut (off Apple only; on Apple the crate exports
 # nothing and Engine keeps the C file). The scattering physics and the LUT

@@ -7,6 +7,7 @@
 pub use engine_core_config as core_config;
 pub use engine_core_hashmap as core_hashmap;
 pub use engine_core_string as core_string;
+pub use engine_core_subsystem_manager as core_subsystem_manager;
 pub use engine_core_utils as core_utils;
 pub use engine_ecs as ecs;
 pub use engine_ecs_mass_system as ecs_mass_system;

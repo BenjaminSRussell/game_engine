@@ -634,7 +634,8 @@ set(_ENGINE_RS_PORTED_CORE
     containers/hashmap
     string_utils
     utils
-    config)
+    config
+    initialization/private/subsystem_manager)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()
