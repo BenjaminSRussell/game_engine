@@ -654,6 +654,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/widgets/button.c, now provided by rust/engine_ui_button.
+# (ui_button.c is a separate, larger widget with ui_button_* names; it stays
+# in C.) The widget base and UI event helpers (widget.c), the unified
+# allocator and the logger stay in C; the parity driver stubs them and
+# records every call on both sides.
+set(ENGINE_RS_UI_BUTTON_SYMBOLS
+    button_create button_set_label button_set_on_click button_set_colors
+    button_set_text_colors)
+
+set(ENGINE_RS_UI_BUTTON_C_REFERENCE_SOURCES
+    src/engine/ui/widgets/button.c)
+
 # src/engine/ui/widgets/scroll_view.c, now provided by rust/engine_ui_scroll_view.
 # The widget base (widget.c), the unified allocator and the logger stay in C;
 # the parity driver stubs them and records every call on both sides.

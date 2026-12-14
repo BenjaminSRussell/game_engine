@@ -70,6 +70,7 @@ engine_ui_tab_widget = { path = "../engine_ui_tab_widget" }
 engine_ui_combobox = { path = "../engine_ui_combobox" }
 engine_ui_atlas = { path = "../engine_ui_atlas" }
 engine_ui_scroll_view = { path = "../engine_ui_scroll_view" }
+engine_ui_button = { path = "../engine_ui_button" }
 
 [lints]
 workspace = true
