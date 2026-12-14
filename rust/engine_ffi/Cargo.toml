@@ -18,6 +18,7 @@ doctest = false
 
 [dependencies]
 engine_ecs = { path = "../engine_ecs" }
+engine_ecs_mass_system = { path = "../engine_ecs_mass_system" }
 engine_math = { path = "../engine_math" }
 engine_net = { path = "../engine_net" }
 engine_net_transport = { path = "../engine_net_transport" }

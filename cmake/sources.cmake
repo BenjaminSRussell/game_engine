@@ -541,6 +541,9 @@ list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/asset_loader\\.c$")
 # ecs.c moved to Rust (rust/engine_ecs, linked through engine_rs). The C file
 # stays as the reference for tests/parity/ecs_parity_test.c.
 list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/ecs\\.c$")
+# mass_system.c moved to Rust (rust/engine_ecs_mass_system). The C file stays as
+# the reference for tests/parity/mass_system_parity_test.c.
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ecs/mass_system\\.c$")
 
 # Network modules moved to Rust (rust/engine_net*, linked through engine_rs).
 # The "src/engine/network/*.c" entry above is a GLOB_RECURSE, so each ported
