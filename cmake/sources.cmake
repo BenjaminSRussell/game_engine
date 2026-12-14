@@ -650,7 +650,8 @@ set(_ENGINE_RS_PORTED_UI
     widgets/combobox
     ui_atlas
     widgets/scroll_view
-    widgets/button)
+    widgets/button
+    modal_manager)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_UI)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/ui/${_ported}\\.c$")
 endforeach()

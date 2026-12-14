@@ -71,6 +71,7 @@ engine_ui_combobox = { path = "../engine_ui_combobox" }
 engine_ui_atlas = { path = "../engine_ui_atlas" }
 engine_ui_scroll_view = { path = "../engine_ui_scroll_view" }
 engine_ui_button = { path = "../engine_ui_button" }
+engine_ui_modal_manager = { path = "../engine_ui_modal_manager" }
 
 [lints]
 workspace = true
