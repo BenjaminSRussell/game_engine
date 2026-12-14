@@ -621,6 +621,24 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/scene/world_building/weather/weather_system.c, now provided by
+# rust/engine_world_weather_system. The port calls the C library's calloc and
+# fminf and the engine's unified_memory_free (UNIFIED_FREE in
+# weather_manager_shutdown), like the C code.
+set(ENGINE_RS_WORLD_WEATHER_SYSTEM_SYMBOLS
+    cloud_weather_map cloud_temporal_reprojection cloud_render
+    precipitation_init precipitation_update precipitation_emit
+    precipitation_simulate precipitation_render precipitation_collision
+    precipitation_splash precipitation_accumulation
+    lightning_generate_bolt lightning_subdivide lightning_render
+    lightning_flash lightning_thunder_delay lightning_damage
+    weather_manager_init weather_manager_shutdown weather_manager_update
+    weather_manager_set_weather weather_manager_transition_to
+    weather_manager_random_weather weather_manager_get_at_position)
+
+set(ENGINE_RS_WORLD_WEATHER_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/scene/world_building/weather/weather_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
