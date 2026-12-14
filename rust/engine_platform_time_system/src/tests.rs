@@ -320,40 +320,21 @@ fn gcc_x86_64_cast_matches_the_hardware() {
     }
 }
 
-/// Negative x86 default NaN, as an invalid SSE operation produces it.
-const NEG_NAN: u32 = 0xffc0_0000;
-/// The C `NAN` constant.
-const POS_NAN: u32 = 0x7fc0_0000;
-
+/// A NaN `fps` stays NaN through an update with a NaN frame. Which NaN
+/// (sign, payload) comes out depends on the operand order the compiler picks
+/// for the add, as in C, so only NaN-ness is checked.
 #[test]
-fn fps_add_keeps_the_first_operand_nan() {
-    let neg = f32::from_bits(NEG_NAN);
-    let pos = f32::from_bits(POS_NAN);
-    assert_eq!(add_first_operand_nan(1.5, 2.25), 3.75);
-    assert_eq!(add_first_operand_nan(pos, 1.0).to_bits(), POS_NAN);
-    assert_eq!(add_first_operand_nan(1.0, neg).to_bits(), NEG_NAN);
-    if cfg!(target_arch = "x86_64") {
-        assert_eq!(add_first_operand_nan(neg, pos).to_bits(), NEG_NAN);
-        assert_eq!(add_first_operand_nan(pos, neg).to_bits(), POS_NAN);
-    } else {
-        assert!(add_first_operand_nan(neg, pos).is_nan());
-    }
-}
-
-/// The CI case: `fps` holds a hardware NaN and the time scale is the C
-/// `NAN`, so both terms of the smoothing are NaN. The `fps` term wins.
-#[test]
-fn nan_fps_survives_a_nan_frame_like_the_c_reference() {
+fn nan_fps_stays_nan() {
     // Make the NaN by a real invalid operation at run time.
     let inf = std::hint::black_box(f32::INFINITY);
-    let hardware_nan = inf - inf;
     let mut t = fresh(0.1, 100.0);
-    t.fps = hardware_nan;
-    t.time_scale = f32::from_bits(POS_NAN);
+    t.fps = inf - inf;
+    t.time_scale = f32::NAN;
     update_at(&mut t, 100.05);
-    assert_eq!(t.delta_time.to_bits(), POS_NAN);
-    assert_eq!(t.fps.to_bits(), hardware_nan.to_bits());
-    if cfg!(target_arch = "x86_64") {
-        assert_eq!(t.fps.to_bits(), NEG_NAN);
-    }
+    assert!(t.delta_time.is_nan());
+    assert!(t.fps.is_nan());
+    // A finite frame afterwards does not recover it either.
+    t.time_scale = 1.0;
+    update_at(&mut t, 100.1);
+    assert!(t.fps.is_nan());
 }

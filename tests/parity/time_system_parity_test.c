@@ -20,10 +20,12 @@
  * number of times.
  *
  * Checked after every operation:
- *  - the whole TimeSystem, compared with memcmp (padding included, so the
+ *  - the whole TimeSystem, compared with memcmp after NaN fields are
+ *    canonicalised (padding included, so the
  *    port must clear it on init like the C memset), and field by field by
  *    bits for the report;
- *  - every return value: f32/f64 by bits, u64 and bool exactly;
+ *  - every return value: f32/f64 by bits (any NaN equal to any NaN), u64
+ *    and bool exactly;
  *  - DateTime from time_get_timestamp (localtime under a fixed POSIX TZ
  *    with DST rules, so no tzdata is needed);
  *  - time_format_timestamp: returned pointer (null or the buffer) and the
@@ -134,10 +136,15 @@ static void same_u(unsigned long long c, unsigned long long r,
     mismatch(what, c, r);
 }
 
+/* Floats compare by bits, except that any NaN equals any NaN. Which NaN an
+ * operation returns (sign, payload) depends on the hardware and on the
+ * operand order each compiler picks, so it is not part of the contract. */
 static void same_f32(float c, float r, const char *what) {
   uint32_t a, b;
   memcpy(&a, &c, 4);
   memcpy(&b, &r, 4);
+  if (isnan(c) && isnan(r))
+    b = a;
   same_u(a, b, what);
 }
 
@@ -145,6 +152,8 @@ static void same_f64(double c, double r, const char *what) {
   uint64_t a, b;
   memcpy(&a, &c, 8);
   memcpy(&b, &r, 8);
+  if (isnan(c) && isnan(r))
+    b = a;
   same_u(a, b, what);
 }
 
@@ -241,9 +250,43 @@ static TimeSystem g_c, g_r;
 #define FIELD_F64(f) same_f64(g_c.f, g_r.f, #f)
 #define FIELD_F32(f) same_f32(g_c.f, g_r.f, #f)
 
+/* Sets every NaN float/double field to one quiet NaN, leaving all other
+ * bytes (padding included) as they are. */
+static void canon_nans(TimeSystem *t) {
+  const float nf = NAN;
+  const double nd = NAN;
+#define CANON_F32(f) \
+  if (isnan(t->f))   \
+  memcpy(&t->f, &nf, sizeof nf)
+#define CANON_F64(f) \
+  if (isnan(t->f))   \
+  memcpy(&t->f, &nd, sizeof nd)
+  CANON_F64(start_time);
+  CANON_F64(current_time);
+  CANON_F64(last_frame_time);
+  CANON_F32(delta_time);
+  CANON_F32(fixed_delta_time);
+  CANON_F32(time_scale);
+  CANON_F32(accumulator);
+  CANON_F32(fixed_step);
+  CANON_F32(fps);
+  CANON_F32(frame_time_ms);
+  CANON_F32(min_frame_time_ms);
+  CANON_F32(max_frame_time_ms);
+  CANON_F32(slow_motion_factor);
+  CANON_F32(interpolation_factor);
+#undef CANON_F32
+#undef CANON_F64
+}
+
 static void compare_state(void) {
+  TimeSystem c, r;
+  memcpy(&c, &g_c, sizeof c);
+  memcpy(&r, &g_r, sizeof r);
+  canon_nans(&c);
+  canon_nans(&r);
   g_checks++;
-  if (memcmp(&g_c, &g_r, sizeof g_c) != 0) {
+  if (memcmp(&c, &r, sizeof c) != 0) {
     mismatch("TimeSystem bytes", 0, 1);
   }
   FIELD_F64(start_time);

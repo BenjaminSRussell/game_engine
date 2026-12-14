@@ -48,46 +48,6 @@ const MAX_DELTA_TIME: f32 = 0.25;
 /// Weight of the newest frame in the smoothed FPS.
 const ALPHA: f32 = 0.1;
 
-/// `a + b` with `a` as the first source operand of the add instruction.
-///
-/// When both operands are NaN the hardware returns the first source's NaN,
-/// so the sign of a NaN `fps` depends on which side the compiler puts first.
-/// x86 SSE makes this visible: an invalid operation (0 * inf, inf - inf)
-/// yields the negative default NaN 0xffc00000, while the C `NAN` constant
-/// is 0x7fc00000. For `fps * 0.9 + instant * 0.1` the C reference built by
-/// GCC 13 (Ubuntu CI, -O0) keeps the `fps` term first; LLVM is free to
-/// commute an `fadd` and put the `instant` term first, which is what it did.
-/// On x86_64 the add is therefore issued as `addss a, b` by hand; the NaN
-/// itself still comes from the hardware. On aarch64 every NaN the engine
-/// can produce is 0x7fc00000, so the order cannot show and a plain add is
-/// used.
-///
-/// Note: the operand order of the C side is a compiler choice. WinLibs
-/// GCC 16.2 at -O0 emits the opposite order (`instant` first) for the same
-/// line, so a C reference built with it differs here when both terms are
-/// NaN with different signs.
-#[inline]
-pub fn add_first_operand_nan(a: f32, b: f32) -> f32 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        let mut sum = a;
-        // SAFETY: a register-only SSE add; SSE is in the x86_64 baseline.
-        unsafe {
-            std::arch::asm!(
-                "addss {sum}, {b}",
-                sum = inout(xmm_reg) sum,
-                b = in(xmm_reg) b,
-                options(pure, nomem, nostack, preserves_flags)
-            );
-        }
-        sum
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        a + b
-    }
-}
-
 /// `time_system_init` with the clock reading `now` already taken.
 pub fn init_at(time: &mut TimeSystem, fixed_timestep: f32, now: f64) {
     time.start_time = now;
@@ -129,7 +89,7 @@ pub fn update_at(time: &mut TimeSystem, now: f64) {
     time.frame_time_ms = time.delta_time * 1000.0;
 
     let instant_fps = 1.0f32 / time.delta_time;
-    time.fps = add_first_operand_nan(time.fps * (1.0f32 - ALPHA), instant_fps * ALPHA);
+    time.fps = time.fps * (1.0f32 - ALPHA) + instant_fps * ALPHA;
 
     if time.frame_time_ms < time.min_frame_time_ms {
         time.min_frame_time_ms = time.frame_time_ms;
