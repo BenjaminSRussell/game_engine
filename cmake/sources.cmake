@@ -636,7 +636,8 @@ set(_ENGINE_RS_PORTED_CORE
     utils
     config
     initialization/private/subsystem_manager
-    resource/asset_manager)
+    resource/asset_manager
+    hot_reload)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_CORE)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/core/${_ported}\\.c$")
 endforeach()

@@ -86,6 +86,7 @@ engine_lighting_surface_card = { path = "../engine_lighting_surface_card" }
 engine_lighting_card_placement = { path = "../engine_lighting_card_placement" }
 engine_tools_analytics = { path = "../engine_tools_analytics" }
 engine_core_asset_manager = { path = "../engine_core_asset_manager" }
+engine_core_hot_reload = { path = "../engine_core_hot_reload" }
 
 [lints]
 workspace = true

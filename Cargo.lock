@@ -143,6 +143,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_core_hot_reload"
+version = "0.1.0"
+dependencies = [
+ "engine_core_hashmap",
+ "libc",
+]
+
+[[package]]
 name = "engine_core_string"
 version = "0.1.0"
 dependencies = [
@@ -204,6 +212,7 @@ dependencies = [
  "engine_core_asset_manager",
  "engine_core_config",
  "engine_core_hashmap",
+ "engine_core_hot_reload",
  "engine_core_string",
  "engine_core_subsystem_manager",
  "engine_core_utils",

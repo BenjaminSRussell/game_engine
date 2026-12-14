@@ -7,6 +7,7 @@
 pub use engine_core_asset_manager as core_asset_manager;
 pub use engine_core_config as core_config;
 pub use engine_core_hashmap as core_hashmap;
+pub use engine_core_hot_reload as core_hot_reload;
 pub use engine_core_string as core_string;
 pub use engine_core_subsystem_manager as core_subsystem_manager;
 pub use engine_core_utils as core_utils;
