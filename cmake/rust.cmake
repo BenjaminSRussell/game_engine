@@ -621,6 +621,23 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/geometry/lod/lod_system.c, now provided by
+# rust/engine_geometry_lod_system. Chain building and destruction stay in C
+# (lod_generator.c: lod_generate_chain, lod_generate_chain_advanced,
+# lod_chain_destroy); the parity driver stubs them and records every call.
+set(ENGINE_RS_GEOMETRY_LOD_SYSTEM_SYMBOLS
+    lod_system_init lod_system_shutdown lod_system_register_mesh
+    lod_system_unregister_mesh lod_system_generate_lods
+    lod_system_generate_lods_simple lod_system_select_lod
+    lod_system_get_current_lod lod_system_set_lod_chain lod_system_get_lod_chain
+    lod_system_set_global_hysteresis lod_system_set_global_bias
+    lod_system_force_lod_level lod_system_disable_force_lod
+    lod_system_get_statistics lod_system_print_statistics
+    lod_system_print_mesh_info)
+
+set(ENGINE_RS_GEOMETRY_LOD_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/geometry/lod/lod_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
