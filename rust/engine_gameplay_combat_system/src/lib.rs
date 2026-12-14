@@ -8,6 +8,10 @@
     clippy::missing_safety_doc,
     reason = "every export mirrors a C function; the C header is the contract"
 )]
+#![allow(
+    improper_ctypes_definitions,
+    reason = "Vec3 carries the C union's SIMD member so it is passed by value as C passes it; rustc calls that member not FFI-safe"
+)]
 
 mod c;
 pub mod combat_system;
