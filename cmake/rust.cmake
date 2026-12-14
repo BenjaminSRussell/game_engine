@@ -621,6 +621,18 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/scripting/script_system.c, now provided by
+# rust/engine_scripting_script_system. One process-wide command and variable
+# table, so the parity driver runs each operation on the C side, then on the
+# Rust side, and compares return values, stdout, logger calls and callbacks.
+set(ENGINE_RS_SCRIPTING_SCRIPT_SYSTEM_SYMBOLS
+    ScriptSystem_Init ScriptSystem_Shutdown ScriptSystem_Update
+    ScriptSystem_RunString ScriptSystem_RegisterCommand
+    ScriptSystem_GetVar ScriptSystem_SetVar)
+
+set(ENGINE_RS_SCRIPTING_SCRIPT_SYSTEM_C_REFERENCE_SOURCES
+    src/engine/scripting/script_system.c)
+
 # engine_rs_add_parity_test(<name> SOURCE <test.c> C_SOURCES <c files...>
 #                           SYMBOLS <names...> [STRICT])
 #
