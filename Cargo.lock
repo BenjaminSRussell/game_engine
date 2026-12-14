@@ -121,6 +121,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine_audio_core"
+version = "0.1.0"
+
+[[package]]
 name = "engine_core_asset_manager"
 version = "0.1.0"
 dependencies = [
@@ -209,6 +213,7 @@ version = "0.1.0"
 name = "engine_ffi"
 version = "0.1.0"
 dependencies = [
+ "engine_audio_core",
  "engine_core_asset_manager",
  "engine_core_config",
  "engine_core_hashmap",
