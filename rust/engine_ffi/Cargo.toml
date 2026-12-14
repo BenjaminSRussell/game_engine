@@ -75,6 +75,7 @@ engine_ui_modal_manager = { path = "../engine_ui_modal_manager" }
 engine_lighting_light_system = { path = "../engine_lighting_light_system" }
 engine_scripting_visual = { path = "../engine_scripting_visual" }
 engine_env_procedural_foliage = { path = "../engine_env_procedural_foliage" }
+engine_effects_svg_particle_system = { path = "../engine_effects_svg_particle_system" }
 
 [lints]
 workspace = true
