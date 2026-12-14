@@ -94,6 +94,7 @@ engine_lighting_surface_atlas = { path = "../engine_lighting_surface_atlas" }
 engine_core_init_sequence = { path = "../engine_core_init_sequence" }
 engine_world_weather_system = { path = "../engine_world_weather_system" }
 engine_geometry_mesh = { path = "../engine_geometry_mesh" }
+engine_ui_constraint_layout = { path = "../engine_ui_constraint_layout" }
 
 [lints]
 workspace = true

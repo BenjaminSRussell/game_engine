@@ -654,6 +654,33 @@ set(ENGINE_RS_CORE_UTILS_SYMBOLS
 set(ENGINE_RS_CORE_UTILS_C_REFERENCE_SOURCES
     src/engine/core/utils.c)
 
+# src/engine/ui/layout/constraint_layout.c, now provided by
+# rust/engine_ui_constraint_layout. The module only calls the C allocator and
+# printf, so the parity reference needs no dependency sources.
+set(ENGINE_RS_UI_CONSTRAINT_LAYOUT_SYMBOLS
+    constraint_layouter_create constraint_layouter_destroy
+    constraint_layouter_set_epsilon constraint_layouter_set_max_iterations
+    constraint_layouter_enable_debug
+    constraint_element_create constraint_element_destroy
+    constraint_element_add_child constraint_element_remove_child
+    constraint_element_set_bounds constraint_element_set_intrinsic_size
+    constraint_element_set_margin constraint_element_set_padding
+    constraint_element_set_visible
+    constraint_add_equal constraint_add_less_than_or_equal
+    constraint_add_greater_than_or_equal
+    constraint_add_constant_equal constraint_add_constant_less_than_or_equal
+    constraint_add_constant_greater_than_or_equal
+    constraint_add_linear constraint_remove
+    constraint_layout_solve constraint_element_get_layout
+    constraint_element_invalidate constraint_layouter_invalidate_all
+    constraint_layout_is_cached constraint_layout_cache_clear
+    constraint_layouter_get_stats constraint_layouter_get_constraint_count
+    constraint_layouter_get_variable_count constraint_layouter_get_element_count
+    constraint_layouter_print_state constraint_element_print_layout)
+
+set(ENGINE_RS_UI_CONSTRAINT_LAYOUT_C_REFERENCE_SOURCES
+    src/engine/ui/layout/constraint_layout.c)
+
 # src/engine/geometry/mesh.c, now provided by rust/engine_geometry_mesh. The
 # port allocates with the C library's calloc/realloc/free (C callers such as
 # lod_generator.c and mesh_loader.c free meshes and arrays) and prints through
