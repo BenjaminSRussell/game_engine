@@ -684,9 +684,13 @@ fn receive_packets_on_socket(conn: &mut Connection) -> c_int {
             continue;
         }
         let n = bytes - PACKET_HEADER_SIZE;
-        // C mallocs `packet_size` and copies `n` bytes into it.
+        // The payload must be exactly the declared size: C drops any other
+        // datagram (it would overflow the `packet_size` buffer, #581).
+        if n != packet_size {
+            continue;
+        }
         // SAFETY: malloc has no preconditions.
-        let data = unsafe { libc::malloc(packet_size.max(n)) }.cast::<u8>();
+        let data = unsafe { libc::malloc(packet_size) }.cast::<u8>();
         if data.is_null() {
             continue;
         }
