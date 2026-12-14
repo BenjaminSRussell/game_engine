@@ -66,6 +66,7 @@ pub use engine_net_transport as net_transport;
 pub use engine_net_udp as net_udp;
 pub use engine_rendering_core_mesh as rendering_core_mesh;
 pub use engine_scripting_console as scripting_console;
+pub use engine_scripting_script_system as scripting_script_system;
 pub use engine_scripting_visual as scripting_visual;
 pub use engine_tools_analytics as tools_analytics;
 pub use engine_ui_animation as ui_animation;

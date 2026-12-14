@@ -725,7 +725,8 @@ endforeach()
 # as the parity references in cmake/rust.cmake.
 set(_ENGINE_RS_PORTED_SCRIPTING
     console
-    visual_scripting)
+    visual_scripting
+    script_system)
 foreach(_ported IN LISTS _ENGINE_RS_PORTED_SCRIPTING)
     list(FILTER ENGINE_SOURCES EXCLUDE REGEX ".*/src/engine/scripting/${_ported}\\.c$")
 endforeach()

@@ -279,6 +279,7 @@ dependencies = [
  "engine_net_udp",
  "engine_rendering_core_mesh",
  "engine_scripting_console",
+ "engine_scripting_script_system",
  "engine_scripting_visual",
  "engine_tools_analytics",
  "engine_ui_animation",
@@ -547,6 +548,10 @@ version = "0.1.0"
 
 [[package]]
 name = "engine_scripting_console"
+version = "0.1.0"
+
+[[package]]
+name = "engine_scripting_script_system"
 version = "0.1.0"
 
 [[package]]
